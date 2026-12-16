@@ -74,6 +74,8 @@
 /* Base Body & Level 0 Grain / Botanical Atmosphere */
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -87,7 +89,8 @@ body {
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 [dir="rtl"] body,
@@ -112,6 +115,14 @@ main {
   flex: 1 0 auto;
   position: relative;
   z-index: 2;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.lf-page-shell {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Accessible Focus Rings & Skip Link */
@@ -341,14 +352,14 @@ h2, .lf-display-2 {
   transform-origin: 100% 50%;
 }
 
-/* Sticky Navbar (Transparent over hero -> Glass on scroll) */
+/* Sticky Navbar (Glass on scroll, zero overlap with hero) */
 .lf-navbar {
-  position: fixed;
+  position: sticky;
   inset-block-start: 0;
   inset-inline: 0;
   z-index: 1040;
-  padding-block: 0.9rem;
-  background: rgba(250, 247, 242, 0.92);
+  padding-block: 0.7rem;
+  background: rgba(250, 247, 242, 0.94);
   border-block-end: 1px solid var(--lf-line);
   transition: background-color var(--lf-dur) var(--lf-ease),
               box-shadow var(--lf-dur) var(--lf-ease),
@@ -378,12 +389,20 @@ h2, .lf-display-2 {
 }
 
 .lf-navbar.is-scrolled {
-  padding-block: 0.65rem;
+  padding-block: 0.55rem;
   box-shadow: var(--lf-shadow-2);
 }
 
-.lf-navbar-spacer {
-  height: 76px;
+.lf-navbar-brand-logo {
+  height: 44px;
+  width: auto;
+  display: block;
+}
+
+@media (min-width: 992px) {
+  .lf-navbar-brand-logo {
+    height: 54px;
+  }
 }
 
 .lf-nav-link {
@@ -870,25 +889,37 @@ h2, .lf-display-2 {
 .lf-hero-banner {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 76vh;
+  height: clamp(210px, 44vw, 310px);
   overflow: hidden;
   background-color: var(--lf-sand);
+}
+
+@media (min-width: 768px) {
+  .lf-hero-banner {
+    height: clamp(320px, 46vh, 460px);
+  }
+}
+
+.lf-hero-banner picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .lf-hero-bg-media {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 54%;
   display: block;
   transform: scale(1);
-  animation: lfKenBurns 18s ease-out infinite alternate;
+  animation: lfKenBurns 22s ease-out infinite alternate;
   will-change: transform;
 }
 
 @keyframes lfKenBurns {
   from { transform: scale(1); }
-  to { transform: scale(1.06); }
+  to { transform: scale(1.03); }
 }
 
 .lf-hero-bottom-scrim {
@@ -900,18 +931,37 @@ h2, .lf-display-2 {
   z-index: 2;
 }
 
+.lf-hero-wave {
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline: 0;
+  width: 100%;
+  height: 36px;
+  display: block;
+  color: var(--lf-sand);
+  pointer-events: none;
+  z-index: 2;
+}
+
 .lf-tagline-band {
   background: linear-gradient(180deg, var(--lf-sand) 0%, var(--lf-ivory) 100%);
   border-block-end: 1px solid var(--lf-line);
-  padding-block: 3rem;
+  padding-block: 1.75rem 2.5rem;
+}
+
+@media (min-width: 992px) {
+  .lf-tagline-band {
+    padding-block: 2.5rem 2.75rem;
+  }
 }
 
 .lf-tagline-heading {
   font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  font-size: clamp(1.55rem, 3.1vw, 2.65rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.22;
   color: var(--lf-forest);
+  overflow-wrap: break-word;
 }
 
 [dir="rtl"] .lf-tagline-heading,
@@ -919,7 +969,7 @@ h2, .lf-display-2 {
   font-family: "Cairo", system-ui, sans-serif;
   font-style: normal;
   letter-spacing: 0;
-  line-height: 1.38;
+  line-height: 1.4;
 }
 
 .lf-hero-highlight {
@@ -1068,28 +1118,36 @@ h2, .lf-display-2 {
 /* Section 2: 12-Col Bento Grid Pillars with Cursor Flood Hover */
 .lf-bento-grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 24px;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
 
 .lf-bento-tile {
   position: relative;
   overflow: hidden;
+  min-width: 0;
   border-radius: var(--lf-radius-lg);
-  padding: 2rem;
+  padding: 1.5rem;
   background-color: var(--lf-white);
   border: 1px solid var(--lf-line);
   box-shadow: var(--lf-shadow-1);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  grid-column: span 12;
   transition: transform var(--lf-dur) var(--lf-ease),
               box-shadow var(--lf-dur) var(--lf-ease),
               color var(--lf-dur) var(--lf-ease);
 }
 
 @media (min-width: 768px) {
+  .lf-bento-grid {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+  }
+  .lf-bento-tile {
+    padding: 2rem;
+    grid-column: span 12;
+  }
   .lf-bento-tile-1 { grid-column: span 6; }
   .lf-bento-tile-2 { grid-column: span 6; }
   .lf-bento-tile-3 { grid-column: span 6; }
@@ -1599,8 +1657,14 @@ h2, .lf-display-2 {
 /* 3-Step Checkout Progress Indicator */
 .lf-steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
   gap: 0.75rem;
+}
+
+@media (min-width: 576px) {
+  .lf-steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .lf-step-pill {

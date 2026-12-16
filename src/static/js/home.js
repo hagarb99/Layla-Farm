@@ -44,23 +44,10 @@
       return;
     }
 
-    /* 4. GSAP Hero Staggered Blur-to-Sharp Reveal + Counters + Parallax */
+    /* 4. GSAP Counters & Parallax (keep hero text/CTAs crisp & immediately visible) */
     if (window.gsap) {
       if (window.ScrollTrigger) {
         window.gsap.registerPlugin(window.ScrollTrigger);
-      }
-
-      const heroItems = document.querySelectorAll(".js-hero-reveal");
-      if (heroItems.length) {
-        window.gsap.from(heroItems, {
-          y: 30,
-          opacity: 0,
-          filter: "blur(8px)",
-          duration: 0.75,
-          stagger: 0.12,
-          ease: "power3.out",
-          clearProps: "filter,transform",
-        });
       }
 
       counterEls.forEach((el) => {
@@ -68,11 +55,8 @@
         const state = { val: 0 };
         window.gsap.to(state, {
           val: target,
-          duration: 1.5,
+          duration: 1.2,
           ease: "power2.out",
-          scrollTrigger: window.ScrollTrigger
-            ? { trigger: el, start: "top 95%", once: true }
-            : undefined,
           onUpdate: () => {
             el.textContent = Math.round(state.val).toString();
           },

@@ -19,13 +19,16 @@
          fetchpriority="high"
          class="lf-hero-bg-media">
   </picture>
+  <svg class="lf-hero-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,48 L0,20 Q360,48 720,24 T1440,18 L1440,48 Z" fill="currentColor"></path>
+  </svg>
 </section>
 
 <section class="lf-tagline-band">
   <div class="container">
     <div class="row align-items-center g-4">
       <div class="col-lg-8">
-        <div class="js-hero-reveal mb-3 d-flex flex-wrap align-items-center gap-2">
+        <div class="mb-3 d-flex flex-wrap align-items-center gap-2">
           <span class="badge lf-badge-gold px-3 py-2">
             <i class="bi bi-sun-fill me-1"></i>
             {% if IS_AR %}عضوية • مستدامة • محلية{% else %}Organic • Sustainable • Local{% endif %}
@@ -35,17 +38,18 @@
           </span>
         </div>
 
-        <h1 class="lf-tagline-heading mb-4 js-hero-reveal">
+        <h1 class="lf-tagline-heading mb-4">
           {% if IS_AR %}
             نزرع الطبيعة. نُمكّن المرأة.
-            <span class="lf-hero-highlight">نرعى المجتمعات.
+            نرعى
+            <span class="lf-hero-highlight">المجتمعات.
               <svg class="lf-hero-underline-svg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
                 <path class="lf-hero-underline-path" d="M4,14 Q120,2 236,13" />
               </svg>
             </span>
           {% else %}
-            Growing Nature. Empowering Women.
-            <span class="lf-hero-highlight">Nurturing Communities.
+            Growing Nature. Empowering Women. Nurturing
+            <span class="lf-hero-highlight">Communities.
               <svg class="lf-hero-underline-svg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
                 <path class="lf-hero-underline-path" d="M4,14 Q120,2 236,13" />
               </svg>
@@ -53,35 +57,35 @@
           {% endif %}
         </h1>
 
-        <div class="d-flex flex-wrap gap-3 js-hero-reveal">
-          <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber btn-lg px-4 py-3">
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber btn-lg px-4 py-2 py-md-3">
             <span>{% if IS_AR %}تسوق المنتجات العضوية{% else %}Shop Organic{% endif %}</span>
             <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
           </a>
-          <a href="#experiences" class="btn lf-btn-outline btn-lg px-4 py-3">
+          <a href="#experiences" class="btn lf-btn-outline btn-lg px-4 py-2 py-md-3">
             <i class="bi bi-calendar2-check"></i>
             <span>{% if IS_AR %}احجز زيارتك{% else %}Book your visit{% endif %}</span>
           </a>
         </div>
       </div>
 
-      <div class="col-lg-4 js-hero-reveal">
+      <div class="col-lg-4">
         <div class="lf-glass lf-hero-counters">
-          <div class="row g-3 text-center">
+          <div class="row g-2 text-center">
             <div class="col-4">
-              <div class="lf-hero-counter-num"><span class="js-counter" data-target="45">0</span>+</div>
+              <div class="lf-hero-counter-num"><span class="js-counter" data-target="45">45</span>+</div>
               <div class="small fw-semibold lf-text-muted">
                 {% if IS_AR %}سيدة متمكّنة{% else %}Women Empowered{% endif %}
               </div>
             </div>
             <div class="col-4">
-              <div class="lf-hero-counter-num"><span class="js-counter" data-target="100">0</span>%</div>
+              <div class="lf-hero-counter-num"><span class="js-counter" data-target="100">100</span>%</div>
               <div class="small fw-semibold lf-text-muted">
                 {% if IS_AR %}محاصيل عضوية{% else %}Organic Harvests{% endif %}
               </div>
             </div>
             <div class="col-4">
-              <div class="lf-hero-counter-num"><span class="js-counter" data-target="350">0</span>+</div>
+              <div class="lf-hero-counter-num"><span class="js-counter" data-target="350">350</span>+</div>
               <div class="small fw-semibold lf-text-muted">
                 {% if IS_AR %}عائلة سعيدة{% else %}Families Served{% endif %}
               </div>
@@ -488,5 +492,5 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer crossorigin="anonymous"></script>
-<script src="{% static 'js/home.js' %}" defer></script>
+<script src="{% static 'js/home.js' %}?v=20261216" defer></script>
 {% endblock %}
