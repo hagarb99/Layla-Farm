@@ -7,7 +7,7 @@
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* 1. Branded Preloader (first load only, max 700ms) */
+  /* 1. Branded Logo Splash Preloader (first load only, ~850ms) */
   const preloader = document.getElementById("lfPreloader");
   if (preloader) {
     const alreadySeen = sessionStorage.getItem("lf_preloaded") === "1";
@@ -17,10 +17,9 @@
       sessionStorage.setItem("lf_preloaded", "1");
       const hidePreloader = () => {
         preloader.classList.add("is-hidden");
-        window.setTimeout(() => preloader.remove(), 320);
+        window.setTimeout(() => preloader.remove(), 380);
       };
-      window.setTimeout(hidePreloader, 550);
-      window.addEventListener("load", () => window.setTimeout(hidePreloader, 220), { once: true });
+      window.setTimeout(hidePreloader, 850);
     }
   }
 
