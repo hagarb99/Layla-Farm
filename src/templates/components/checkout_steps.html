@@ -1,0 +1,14 @@
+<div class="lf-steps mb-4" aria-label="{% if IS_AR %}خطوات الطلب{% else %}Order steps{% endif %}">
+  <div class="lf-step-pill {% if step == 1 %}is-active{% elif step > 1 %}is-done{% endif %}">
+    <span class="lf-step-num">{% if step > 1 %}<i class="bi bi-check"></i>{% else %}1{% endif %}</span>
+    <span>{% if IS_AR %}السلة{% else %}Cart{% endif %}</span>
+  </div>
+  <div class="lf-step-pill {% if step == 2 %}is-active{% elif step > 2 %}is-done{% endif %}">
+    <span class="lf-step-num">{% if step > 2 %}<i class="bi bi-check"></i>{% else %}2{% endif %}</span>
+    <span>{% if IS_AR %}البيانات{% else %}Details{% endif %}</span>
+  </div>
+  <div class="lf-step-pill {% if step == 3 %}is-done{% endif %}">
+    <span class="lf-step-num">{% if step == 3 %}<i class="bi bi-check"></i>{% else %}3{% endif %}</span>
+    <span>{% if IS_AR %}التأكيد{% else %}Confirmation{% endif %}</span>
+  </div>
+</div>

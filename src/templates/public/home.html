@@ -1,0 +1,525 @@
+{% extends "base.html" %}
+{% load static layla_tags %}
+
+{% block title %}
+{% if IS_AR %}مزرعة ليلى | عضوية • مستدامة • محلية — طازجة من سيناء{% else %}Layla Farm | Organic • Sustainable • Local
+— Fresh from Sinai{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- ========================================================================
+     HERO: Full-Viewport Sinai Desert Meets Organic Garden
+     ======================================================================== -->
+<section class="lf-hero">
+  <img src="{% static 'images/hero-sinai.jpg' %}"
+       alt="{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء{% else %}Layla Farm in Nuweiba, South Sinai{% endif %}"
+       width="1920" height="1080"
+       fetchpriority="high"
+       class="lf-hero-bg-media">
+  <div class="lf-hero-overlay" aria-hidden="true"></div>
+
+  <!-- Floating Decorative Botanical Leaves -->
+  <div class="lf-hero-leaves" aria-hidden="true">
+    <svg class="lf-floating-leaf lf-leaf-1" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M52 10C28 10 12 26 12 52c26 0 40-16 40-42ZM20 44c6-10 16-18 26-24"/>
+    </svg>
+    <svg class="lf-floating-leaf lf-leaf-2" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M12 12c24 0 40 16 40 40C26 52 12 36 12 12Z"/>
+    </svg>
+    <svg class="lf-floating-leaf lf-leaf-3" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M50 14C28 16 14 30 14 50c20 0 34-14 36-36Z"/>
+    </svg>
+    <svg class="lf-floating-leaf lf-leaf-4" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M16 16c20 2 32 14 32 32-18 0-30-12-32-32Z"/>
+    </svg>
+  </div>
+
+  <div class="container lf-hero-content">
+    <div class="row align-items-end g-4 pb-lg-4">
+      <div class="col-lg-9">
+        <div class="js-hero-reveal mb-3">
+          <span class="badge lf-badge-gold px-3 py-2">
+            <i class="bi bi-sun-fill me-1"></i>
+            {% if IS_AR %}عضوية • مستدامة • محلية{% else %}Organic • Sustainable • Local{% endif %}
+          </span>
+        </div>
+
+        <h1 class="lf-hero-title mb-4 js-hero-reveal">
+          <span class="d-block">
+            {% if IS_AR %}حصاد نقي بطعم الأرض،{% else %}Pure Sinai Harvests,{% endif %}
+          </span>
+          <span class="d-block">
+            {% if IS_AR %}
+              <span class="lf-hero-highlight">طازجة من سيناء
+                <svg class="lf-hero-underline-svg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="lf-hero-underline-path" d="M4,14 Q120,2 236,13" />
+                </svg>
+              </span>
+              إلى مائدتك
+            {% else %}
+              <span class="lf-hero-highlight">Fresh from Sinai
+                <svg class="lf-hero-underline-svg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="lf-hero-underline-path" d="M4,14 Q120,2 236,13" />
+                </svg>
+              </span>
+              to Your Table
+            {% endif %}
+          </span>
+        </h1>
+
+        <p class="lead text-white opacity-90 mb-4 js-hero-reveal" style="max-width: 620px;">
+          {% if IS_AR %}
+            نزرع الطبيعة. نمكن المرأة. ننمي المجتمعات. مزرعة عضوية وواحة للسياحة البيئية في قلب نويبع، جنوب سيناء.
+          {% else %}
+            Growing Nature. Empowering Women. Nurturing Communities. An organic sanctuary and eco-tourism destination in Nuweiba, South Sinai.
+          {% endif %}
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-5 js-hero-reveal">
+          <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber btn-lg px-4 py-3">
+            <span>{% if IS_AR %}تسوق المنتجات العضوية{% else %}Shop Organic{% endif %}</span>
+            <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
+          </a>
+          <a href="#experiences" class="btn lf-btn-glass-light btn-lg px-4 py-3">
+            <i class="bi bi-compass"></i>
+            <span>{% if IS_AR %}زر المزرعة{% else %}Visit the Farm{% endif %}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Glass Strip: 3 Animated Counters + Scroll Indicator -->
+    <div class="row align-items-center g-3 pt-2">
+      <div class="col-lg-10 js-hero-reveal">
+        <div class="lf-glass lf-hero-counters">
+          <div class="row g-3 text-center text-md-start">
+            <div class="col-4">
+              <div class="lf-hero-counter-num"><span class="js-counter" data-target="45">0</span>+</div>
+              <div class="small fw-semibold lf-text-muted">
+                {% if IS_AR %}سيدة متمكّنة{% else %}Women Empowered{% endif %}
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="lf-hero-counter-num"><span class="js-counter" data-target="100">0</span>%</div>
+              <div class="small fw-semibold lf-text-muted">
+                {% if IS_AR %}محاصيل عضوية{% else %}Organic Harvests{% endif %}
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="lf-hero-counter-num"><span class="js-counter" data-target="350">0</span>+</div>
+              <div class="small fw-semibold lf-text-muted">
+                {% if IS_AR %}عائلة سعيدة{% else %}Families Served{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-2 text-center d-none d-lg-block">
+        <a href="#story" class="lf-scroll-indicator" aria-label="{% if IS_AR %}مرر للأسفل{% else %}Scroll to story{% endif %}">
+          <span>{% if IS_AR %}اكتشف{% else %}Scroll{% endif %}</span>
+          <i class="bi bi-chevron-double-down fs-5"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 1: Farm Story (Split Overlapping Blob Collage)
+     ======================================================================== -->
+<section id="story" class="lf-section bg-white">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-up">
+        <div class="lf-story-collage">
+          <img src="{% static 'images/story-1.jpg' %}"
+               alt="{% if IS_AR %}حقول مزرعة ليلى العضوية{% else %}Organic garden beds at Layla Farm{% endif %}"
+               width="900" height="1100"
+               loading="lazy"
+               class="lf-blob-mask-1">
+          <img src="{% static 'images/story-2.jpg' %}"
+               alt="{% if IS_AR %}الحصاد الطازج في نويبع{% else %}Fresh harvest in Nuweiba{% endif %}"
+               width="800" height="960"
+               loading="lazy"
+               class="lf-blob-mask-2">
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos-dir="end">
+        <span class="lf-eyebrow mb-3">
+          {% if IS_AR %}حكايتنا في نويبع{% else %}Our Sinai Story{% endif %}
+        </span>
+        <h2 class="lf-section-title-accent mb-4">
+          {% if IS_AR %}حيث تلتقي رمال سيناء بخضرة البستان{% else %}Where Sinai Desert Meets an Organic Garden{% endif %}
+        </h2>
+        <p class="lf-text-muted mb-3 {% if not IS_AR %}lf-drop-cap{% endif %}">
+          {% if IS_AR %}
+            في قلب نويبع بجنوب سيناء، وُلدت مزرعة ليلى كحلمٍ بسيط: أن نزرع طعامًا نظيفًا يغذي العائلات، ونصنع مساحة دافئة تمنح نساء المجتمع المحلي فرصًا حقيقية للعمل والإبداع والاستقلال الاقتصادي.
+          {% else %}
+            Tucked between the golden mountains of Nuweiba and the Red Sea breeze, Layla Farm was born from a quiet conviction: pure, soil-first food can nourish families while creating meaningful livelihoods for local women.
+          {% endif %}
+        </p>
+        <p class="lf-text-muted mb-4">
+          {% if IS_AR %}
+            كل ورقة نعناع وكل ثمرة طماطم تُقطف بعناية في ساعات الصباح الأولى، بعيدًا عن أي مبيدات، لتصل إليك طازجة وبروح المكان.
+          {% else %}
+            Every leaf and sun-ripened harvest is tended by hand without synthetic chemicals—carrying the warmth, patience, and authenticity of South Sinai straight to your kitchen.
+          {% endif %}
+        </p>
+        <div class="d-flex align-items-center gap-3 pt-2">
+          <img src="{% static 'images/brand/layla-farm-logo.jpg' %}"
+               alt="{% if IS_AR %}شعار مزرعة ليلى{% else %}Layla Farm{% endif %}"
+               width="56" height="56"
+               loading="lazy"
+               class="rounded-circle object-fit-cover shadow-sm">
+          <div>
+            <div class="lf-signature">
+              {% if IS_AR %}مزرعة ليلى — نويبع، جنوب سيناء{% else %}Layla Farm — Nuweiba, South Sinai{% endif %}
+            </div>
+            <div class="small lf-text-muted">
+              {% if IS_AR %}عضوية • مستدامة • محلية{% else %}Organic • Sustainable • Local{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 2: 4 Pillars (12-Column Bento Grid + Cursor Flood Hover)
+     ======================================================================== -->
+<section id="pillars" class="lf-section lf-bg-ivory">
+  <div class="container">
+    <div class="row justify-content-between align-items-end mb-5">
+      <div class="col-lg-7" data-aos="fade-up">
+        <span class="lf-eyebrow mb-3">{% if IS_AR %}ركائزنا الأربع{% else %}Four Core Pillars{% endif %}</span>
+        <h2 class="lf-section-title-accent mb-0">
+          {% if IS_AR %}زراعة تصنع أثرًا إنسانيًا مستدامًا{% else %}Rooted in Nature, Grown for Community{% endif %}
+        </h2>
+      </div>
+      <div class="col-lg-4 mt-3 mt-lg-0" data-aos="fade-up" data-aos-delay="100">
+        <p class="small lf-text-muted mb-0">
+          {% if IS_AR %}نؤمن أن الغذاء الصحي يبدأ باحترام التربة ودعم الإنسان في آنٍ واحد.{% else %}Every harvest reflects our commitment to regenerative soil, clean food, and shared prosperity.{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="lf-bento-grid">
+      <div class="lf-bento-tile lf-bento-tile-1" data-aos="fade-up">
+        <img src="{% static 'images/story-1.jpg' %}" alt="" width="900" height="1100" loading="lazy" class="lf-bento-tile-1-bg" aria-hidden="true">
+        <div class="lf-bento-icon mb-4"><i class="bi bi-flower1"></i></div>
+        <div>
+          <h3 class="h4 fw-bold mb-2">
+            {% if IS_AR %}الزراعة العضوية والمستدامة{% else %}Organic & Sustainable Farming{% endif %}
+          </h3>
+          <p class="lf-text-muted mb-0">
+            {% if IS_AR %}
+              نستخدم أساليب ري ذكية وسمادًا طبيعيًا متوافقًا مع بيئة جنوب سيناء لنحافظ على خصوبة الأرض للأجيال القادمة.
+            {% else %}
+              Thoughtful desert-adapted agriculture using natural compost, mindful water stewardship, and zero synthetic pesticides.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="lf-bento-tile lf-bento-tile-2" data-aos="fade-up" data-aos-delay="80">
+        <div class="lf-bento-icon mb-3"><i class="bi bi-basket2"></i></div>
+        <div>
+          <h3 class="h5 fw-bold mb-2">
+            {% if IS_AR %}منتجات طازجة وصحية{% else %}Fresh Healthy Produce{% endif %}
+          </h3>
+          <p class="small lf-text-muted mb-0">
+            {% if IS_AR %}ورقيات وأعشاب طبية ومحاصيل موسمية تُحصد يوميًا بنكهة طبيعية غنية.{% else %}Morning-picked greens, aromatic Sinai herbs, and seasonal crops rich in natural flavor and nutrition.{% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="lf-bento-tile lf-bento-tile-3" data-aos="fade-up" data-aos-delay="140">
+        <div class="lf-bento-icon mb-3"><i class="bi bi-award"></i></div>
+        <div>
+          <h3 class="h6 fw-bold mb-2">
+            {% if IS_AR %}تمكين المرأة{% else %}Women Empowerment{% endif %}
+          </h3>
+          <p class="small lf-text-muted mb-0">
+            {% if IS_AR %}تدريب وتمويل مبادرات نسائية ومشغولات يدوية محلية.{% else %}Training, fair income, and leadership for local Sinai women.{% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="lf-bento-tile lf-bento-tile-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="lf-bento-icon mb-3"><i class="bi bi-people"></i></div>
+        <div>
+          <h3 class="h6 fw-bold mb-2">
+            {% if IS_AR %}تنمية المجتمع{% else %}Community Development{% endif %}
+          </h3>
+          <p class="small lf-text-muted mb-0">
+            {% if IS_AR %}مساحات تعليمية وبرامج توعوية تجمع العائلات والأطفال بالطبيعة.{% else %}Educational gatherings and partnerships strengthening Nuweiba families.{% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 3: Category Quick-Browse (Horizontal Scroll-Snap Arch Cards)
+     ======================================================================== -->
+<section id="categories" class="lf-section bg-white">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-4">
+      <div data-aos="fade-up">
+        <span class="lf-eyebrow mb-2">{% if IS_AR %}تصفح الأقسام{% else %}Browse by Harvest{% endif %}</span>
+        <h2 class="lf-section-title-accent mb-0">
+          {% if IS_AR %}أقسام مزرعة ليلى{% else %}Curated Farm Categories{% endif %}
+        </h2>
+      </div>
+      <div class="d-none d-md-flex gap-2">
+        <button id="lfCatPrev" type="button" class="btn btn-sm lf-btn-outline px-3" aria-label="{% if IS_AR %}السابق{% else %}Previous categories{% endif %}">
+          <i class="bi bi-arrow-left icon-dir"></i>
+        </button>
+        <button id="lfCatNext" type="button" class="btn btn-sm lf-btn-outline px-3" aria-label="{% if IS_AR %}التالي{% else %}Next categories{% endif %}">
+          <i class="bi bi-arrow-right icon-dir"></i>
+        </button>
+      </div>
+    </div>
+
+    {% if categories %}
+      <div id="lfCatScroller" class="lf-cat-scroller">
+        {% for cat in categories %}
+          <a href="{% url 'catalog:product_list' %}?category={{ cat.slug }}" class="lf-cat-arch-card">
+            {% if cat.image %}
+              <img src="{{ cat.image.url }}" alt="{% localized cat 'name' %}" width="600" height="720" loading="lazy">
+            {% else %}
+              <img src="{% static 'images/category-default.jpg' %}" alt="{% localized cat 'name' %}" width="600" height="720" loading="lazy">
+            {% endif %}
+            <div class="lf-cat-arch-label">{% localized cat 'name' %}</div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="lf-surface p-5 text-center" data-aos="fade-up">
+        <i class="bi bi-tags fs-1 lf-text-forest d-block mb-2"></i>
+        <p class="lf-text-muted mb-0">
+          {% if IS_AR %}ستظهر أقسام المنتجات هنا فور إضافتها من لوحة التحكم.{% else %}Categories will appear here once added from the dashboard.{% endif %}
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 4: Featured Products (4-col desktop / 2-col mobile)
+     ======================================================================== -->
+<section id="featured-products" class="lf-section lf-bg-ivory">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
+      <div data-aos="fade-up">
+        <span class="lf-eyebrow mb-2">{% if IS_AR %}من الحقل إلى بيتك{% else %}Seasonal Selection{% endif %}</span>
+        <h2 class="lf-section-title-accent mb-1">
+          {% if IS_AR %}منتجاتنا المميزة{% else %}Featured Organic Products{% endif %}
+        </h2>
+        <p class="small lf-text-muted mb-0">
+          {% if IS_AR %}اطلب دون حد أدنى مع الدفع عند الاستلام والتأكيد عبر واتساب.{% else %}No minimum order — Cash on Delivery confirmed directly on WhatsApp.{% endif %}
+        </p>
+      </div>
+      <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-outline px-4">
+        <span>{% if IS_AR %}عرض جميع المنتجات{% else %}View all{% endif %}</span>
+        <i class="bi bi-arrow-right icon-dir"></i>
+      </a>
+    </div>
+
+    {% if featured_products %}
+      <div class="row g-3 g-md-4">
+        {% for product in featured_products %}
+          {% include "components/product_card.html" with product=product %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="lf-surface p-5 text-center" data-aos="fade-up">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" class="mb-3" aria-hidden="true">
+          <path d="M32 54V26" stroke="#245B1B" stroke-width="3" stroke-linecap="round"/>
+          <path d="M32 30C20 30 14 22 14 14C23 14 31 20 32 30Z" fill="#6B9D19"/>
+          <path d="M32 26C33 16 41 10 50 10C50 18 44 26 32 26Z" fill="#245B1B"/>
+        </svg>
+        <h3 class="h5 fw-bold lf-text-forest mb-1">
+          {% if IS_AR %}الحصاد القادم قيد الإعداد{% else %}Nothing harvested here yet{% endif %}
+        </h3>
+        <p class="small lf-text-muted mb-0">
+          {% if IS_AR %}يمكن للمشرفين إضافة المنتجات من لوحة التحكم لتظهر هنا فورًا.{% else %}Administrators can add organic products from the dashboard to showcase them here.{% endif %}
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 5: Experiences Preview (Tourism, Cooking, Kids Activities)
+     ======================================================================== -->
+<section id="experiences" class="lf-section bg-white">
+  <div class="container">
+    <div class="row justify-content-between align-items-end mb-5">
+      <div class="col-lg-7" data-aos="fade-up">
+        <span class="lf-eyebrow mb-3">{% if IS_AR %}تجارب قادمة{% else %}Experiences at the Farm{% endif %}</span>
+        <h2 class="lf-section-title-accent mb-0">
+          {% if IS_AR %}عيشوا تجربة مزرعة ليلى في نويبع{% else %}Step Inside Layla Farm in Nuweiba{% endif %}
+        </h2>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Farm Tourism -->
+      <div class="col-md-6 col-lg-4" data-aos="fade-up">
+        <div class="lf-exp-card d-flex flex-column justify-content-end h-100">
+          <img src="{% static 'images/exp-tourism.jpg' %}" alt="{% if IS_AR %}السياحة الزراعية{% else %}Farm Tourism{% endif %}" width="1000" height="800" loading="lazy">
+          <div class="lf-exp-glass lf-glass">
+            <span class="badge lf-badge-gold mb-2">{% if IS_AR %}قريبًا{% else %}Coming Soon{% endif %}</span>
+            <h3 class="h5 fw-bold lf-text-deep mb-2">{% if IS_AR %}السياحة الزراعية والجولات{% else %}Farm Tourism & Walks{% endif %}</h3>
+            <p class="small lf-text-muted mb-3">
+              {% if IS_AR %}جولات بين الأحواض العضوية وورش توعية بالاستدامة وسط جبال سيناء.{% else %}Guided walks through our organic beds and sustainability talks framed by Sinai peaks.{% endif %}
+            </p>
+            <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-primary">
+              <i class="bi bi-whatsapp"></i> {% if IS_AR %}استفسر الآن{% else %}Ask via WhatsApp{% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cooking Experiences -->
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="lf-exp-card d-flex flex-column justify-content-end h-100">
+          <img src="{% static 'images/exp-cooking.jpg' %}" alt="{% if IS_AR %}تجارب الطهي بالمزرعة{% else %}Farm Cooking Experiences{% endif %}" width="1000" height="800" loading="lazy">
+          <div class="lf-exp-glass lf-glass">
+            <span class="badge lf-badge-gold mb-2">{% if IS_AR %}قريبًا{% else %}Coming Soon{% endif %}</span>
+            <h3 class="h5 fw-bold lf-text-deep mb-2">{% if IS_AR %}تجارب الطهي من الحقل{% else %}Farm-to-Table Cooking{% endif %}</h3>
+            <p class="small lf-text-muted mb-3">
+              {% if IS_AR %}اقطف مكوناتك الطازجة وشارك في إعداد أطباق سيناوية أصيلة.{% else %}Harvest fresh herbs and greens with local cooks to prepare authentic Sinai dishes.{% endif %}
+            </p>
+            <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-primary">
+              <i class="bi bi-whatsapp"></i> {% if IS_AR %}استفسر الآن{% else %}Ask via WhatsApp{% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kids Activities (playful rounded feel) -->
+      <div class="col-md-12 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="lf-exp-card is-kids d-flex flex-column justify-content-end h-100">
+          <img src="{% static 'images/exp-kids.jpg' %}" alt="{% if IS_AR %}أنشطة الأطفال{% else %}Kids Activities{% endif %}" width="1000" height="800" loading="lazy">
+          <div class="lf-exp-glass lf-glass">
+            <span class="badge lf-badge-gold mb-2">{% if IS_AR %}قريبًا • للعائلات{% else %}Coming Soon • Kids{% endif %}</span>
+            <h3 class="h5 fw-bold lf-text-deep mb-2">{% if IS_AR %}أنشطة الأطفال: زراعة ورسم وتلوين{% else %}Kids: Planting, Drawing & Coloring{% endif %}</h3>
+            <p class="small lf-text-muted mb-3">
+              {% if IS_AR %}أوقات مليئة بالمرح والتعلم: غرس الشتلات، الرسم، والتلوين في أحضان الطبيعة.{% else %}Playful outdoor workshops where kids plant their own seedlings, draw, and color.{% endif %}
+            </p>
+            <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-amber">
+              <i class="bi bi-whatsapp"></i> {% if IS_AR %}تواصل للحجز المبكر{% else %}Early Inquiry{% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 6: Community & Women's Empowerment Pull-Quote Carousel
+     ======================================================================== -->
+<section id="community" class="lf-section lf-community-band">
+  <div class="container position-relative">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 text-center" data-aos="zoom-in">
+        <span class="lf-eyebrow mb-4">
+          {% if IS_AR %}أثر مجتمعي وتمكين المرأة{% else %}Women-Led Impact{% endif %}
+        </span>
+
+        <div id="lfQuoteCarousel" class="carousel slide" data-bs-ride="carousel">
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <blockquote class="blockquote mb-4">
+                <p class="lf-display-2 mb-3">
+                  {% if IS_AR %}
+                    «عندما تمسك المرأة في نويبع ببذرةٍ وتزرعها بثقة، فإنها لا تطعم أسرتها فحسب، بل تبني مستقبلًا أخضر للمجتمع بأكمله.»
+                  {% else %}
+                    “When a woman in Nuweiba nurtures the soil with pride, she grows far more than organic food—she cultivates dignity and a thriving community.”
+                  {% endif %}
+                </p>
+              </blockquote>
+              <div class="fw-bold lf-text-forest">
+                {% if IS_AR %}مبادرة تمكين المرأة — مزرعة ليلى{% else %}Women's Empowerment Initiative — Layla Farm{% endif %}
+              </div>
+            </div>
+
+            <div class="carousel-item">
+              <blockquote class="blockquote mb-4">
+                <p class="lf-display-2 mb-3">
+                  {% if IS_AR %}
+                    «منتجاتنا اليدوية ومواسمنا الزراعية تحكي قصص نساء سيناء وإبداعهن الأصيل.»
+                  {% else %}
+                    “From handmade local crafts to daily morning harvests, every purchase sustains women-led livelihoods across South Sinai.”
+                  {% endif %}
+                </p>
+              </blockquote>
+              <div class="fw-bold lf-text-forest">
+                {% if IS_AR %}تنمية المجتمع المحلي — جنوب سيناء{% else %}Community Development — South Sinai{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-center gap-2 mt-4">
+            <button class="btn btn-sm lf-btn-outline px-3" type="button" data-bs-target="#lfQuoteCarousel" data-bs-slide="prev" aria-label="{% if IS_AR %}الاقتباس السابق{% else %}Previous quote{% endif %}">
+              <i class="bi bi-arrow-left icon-dir"></i>
+            </button>
+            <button class="btn btn-sm lf-btn-outline px-3" type="button" data-bs-target="#lfQuoteCarousel" data-bs-slide="next" aria-label="{% if IS_AR %}الاقتباس التالي{% else %}Next quote{% endif %}">
+              <i class="bi bi-arrow-right icon-dir"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 7: Final Deep-Green CTA Band
+     ======================================================================== -->
+<section class="lf-section bg-white">
+  <div class="container">
+    <div class="lf-cta-band p-5 p-lg-5 text-center" data-aos="fade-up">
+      <div class="lf-hero-leaves" aria-hidden="true">
+        <svg class="lf-floating-leaf lf-leaf-1" viewBox="0 0 64 64" fill="currentColor">
+          <path d="M52 10C28 10 12 26 12 52c26 0 40-16 40-42Z"/>
+        </svg>
+        <svg class="lf-floating-leaf lf-leaf-2" viewBox="0 0 64 64" fill="currentColor">
+          <path d="M12 12c24 0 40 16 40 40C26 52 12 36 12 12Z"/>
+        </svg>
+      </div>
+
+      <div class="position-relative py-3" style="z-index: 2;">
+        <span class="badge lf-badge-gold px-3 py-2 mb-3">
+          {% if IS_AR %}اطلب طازجًا اليوم{% else %}Harvested Fresh Daily{% endif %}
+        </span>
+        <h2 class="lf-display-2 text-white mb-3">
+          {% if IS_AR %}جاهز لتجربة خيرات مزرعة ليلى؟{% else %}Ready to Taste Fresh Sinai Produce?{% endif %}
+        </h2>
+        <p class="opacity-75 mx-auto mb-4" style="max-width: 560px;">
+          {% if IS_AR %}
+            اطلب محاصيلنا العضوية الآن والدفع نقدًا عند الاستلام، وسيتواصل معك فريقنا عبر واتساب للتأكيد.
+          {% else %}
+            Browse our organic harvests today with Cash on Delivery and personal WhatsApp confirmation from our farm team.
+          {% endif %}
+        </p>
+        <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber btn-lg px-5 py-3">
+          <span>{% if IS_AR %}تصفح المتجر الآن{% else %}Explore the Shop{% endif %}</span>
+          <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer crossorigin="anonymous"></script>
+<script src="{% static 'js/home.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,166 @@
+from urllib.parse import quote
+
+from django.conf import settings
+from django.contrib import messages
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import get_language
+from django.views.decorators.http import require_POST
+
+from apps.catalog.models import Product
+
+from .cart import SessionCart
+from .forms import CODCheckoutForm
+from .models import Order
+from .services import OrderDomainError, create_cod_order
+
+
+def _is_ajax(request):
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
+def _is_arabic():
+    return (get_language() or "en").startswith("ar")
+
+
+def cart_detail(request):
+    """Display shopping cart items and subtotal."""
+    cart = SessionCart(request)
+    items = cart.items()
+    has_stock_issue = any(item["exceeds_stock"] for item in items)
+    return render(
+        request,
+        "public/cart.html",
+        {
+            "cart_items": items,
+            "cart_total": cart.total_amount(),
+            "has_stock_issue": has_stock_issue,
+        },
+    )
+
+
+@require_POST
+def cart_add(request, product_id):
+    """Add product to cart; supports both standard POST redirect and JSON AJAX response."""
+    product = get_object_or_404(Product, pk=product_id, is_active=True, category__is_active=True)
+    cart = SessionCart(request)
+
+    try:
+        quantity = int(request.POST.get("quantity", 1))
+    except (TypeError, ValueError):
+        quantity = 1
+
+    added, new_qty = cart.add(product, quantity=quantity)
+    is_ar = _is_arabic()
+
+    if not added:
+        msg = "هذا المنتج غير متاح حاليًا." if is_ar else "This product is currently out of stock."
+        if _is_ajax(request):
+            return JsonResponse({"ok": False, "message": msg, "cart_count": cart.total_quantity()}, status=400)
+        messages.error(request, msg)
+        return redirect(request.POST.get("next") or "catalog:product_list")
+
+    msg = (
+        f"تمت إضافة {product.name_ar} إلى السلة."
+        if is_ar
+        else f"Added {product.name_en} to your cart."
+    )
+    if _is_ajax(request):
+        return JsonResponse(
+            {
+                "ok": True,
+                "message": msg,
+                "quantity": new_qty,
+                "cart_count": cart.total_quantity(),
+            }
+        )
+
+    messages.success(request, msg)
+    return redirect(request.POST.get("next") or "orders:cart_detail")
+
+
+@require_POST
+def cart_update(request, product_id):
+    """Update item quantity in cart."""
+    product = get_object_or_404(Product, pk=product_id)
+    cart = SessionCart(request)
+    try:
+        quantity = int(request.POST.get("quantity", 1))
+    except (TypeError, ValueError):
+        quantity = 1
+    cart.update(product, quantity)
+    return redirect("orders:cart_detail")
+
+
+@require_POST
+def cart_remove(request, product_id):
+    """Remove item from cart."""
+    cart = SessionCart(request)
+    cart.remove(product_id)
+    return redirect("orders:cart_detail")
+
+
+def checkout(request):
+    """Cash on Delivery checkout view with atomic stock deduction."""
+    cart = SessionCart(request)
+    items = cart.items()
+    is_ar = _is_arabic()
+
+    if not items:
+        messages.warning(
+            request,
+            "سلة التسوق فارغة. أضف منتجات أولاً." if is_ar else "Your cart is empty. Please add products first.",
+        )
+        return redirect("catalog:product_list")
+
+    form = CODCheckoutForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            order = create_cod_order(
+                cart=cart,
+                customer_name=form.cleaned_data["customer_name"],
+                customer_phone=form.cleaned_data["customer_phone"],
+                delivery_address=form.cleaned_data["delivery_address"],
+                notes=form.cleaned_data["notes"],
+            )
+            return redirect("orders:order_confirmation", order_number=order.order_number)
+        except OrderDomainError as exc:
+            messages.error(request, str(exc))
+
+    return render(
+        request,
+        "public/checkout.html",
+        {
+            "form": form,
+            "cart_items": items,
+            "cart_total": cart.total_amount(),
+        },
+    )
+
+
+def order_confirmation(request, order_number):
+    """Order confirmation page with direct WhatsApp follow-up button."""
+    order = get_object_or_404(Order.objects.prefetch_related("items"), order_number=order_number)
+    is_ar = _is_arabic()
+    whatsapp_number = getattr(settings, "LAYLA_WHATSAPP_NUMBER", "201061015541")
+
+    if is_ar:
+        wa_text = (
+            f"مرحبًا مزرعة ليلى، قمت بتقديم طلب جديد رقم {order.order_number} "
+            f"بقيمة {order.total_amount} ج.م (الدفع عند الاستلام)."
+        )
+    else:
+        wa_text = (
+            f"Hello Layla Farm, I placed a Cash on Delivery order #{order.order_number} "
+            f"for {order.total_amount} EGP."
+        )
+
+    whatsapp_url = f"https://wa.me/{whatsapp_number}?text={quote(wa_text)}"
+    return render(
+        request,
+        "public/order_confirmation.html",
+        {
+            "order": order,
+            "whatsapp_url": whatsapp_url,
+        },
+    )

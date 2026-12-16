@@ -1,0 +1,97 @@
+{% load static %}
+<div class="d-flex align-items-center justify-content-between mb-3 px-1">
+  <a class="d-flex align-items-center gap-2 text-decoration-none text-white" href="{% url 'dashboard:overview' %}">
+    <img src="{% static 'images/brand/layla-farm-logo.jpg' %}"
+         alt="{% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}"
+         width="36" height="36"
+         class="rounded-3 object-fit-cover bg-white p-1 flex-shrink-0">
+    <div class="lf-brand-text lh-sm">
+      <div class="fw-bold small text-white">{% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}</div>
+      <div style="font-size: 0.68rem; color: rgba(243, 230, 199, 0.7);">{% if IS_AR %}لوحة الإدارة{% else %}Admin Console{% endif %}</div>
+    </div>
+  </a>
+</div>
+
+<div class="lf-nav-group-title">{% if IS_AR %}عام{% else %}Overview{% endif %}</div>
+<ul class="nav flex-column gap-1">
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if request.resolver_match.url_name == 'overview' %}active{% endif %}"
+       href="{% url 'dashboard:overview' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}نظرة عامة{% else %}Overview{% endif %}">
+      <i class="bi bi-grid fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}نظرة عامة{% else %}Overview{% endif %}</span>
+    </a>
+  </li>
+</ul>
+
+{% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_products or ADMIN_PROFILE.can_manage_categories or ADMIN_PROFILE.can_manage_units %}
+<div class="lf-nav-group-title">{% if IS_AR %}الكتالوج والمخزون{% else %}Catalog{% endif %}</div>
+<ul class="nav flex-column gap-1">
+  {% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_products %}
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'dashboard:product_list' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}المنتجات{% else %}Products{% endif %}">
+      <i class="bi bi-box-seam fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}المنتجات{% else %}Products{% endif %}</span>
+    </a>
+  </li>
+  {% endif %}
+
+  {% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_categories %}
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'dashboard:category_list' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}الأقسام{% else %}Categories{% endif %}">
+      <i class="bi bi-tags fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}الأقسام{% else %}Categories{% endif %}</span>
+    </a>
+  </li>
+  {% endif %}
+
+  {% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_units %}
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if 'unit' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'dashboard:unit_list' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}وحدات القياس{% else %}Units{% endif %}">
+      <i class="bi bi-rulers fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}وحدات القياس{% else %}Units{% endif %}</span>
+    </a>
+  </li>
+  {% endif %}
+</ul>
+{% endif %}
+
+{% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_orders %}
+<div class="lf-nav-group-title">{% if IS_AR %}العمليات{% else %}Operations{% endif %}</div>
+<ul class="nav flex-column gap-1">
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if 'order' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'dashboard:order_list' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}الطلبات{% else %}Orders{% endif %}">
+      <i class="bi bi-receipt fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}الطلبات{% else %}Orders{% endif %}</span>
+    </a>
+  </li>
+</ul>
+{% endif %}
+
+{% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.is_admin %}
+<div class="lf-nav-group-title">{% if IS_AR %}الصلاحيات{% else %}Governance{% endif %}</div>
+<ul class="nav flex-column gap-1">
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if 'team' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'dashboard:team_list' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}الفريق والصلاحيات{% else %}Team & Roles{% endif %}">
+      <i class="bi bi-people fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}الفريق والصلاحيات{% else %}Team & Roles{% endif %}</span>
+    </a>
+  </li>
+</ul>
+{% endif %}

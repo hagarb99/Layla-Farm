@@ -1,0 +1,78 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold lf-text-deep mb-1">{% if IS_AR %}الطلبات{% else %}Orders{% endif %}</h1>
+    <p class="small lf-text-muted mb-0">
+      {% if IS_AR %}متابعة طلبات الدفع عند الاستلام وتأكيدها عبر واتساب{% else %}Track Cash on Delivery orders and confirm via WhatsApp{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="lf-surface p-3 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <form method="get" class="d-flex gap-2 flex-grow-1" style="max-width: 420px;">
+      <input type="hidden" name="status" value="{{ status_filter }}">
+      <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" style="min-height: 38px;"
+        placeholder="{% if IS_AR %}رقم الطلب أو اسم/هاتف العميل...{% else %}Order #, customer name or phone...{% endif %}">
+      <button type="submit" class="btn btn-sm lf-btn-primary px-3"><i class="bi bi-search"></i></button>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="?status=all{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+         class="btn btn-sm {% if status_filter == 'all' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">
+        {% if IS_AR %}الكل{% else %}All{% endif %}
+      </a>
+      {% for key, label in status_choices %}
+        <a href="?status={{ key }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+           class="btn btn-sm {% if status_filter == key %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">
+          {{ label }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="lf-table-card">
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% if IS_AR %}رقم الطلب{% else %}Order #{% endif %}</th>
+          <th>{% if IS_AR %}العميل{% else %}Customer{% endif %}</th>
+          <th>{% if IS_AR %}الهاتف{% else %}Phone{% endif %}</th>
+          <th>{% if IS_AR %}الدفع{% else %}Payment{% endif %}</th>
+          <th>{% if IS_AR %}الإجمالي{% else %}Total{% endif %}</th>
+          <th>{% if IS_AR %}الحالة{% else %}Status{% endif %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td data-label="{% if IS_AR %}رقم الطلب{% else %}Order #{% endif %}" class="fw-bold lf-text-forest">{{ order.order_number }}</td>
+            <td data-label="{% if IS_AR %}العميل{% else %}Customer{% endif %}">{{ order.customer_name }}</td>
+            <td data-label="{% if IS_AR %}الهاتف{% else %}Phone{% endif %}" class="lf-text-muted">{{ order.customer_phone }}</td>
+            <td data-label="{% if IS_AR %}الدفع{% else %}Payment{% endif %}"><span class="badge lf-bg-sand-light lf-text-deep rounded-pill px-3 py-1">{{ order.get_payment_method_display }}</span></td>
+            <td data-label="{% if IS_AR %}الإجمالي{% else %}Total{% endif %}" class="fw-bold">{{ order.total_amount|currency }}</td>
+            <td data-label="{% if IS_AR %}الحالة{% else %}Status{% endif %}">
+              <span class="lf-status-pill lf-status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </td>
+            <td data-label="{% if IS_AR %}إدارة{% else %}Manage{% endif %}" class="text-end">
+              <a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm lf-btn-outline px-3">
+                {% if IS_AR %}عرض وإدارة{% else %}Manage{% endif %}
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center lf-text-muted py-5">{% if IS_AR %}لا توجد طلبات مطابقة.{% else %}No orders found.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "components/pagination.html" %}
+{% endblock %}

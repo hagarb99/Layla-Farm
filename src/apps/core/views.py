@@ -1,0 +1,35 @@
+from django.db import connection
+from django.http import JsonResponse
+from django.shortcuts import render
+
+from apps.catalog.models import Category, Product
+
+
+def setup_home(request):
+    """Storefront landing page showcasing Layla Farm story, categories, featured products, and previews."""
+    categories = Category.objects.filter(is_active=True)[:6]
+    featured_products = (
+        Product.objects.select_related("category", "unit")
+        .filter(is_active=True, category__is_active=True)
+        .order_by("-stock_quantity", "-created_at")[:8]
+    )
+    return render(
+        request,
+        "public/home.html",
+        {
+            "categories": categories,
+            "featured_products": featured_products,
+        },
+    )
+
+
+def health_check(request):
+    """Verify Django runtime and active database connectivity."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1")
+    return JsonResponse(
+        {
+            "status": "ok",
+            "database_vendor": connection.vendor,
+        }
+    )

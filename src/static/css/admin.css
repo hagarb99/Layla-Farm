@@ -1,0 +1,443 @@
+/* ==========================================================================
+   Layla Farm — Calm & Dense SaaS Admin Dashboard (admin.css)
+   Logical CSS properties only | High clarity | Zero bouncy easing
+   ========================================================================== */
+
+:root {
+  --lf-admin-sidebar-w: 256px;
+  --lf-admin-rail-w: 78px;
+  --lf-admin-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.lf-admin-body {
+  background-color: var(--lf-ivory);
+  color: var(--lf-ink);
+}
+
+/* Override Display Font in Admin for High-Clarity SaaS Density */
+.lf-admin-body h1,
+.lf-admin-body h2,
+.lf-admin-body h3 {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+[dir="rtl"] .lf-admin-body h1,
+[dir="rtl"] .lf-admin-body h2,
+[dir="rtl"] .lf-admin-body h3 {
+  font-family: "Cairo", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+.lf-admin-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Deep Forest Sidebar (#174416) on Inline-Start Side */
+.lf-admin-sidebar {
+  width: var(--lf-admin-sidebar-w);
+  flex-shrink: 0;
+  background-color: var(--lf-deep);
+  color: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 0.85rem;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
+  transition: width 260ms var(--lf-admin-ease);
+  position: sticky;
+  inset-block-start: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 1030;
+}
+
+.lf-admin-body.is-rail .lf-admin-sidebar {
+  width: var(--lf-admin-rail-w);
+  padding-inline: 0.55rem;
+}
+
+.lf-admin-body.is-rail .lf-nav-label,
+.lf-admin-body.is-rail .lf-nav-group-title,
+.lf-admin-body.is-rail .lf-brand-text {
+  display: none !important;
+}
+
+.lf-admin-body.is-rail .lf-admin-nav-link {
+  justify-content: center;
+  padding-inline: 0.5rem;
+}
+
+.lf-nav-group-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(243, 230, 199, 0.55);
+  padding-inline: 0.85rem;
+  margin-block: 0.9rem 0.35rem;
+}
+
+[dir="rtl"] .lf-nav-group-title {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.75rem;
+}
+
+.lf-admin-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.58rem 0.9rem;
+  border-radius: var(--lf-radius-sm);
+  color: rgba(255, 255, 255, 0.80);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color var(--lf-dur-fast) var(--lf-admin-ease),
+              color var(--lf-dur-fast) var(--lf-admin-ease),
+              transform var(--lf-dur-fast) var(--lf-admin-ease);
+}
+
+.lf-admin-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: var(--lf-white);
+  transform: translateX(calc(4px * var(--dir)));
+}
+
+.lf-admin-nav-link.active {
+  background-color: rgba(107, 157, 25, 0.28);
+  color: var(--lf-white);
+  font-weight: 700;
+}
+
+.lf-admin-nav-link.active::before {
+  content: "";
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: var(--lf-radius-pill);
+  background-color: var(--lf-amber);
+  box-shadow: 0 0 10px rgba(230, 160, 27, 0.65);
+}
+
+/* Main Content Area & Slim Topbar */
+.lf-admin-main-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lf-admin-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1020;
+  background: rgba(250, 247, 242, 0.92);
+  border-block-end: 1px solid var(--lf-line);
+  padding: 0.7rem 1.5rem;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .lf-admin-topbar {
+    background: rgba(250, 247, 242, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+.lf-admin-content {
+  padding: 1.5rem;
+}
+
+@media (min-width: 992px) {
+  .lf-admin-content {
+    padding: 1.75rem 2rem;
+  }
+}
+
+/* Role Badges (Consistent Across Topbar & Team Table) */
+.lf-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: var(--lf-radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.lf-role-super {
+  background-color: var(--lf-amber);
+  color: var(--lf-deep);
+}
+
+.lf-role-admin {
+  background-color: var(--lf-forest);
+  color: var(--lf-white);
+}
+
+.lf-role-assistant {
+  background-color: transparent;
+  border: 1.5px solid var(--lf-leaf);
+  color: var(--lf-forest);
+}
+
+/* Dashboard Bento Stat Cards */
+.lf-admin-bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.25rem;
+}
+
+.lf-stat-tile {
+  grid-column: span 12;
+  background: var(--lf-white);
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius);
+  box-shadow: var(--lf-shadow-1);
+  overflow: hidden;
+  position: relative;
+}
+
+@media (min-width: 576px) {
+  .lf-stat-tile { grid-column: span 6; }
+}
+
+@media (min-width: 1200px) {
+  .lf-stat-tile { grid-column: span 3; }
+}
+
+.lf-stat-tile::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, var(--lf-forest), var(--lf-leaf));
+}
+
+.lf-stat-tile.is-amber::before {
+  background: linear-gradient(90deg, var(--lf-amber), #f2c05c);
+}
+
+.lf-stat-tile.is-danger::before {
+  background: linear-gradient(90deg, #b02a37, #e35d6a);
+}
+
+.lf-icon-chip {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(36, 91, 27, 0.09);
+  color: var(--lf-forest);
+  font-size: 1.2rem;
+}
+
+.lf-icon-chip.is-amber {
+  background: rgba(230, 160, 27, 0.18);
+  color: #8f5e03;
+}
+
+.lf-icon-chip.is-danger {
+  background: rgba(220, 53, 69, 0.12);
+  color: #b02a37;
+}
+
+/* Calm SaaS Data Tables (Sticky Header, Zebra-Free, Mobile Stacked Cards) */
+.lf-table-card {
+  background: var(--lf-white);
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius);
+  box-shadow: var(--lf-shadow-1);
+  overflow: hidden;
+}
+
+.lf-admin-table {
+  margin-bottom: 0;
+}
+
+.lf-admin-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: #F6F2E8;
+  color: var(--lf-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--lf-line);
+  padding: 0.8rem 1rem;
+}
+
+[dir="rtl"] .lf-admin-table thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8rem;
+}
+
+.lf-admin-table tbody td {
+  border-color: rgba(36, 91, 27, 0.07);
+  padding: 0.8rem 1rem;
+  vertical-align: middle;
+  font-size: 0.92rem;
+}
+
+.lf-admin-table tbody tr {
+  transition: background-color var(--lf-dur-fast) var(--lf-admin-ease);
+}
+
+.lf-admin-table tbody tr:hover {
+  background-color: rgba(243, 230, 199, 0.25);
+}
+
+.lf-admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 767.98px) {
+  .lf-admin-table thead { display: none; }
+  .lf-admin-table,
+  .lf-admin-table tbody,
+  .lf-admin-table tr,
+  .lf-admin-table td {
+    display: block;
+    width: 100%;
+  }
+  .lf-admin-table tr {
+    border-bottom: 1px solid var(--lf-line);
+    padding: 0.85rem 1rem;
+  }
+  .lf-admin-table td {
+    border: 0;
+    padding: 0.3rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lf-admin-table td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--lf-muted);
+  }
+}
+
+/* Order Status Pills */
+.lf-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: var(--lf-radius-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.lf-status-pending { background: rgba(230, 160, 27, 0.20); color: #7a5002; }
+.lf-status-confirmed { background: rgba(107, 157, 25, 0.18); color: var(--lf-forest); }
+.lf-status-out_for_delivery { background: rgba(36, 91, 27, 0.14); color: var(--lf-deep); }
+.lf-status-delivered { background: var(--lf-forest); color: var(--lf-white); }
+.lf-status-cancelled { background: rgba(176, 42, 55, 0.12); color: #9b222e; }
+
+/* Sectioned Form Dropzone & Sticky Dirty Save Bar */
+.lf-dropzone {
+  position: relative;
+  border: 1.5px dashed rgba(36, 91, 27, 0.32);
+  border-radius: var(--lf-radius);
+  padding: 1.35rem;
+  text-align: center;
+  background: var(--lf-ivory);
+  transition: border-color var(--lf-dur-fast) var(--lf-admin-ease),
+              background-color var(--lf-dur-fast) var(--lf-admin-ease);
+}
+
+.lf-dropzone.is-dragover {
+  border-color: var(--lf-forest);
+  background: rgba(107, 157, 25, 0.10);
+}
+
+.lf-dropzone-preview {
+  max-height: 140px;
+  border-radius: var(--lf-radius-sm);
+  object-fit: cover;
+}
+
+.lf-sticky-save-bar {
+  position: sticky;
+  inset-block-end: 1rem;
+  z-index: 1015;
+  margin-top: 1.25rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--lf-radius);
+  background: var(--lf-white);
+  border: 1px solid var(--lf-forest);
+  box-shadow: var(--lf-shadow-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 220ms var(--lf-admin-ease), transform 220ms var(--lf-admin-ease);
+}
+
+.lf-sticky-save-bar.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Order Detail Status Stepper */
+.lf-order-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+}
+
+@media (max-width: 575.98px) {
+  .lf-order-stepper {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.lf-order-step {
+  padding: 0.75rem;
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-ivory);
+  border: 1px solid var(--lf-line);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--lf-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lf-order-step.is-done {
+  background: rgba(107, 157, 25, 0.14);
+  border-color: var(--lf-leaf);
+  color: var(--lf-deep);
+}
+
+.lf-order-step.is-current {
+  background: var(--lf-forest);
+  border-color: var(--lf-forest);
+  color: var(--lf-white);
+}
+
+/* Delete Modal Scale-In (Calm, Zero Bounce) */
+.modal.fade .modal-dialog {
+  transition: transform 220ms var(--lf-admin-ease);
+  transform: scale(0.96);
+}
+
+.modal.show .modal-dialog {
+  transform: scale(1);
+}

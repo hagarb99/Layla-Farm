@@ -1,0 +1,90 @@
+{% load i18n static %}
+<div class="lf-footer-wrap mt-5">
+  <svg class="lf-footer-wave" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,26 C240,56 480,0 720,26 C960,52 1200,8 1440,28 L1440,54 L0,54 Z" fill="currentColor"></path>
+  </svg>
+
+  <footer class="lf-footer py-5">
+    <div class="container position-relative py-2">
+      <div class="row g-4 align-items-start">
+        <!-- Column 1: Brand & Tagline -->
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="{% static 'images/brand/layla-farm-logo.jpg' %}"
+                 alt="{% if IS_AR %}شعار مزرعة ليلى{% else %}Layla Farm Logo{% endif %}"
+                 width="42" height="42"
+                 loading="lazy"
+                 class="rounded-3 object-fit-cover bg-white p-1">
+            <h3 class="h5 fw-bold text-white mb-0">
+              {% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}
+            </h3>
+          </div>
+          <p class="small mb-2 opacity-75">
+            {% if IS_AR %}
+              عضوية • مستدامة • محلية — طازجة من سيناء.
+            {% else %}
+              Organic • Sustainable • Local — Fresh from Sinai.
+            {% endif %}
+          </p>
+          <p class="small mb-0 opacity-75">
+            {% if IS_AR %}
+              نزرع الطبيعة. نمكن المرأة. ننمي المجتمعات.
+            {% else %}
+              Growing Nature. Empowering Women. Nurturing Communities.
+            {% endif %}
+          </p>
+        </div>
+
+        <!-- Column 2: Quick Links -->
+        <div class="col-6 col-md-3 col-lg-2">
+          <h4 class="h6 fw-bold text-white mb-3">
+            {% if IS_AR %}روابط سريعة{% else %}Explore{% endif %}
+          </h4>
+          <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+            <li><a href="{% url 'core:home' %}" class="lf-footer-link">{% if IS_AR %}الرئيسية{% else %}Home{% endif %}</a></li>
+            <li><a href="{% url 'catalog:product_list' %}" class="lf-footer-link">{% if IS_AR %}المتجر العضوي{% else %}Organic Shop{% endif %}</a></li>
+            <li><a href="{% url 'orders:cart_detail' %}" class="lf-footer-link">{% if IS_AR %}سلة التسوق{% else %}Shopping Cart{% endif %}</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Contact & WhatsApp -->
+        <div class="col-6 col-md-3 col-lg-3">
+          <h4 class="h6 fw-bold text-white mb-3">
+            {% if IS_AR %}تواصل معنا{% else %}Visit & Contact{% endif %}
+          </h4>
+          <div class="small opacity-75 mb-3">
+            <i class="bi bi-geo-alt-fill me-1"></i>
+            {% if IS_AR %}نويبع، جنوب سيناء، مصر{% else %}Nuweiba, South Sinai, Egypt{% endif %}
+          </div>
+          <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-amber px-3">
+            <i class="bi bi-whatsapp"></i>
+            <span>{{ WHATSAPP_DISPLAY }}</span>
+          </a>
+        </div>
+
+        <!-- Column 4: Community & Social -->
+        <div class="col-12 col-lg-3">
+          <h4 class="h6 fw-bold text-white mb-3">
+            {% if IS_AR %}تابع رحلتنا{% else %}Follow Our Harvest{% endif %}
+          </h4>
+          <p class="small opacity-75 mb-3">
+            {% if IS_AR %}أخبار الحصاد اليومي ومبادرات المجتمع في نويبع.{% else %}Daily harvest updates and women-led community stories from Nuweiba.{% endif %}
+          </p>
+          <div class="d-flex gap-2">
+            <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-glass-light px-3" aria-label="{% if IS_AR %}واتساب مزرعة ليلى{% else %}Layla Farm WhatsApp{% endif %}">
+              <i class="bi bi-whatsapp"></i>
+            </a>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn-sm lf-btn-glass-light px-3" aria-label="{% if IS_AR %}تسوق من مزرعة ليلى{% else %}Shop Layla Farm{% endif %}">
+              <i class="bi bi-flower1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-top border-white border-opacity-10 mt-4 pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small opacity-75">
+        <span>© {% now "Y" %} {% if IS_AR %}مزرعة ليلى — جميع الحقوق محفوظة{% else %}Layla Farm. All rights reserved.{% endif %}</span>
+        <span>{% if IS_AR %}نويبع • جنوب سيناء{% else %}Nuweiba • South Sinai{% endif %}</span>
+      </div>
+    </div>
+  </footer>
+</div>

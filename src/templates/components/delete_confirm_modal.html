@@ -1,0 +1,38 @@
+<div class="modal fade" id="lfDeleteConfirmModal" tabindex="-1" aria-labelledby="lfDeleteConfirmLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div class="modal-header lf-bg-sand-light border-0 px-4 pt-4 pb-3">
+        <h2 class="modal-title h5 fw-bold lf-text-deep d-flex align-items-center gap-2 mb-0" id="lfDeleteConfirmLabel">
+          <span class="lf-icon-chip is-amber" style="width: 38px; height: 38px; font-size: 1rem;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </span>
+          <span id="lfDeleteModalTitle">{% if IS_AR %}تأكيد الحذف{% else %}Confirm Deletion{% endif %}</span>
+        </h2>
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="{% if IS_AR %}إغلاق{% else %}Close{% endif %}"></button>
+      </div>
+
+      <div class="modal-body px-4 py-4">
+        <p class="mb-2 lf-text-muted" id="lfDeleteModalMessage">
+          {% if IS_AR %}هل أنت متأكد من رغبتك في حذف:{% else %}Are you sure you want to delete:{% endif %}
+        </p>
+        <div class="p-3 rounded-3 lf-bg-sand-light fw-bold lf-text-deep" id="lfDeleteModalItemName"></div>
+        <p class="small lf-text-muted mt-3 mb-0" id="lfDeleteModalHint">
+          {% if IS_AR %}لا يمكن التراجع عن هذا الإجراء بعد التنفيذ.{% else %}This action cannot be undone.{% endif %}
+        </p>
+      </div>
+
+      <div class="modal-footer border-0 bg-light px-4 py-3">
+        <button type="button" class="btn lf-btn-outline btn-sm px-3" data-bs-dismiss="modal">
+          {% if IS_AR %}إلغاء{% else %}Cancel{% endif %}
+        </button>
+        <form id="lfDeleteConfirmForm" method="post" action="">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm px-3" id="lfDeleteModalSubmitBtn">
+            <i class="bi bi-trash" id="lfDeleteModalSubmitIcon"></i>
+            <span id="lfDeleteModalSubmitLabel">{% if IS_AR %}نعم، احذف{% else %}Yes, Delete{% endif %}</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold lf-text-deep mb-0">
+    {% if is_edit %}{% if IS_AR %}تعديل وحدة القياس{% else %}Edit Unit{% endif %}{% else %}{% if IS_AR %}إضافة وحدة
+    قياس{% else %}Add Unit{% endif %}{% endif %}
+  </h1>
+  <a href="{% url 'dashboard:unit_list' %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}رجوع{% else %}Back{% endif %}</a>
+</div>
+
+<form method="post" class="js-dirty-form">
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-danger rounded-4 small mb-4">{{ form.errors }}</div>
+  {% endif %}
+
+  <div class="lf-surface p-4 mb-4">
+    <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}إعدادات الوحدة{% else %}Unit Configuration{% endif %}</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.name_en.id_for_label }}">{% if IS_AR %}الاسم (إنجليزي){% else %}Name (English){% endif %}</label>
+        {{ form.name_en }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.symbol_en.id_for_label }}">{% if IS_AR %}الرمز (إنجليزي){% else %}Symbol (English){% endif %}</label>
+        {{ form.symbol_en }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.name_ar.id_for_label }}">{% if IS_AR %}الاسم (عربي){% else %}Name (Arabic){% endif %}</label>
+        {{ form.name_ar }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.symbol_ar.id_for_label }}">{% if IS_AR %}الرمز (عربي){% else %}Symbol (Arabic){% endif %}</label>
+        {{ form.symbol_ar }}
+      </div>
+      <div class="col-12 pt-2">
+        <div class="form-check form-switch">
+          {{ form.is_active }}
+          <label class="form-check-label fw-semibold small" for="{{ form.is_active.id_for_label }}">{% if IS_AR %}مفعل{% else %}Active{% endif %}</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn lf-btn-primary px-4"><i class="bi bi-save"></i><span>{% if IS_AR %}حفظ{% else %}Save{% endif %}</span></button>
+    <a href="{% url 'dashboard:unit_list' %}" class="btn lf-btn-outline px-4">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+  </div>
+
+  <div class="lf-sticky-save-bar js-sticky-save-bar">
+    <span class="small fw-semibold lf-text-deep">{% if IS_AR %}لديك تغييرات غير محفوظة{% else %}You have unsaved changes{% endif %}</span>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:unit_list' %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+      <button type="submit" class="btn btn-sm lf-btn-primary px-4">{% if IS_AR %}حفظ{% else %}Save{% endif %}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

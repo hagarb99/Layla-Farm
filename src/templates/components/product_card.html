@@ -1,0 +1,77 @@
+{% load static layla_tags %}
+<div class="col-6 col-lg-3" data-price="{{ product.price }}" data-name="{% localized product 'name' %}">
+  <article class="lf-product-card h-100 d-flex flex-column {% if not product.is_available %}is-out{% endif %}">
+    <div class="lf-product-media">
+      <a href="{% url 'catalog:product_detail' product.slug %}" class="d-block w-100 h-100 text-decoration-none">
+        {% if product.image %}
+          <img src="{{ product.image.url }}"
+               class="lf-product-thumb"
+               width="400" height="500"
+               loading="lazy"
+               alt="{% localized product 'name' %}">
+        {% else %}
+          <div class="lf-product-placeholder d-flex flex-column align-items-center justify-content-center p-3 text-center">
+            <i class="bi bi-flower1 fs-1 mb-2"></i>
+            <span class="small fw-semibold">{% localized product.category 'name' %}</span>
+          </div>
+        {% endif %}
+      </a>
+
+      <div class="lf-product-badges">
+        <span class="badge lf-badge-leaf px-2 py-1">
+          {% if IS_AR %}عضوي{% else %}Organic{% endif %}
+        </span>
+        {% if not product.is_available %}
+          <span class="badge bg-secondary rounded-pill px-2 py-1">
+            {% if IS_AR %}نفذت الكمية{% else %}Out of stock{% endif %}
+          </span>
+        {% elif product.stock_quantity <= 5 %}
+          <span class="badge lf-badge-gold px-2 py-1">
+            {% if IS_AR %}كمية محدودة{% else %}Low stock{% endif %}
+          </span>
+        {% endif %}
+      </div>
+
+      {% if product.is_available %}
+        <form action="{% url 'orders:cart_add' product.pk %}" method="post" class="js-add-to-cart-form js-card-cart-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <div class="lf-quick-add-bar lf-glass">
+            <div class="lf-qty-stepper d-none d-lg-inline-flex js-qty-stepper" data-max="{{ product.stock_quantity }}">
+              <button type="button" class="lf-qty-btn js-qty-dec" aria-label="{% if IS_AR %}إنقاص الكمية{% else %}Decrease quantity{% endif %}">−</button>
+              <input type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}"
+                     class="border-0 bg-transparent text-center fw-bold p-0 js-qty-input"
+                     style="width: 28px;"
+                     aria-label="{% if IS_AR %}الكمية{% else %}Quantity{% endif %}">
+              <button type="button" class="lf-qty-btn js-qty-inc" aria-label="{% if IS_AR %}زيادة الكمية{% else %}Increase quantity{% endif %}">+</button>
+            </div>
+            <button type="submit"
+                    class="btn btn-sm lf-btn-amber px-3 ms-auto js-add-btn"
+                    aria-label="{% if IS_AR %}أضف إلى السلة{% else %}Add to cart{% endif %}">
+              <span class="d-none d-lg-inline">{% if IS_AR %}أضف{% else %}Add{% endif %}</span>
+              <i class="bi bi-plus-lg d-lg-none"></i>
+            </button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+      <div class="small lf-text-muted mb-1">{% localized product.category 'name' %}</div>
+      <h3 class="h6 fw-bold mb-2">
+        <a href="{% url 'catalog:product_detail' product.slug %}" class="text-decoration-none lf-text-deep">
+          {% localized product 'name' %}
+        </a>
+      </h3>
+      {% localized product 'description' as product_desc %}
+      <p class="small lf-text-muted mb-3 flex-grow-1 d-none d-sm-block">
+        {{ product_desc|truncatewords:11 }}
+      </p>
+
+      <div class="d-flex align-items-baseline justify-content-between pt-2 border-top">
+        <span class="fw-bold fs-5 lf-text-forest">{{ product.price|currency }}</span>
+        <span class="small lf-text-muted">/ {% localized product.unit 'symbol' %}</span>
+      </div>
+    </div>
+  </article>
+</div>

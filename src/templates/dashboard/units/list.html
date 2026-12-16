@@ -1,0 +1,64 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold lf-text-deep mb-0">{% if IS_AR %}وحدات القياس{% else %}Measurement Units{% endif %}</h1>
+  <a href="{% url 'dashboard:unit_create' %}" class="btn lf-btn-primary btn-sm px-3">
+    <i class="bi bi-plus-lg"></i><span>{% if IS_AR %}إضافة وحدة{% else %}Add Unit{% endif %}</span>
+  </a>
+</div>
+
+<div class="lf-table-card">
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% if IS_AR %}الاسم (إنجليزي){% else %}Name (EN){% endif %}</th>
+          <th>{% if IS_AR %}الرمز (EN){% else %}Symbol (EN){% endif %}</th>
+          <th>{% if IS_AR %}الاسم (عربي){% else %}Name (AR){% endif %}</th>
+          <th>{% if IS_AR %}الرمز (AR){% else %}Symbol (AR){% endif %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for unit in units %}
+          <tr>
+            <td data-label="{% if IS_AR %}الاسم (EN){% else %}Name (EN){% endif %}" class="fw-bold lf-text-deep">{{ unit.name_en }}</td>
+            <td data-label="{% if IS_AR %}الرمز (EN){% else %}Symbol (EN){% endif %}"><span class="badge lf-bg-sand-light lf-text-forest rounded-pill px-3 py-1">{{ unit.symbol_en }}</span></td>
+            <td data-label="{% if IS_AR %}الاسم (AR){% else %}Name (AR){% endif %}">{{ unit.name_ar }}</td>
+            <td data-label="{% if IS_AR %}الرمز (AR){% else %}Symbol (AR){% endif %}"><span class="badge lf-bg-sand-light lf-text-forest rounded-pill px-3 py-1">{{ unit.symbol_ar }}</span></td>
+            <td data-label="{% if IS_AR %}إجراءات{% else %}Actions{% endif %}" class="text-end">
+              <div class="dropdown d-inline-block">
+                <button class="btn btn-sm lf-btn-outline px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% if IS_AR %}خيارات{% else %}Actions{% endif %}">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 p-1">
+                  <li>
+                    <a class="dropdown-item rounded-2 small py-2" href="{% url 'dashboard:unit_edit' unit.pk %}">
+                      <i class="bi bi-pencil me-2"></i>{% if IS_AR %}تعديل{% else %}Edit{% endif %}
+                    </a>
+                  </li>
+                  <li>
+                    {% localized unit 'name' as unit_display_name %}
+                    <button type="button"
+                            class="dropdown-item rounded-2 small py-2 text-danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#lfDeleteConfirmModal"
+                            data-delete-url="{% url 'dashboard:unit_delete' unit.pk %}"
+                            data-item-name="{{ unit_display_name }}">
+                      <i class="bi bi-trash me-2"></i>{% if IS_AR %}حذف{% else %}Delete{% endif %}
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center lf-text-muted py-5">{% if IS_AR %}لا توجد وحدات قياس بعد.{% else %}No measurement units yet.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold lf-text-deep mb-0">
+    {% if is_edit %}
+    {% if IS_AR %}تعديل عضو الفريق: {{ target_profile.user.username }}{% else %}Edit Team Member: {{
+    target_profile.user.username }}{% endif %}
+    {% else %}
+    {% if IS_AR %}إضافة عضو فريق{% else %}Add Team Member{% endif %}
+    {% endif %}
+  </h1>
+  <a href="{% url 'dashboard:team_list' %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}رجوع{% else %}Back{% endif %}</a>
+</div>
+
+<form method="post" class="js-dirty-form">
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-danger rounded-4 small mb-4">{{ form.errors }}</div>
+  {% endif %}
+
+  <div class="lf-surface p-4 mb-4">
+    <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}بيانات الحساب والدور{% else %}Account & Role{% endif %}</h2>
+    <div class="row g-3">
+      {% if not is_edit %}
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.username.id_for_label }}">{% if IS_AR %}اسم المستخدم{% else %}Username{% endif %}</label>
+        {{ form.username }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.password.id_for_label }}">{% if IS_AR %}كلمة المرور{% else %}Password{% endif %}</label>
+        {{ form.password }}
+      </div>
+      {% else %}
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.new_password.id_for_label }}">{% if IS_AR %}كلمة مرور جديدة (اختياري){% else %}New Password (Optional){% endif %}</label>
+        {{ form.new_password }}
+      </div>
+      {% endif %}
+
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.email.id_for_label }}">{% if IS_AR %}البريد الإلكتروني{% else %}Email{% endif %}</label>
+        {{ form.email }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold" for="{{ form.first_name.id_for_label }}">{% if IS_AR %}الاسم الأول{% else %}First Name{% endif %}</label>
+        {{ form.first_name }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold" for="{{ form.last_name.id_for_label }}">{% if IS_AR %}الاسم الأخير{% else %}Last Name{% endif %}</label>
+        {{ form.last_name }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.role.id_for_label }}">{% if IS_AR %}الدور الوظيفي{% else %}Role{% endif %}</label>
+        {{ form.role }}
+      </div>
+      <div class="col-md-6 d-flex align-items-end">
+        <div class="form-check form-switch mb-2">
+          {{ form.is_active }}
+          <label class="form-check-label fw-semibold small" for="{{ form.is_active.id_for_label }}">
+            {% if IS_AR %}الحساب مفعل{% else %}Account Active{% endif %}
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lf-surface p-4 mb-4">
+    <h2 class="h6 fw-bold lf-text-forest mb-1">{% if IS_AR %}صلاحيات الوحدات{% else %}Module Permissions{% endif %}</h2>
+    <p class="small lf-text-muted mb-3">
+      {% if ADMIN_PROFILE.is_super_admin %}
+        {% if IS_AR %}المدير العام يحصل تلقائيًا على كافة الصلاحيات. للمشرفين والمساعدين، فعّل الوحدات المسموحة أدناه.{% else %}Super Admins automatically have access to all modules. For Admins and Assistants, toggle permitted modules below.{% endif %}
+      {% else %}
+        {% if IS_AR %}يمكنك منح المساعدين من الصلاحيات التي تمتلكها فقط.{% else %}You can grant Assistants only the module permissions that you hold yourself.{% endif %}
+      {% endif %}
+    </p>
+
+    <div class="row g-3" id="lfPermCheckboxes">
+      <div class="col-md-6">
+        <div class="p-3 rounded-4 lf-bg-sand-light h-100">
+          <div class="small fw-bold lf-text-deep mb-3">{% if IS_AR %}وحدات المتجر الحالية{% else %}Active E-Commerce Modules{% endif %}</div>
+          <div class="form-check form-switch mb-2">
+            {{ form.can_manage_products }}
+            <label class="form-check-label small" for="{{ form.can_manage_products.id_for_label }}">
+              {% if IS_AR %}إدارة المنتجات والمخزون{% else %}Manage Products & Stock{% endif %}
+            </label>
+          </div>
+          <div class="form-check form-switch mb-2">
+            {{ form.can_manage_categories }}
+            <label class="form-check-label small" for="{{ form.can_manage_categories.id_for_label }}">
+              {% if IS_AR %}إدارة الأقسام{% else %}Manage Categories{% endif %}
+            </label>
+          </div>
+          <div class="form-check form-switch mb-2">
+            {{ form.can_manage_units }}
+            <label class="form-check-label small" for="{{ form.can_manage_units.id_for_label }}">
+              {% if IS_AR %}إدارة وحدات القياس{% else %}Manage Measurement Units{% endif %}
+            </label>
+          </div>
+          <div class="form-check form-switch">
+            {{ form.can_manage_orders }}
+            <label class="form-check-label small" for="{{ form.can_manage_orders.id_for_label }}">
+              {% if IS_AR %}إدارة الطلبات{% else %}Manage Orders{% endif %}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="p-3 rounded-4 bg-light h-100">
+          <div class="small fw-bold lf-text-muted mb-3">{% if IS_AR %}صلاحيات المراحل القادمة{% else %}Upcoming Module Toggles{% endif %}</div>
+          <div class="form-check form-switch mb-2">
+            {{ form.can_manage_activities }}
+            <label class="form-check-label small" for="{{ form.can_manage_activities.id_for_label }}">
+              {% if IS_AR %}إدارة الأنشطة والحجوزات{% else %}Manage Activities & Bookings{% endif %}
+            </label>
+          </div>
+          <div class="form-check form-switch mb-2">
+            {{ form.can_manage_community }}
+            <label class="form-check-label small" for="{{ form.can_manage_community.id_for_label }}">
+              {% if IS_AR %}إدارة تمكين المرأة والمجتمع{% else %}Manage Women Empowerment & Community{% endif %}
+            </label>
+          </div>
+          <div class="form-check form-switch">
+            {{ form.can_manage_gallery_content }}
+            <label class="form-check-label small" for="{{ form.can_manage_gallery_content.id_for_label }}">
+              {% if IS_AR %}إدارة المعرض ومحتوى الموقع{% else %}Manage Gallery & Website Content{% endif %}
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn lf-btn-primary px-4"><i class="bi bi-save"></i><span>{% if IS_AR %}حفظ{% else %}Save{% endif %}</span></button>
+    <a href="{% url 'dashboard:team_list' %}" class="btn lf-btn-outline px-4">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+  </div>
+
+  <div class="lf-sticky-save-bar js-sticky-save-bar">
+    <span class="small fw-semibold lf-text-deep">{% if IS_AR %}لديك تغييرات غير محفوظة{% else %}You have unsaved changes{% endif %}</span>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:team_list' %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+      <button type="submit" class="btn btn-sm lf-btn-primary px-4">{% if IS_AR %}حفظ{% else %}Save{% endif %}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const roleSelect = document.getElementById("id_role");
+    const permBox = document.getElementById("lfPermCheckboxes");
+    if (!roleSelect || !permBox) return;
+
+    function syncRoleUI() {
+      const isSuper = roleSelect.value === "super_admin";
+      permBox.style.opacity = isSuper ? "0.55" : "1";
+      permBox.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+        if (isSuper) cb.checked = true;
+      });
+    }
+
+    roleSelect.addEventListener("change", syncRoleUI);
+    syncRoleUI();
+  });
+</script>
+{% endblock %}

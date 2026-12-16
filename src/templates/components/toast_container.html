@@ -1,0 +1,13 @@
+<div id="lfToastStack" class="lf-toast-stack" aria-live="polite" aria-atomic="true">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="lf-toast {% if 'error' in message.tags or 'danger' in message.tags %}is-danger{% endif %}" role="status">
+        <div class="d-flex align-items-center gap-2 small fw-medium">
+          <i class="bi {% if 'error' in message.tags or 'danger' in message.tags %}bi-exclamation-circle text-danger{% else %}bi-check-circle-fill lf-text-leaf{% endif %}"></i>
+          <span>{{ message }}</span>
+        </div>
+        <button type="button" class="btn-close btn-sm shadow-none" aria-label="{% if IS_AR %}إغلاق{% else %}Close{% endif %}"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>

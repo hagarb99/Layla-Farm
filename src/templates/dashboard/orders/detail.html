@@ -1,0 +1,133 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h3 fw-bold lf-text-deep mb-0">{{ order.order_number }}</h1>
+      <span class="lf-status-pill lf-status-{{ order.status }}">{{ order.get_status_display }}</span>
+    </div>
+    <small class="lf-text-muted">{{ order.created_at }}</small>
+  </div>
+  <a href="{% url 'dashboard:order_list' %}" class="btn btn-sm lf-btn-outline px-3">
+    <i class="bi bi-arrow-left icon-dir"></i>
+    <span>{% if IS_AR %}رجوع للطلبات{% else %}Back to Orders{% endif %}</span>
+  </a>
+</div>
+
+<!-- Status Timeline / Stepper -->
+<div class="lf-surface p-3 mb-4">
+  {% if order.status == 'cancelled' %}
+    <div class="d-flex align-items-center gap-2 text-danger fw-bold small">
+      <i class="bi bi-x-circle-fill"></i>
+      <span>{% if IS_AR %}تم إلغاء هذا الطلب (تمت إعادة الكمية للمخزون تلقائيًا).{% else %}This order is Cancelled (product stock restored automatically).{% endif %}</span>
+    </div>
+  {% else %}
+    <div class="lf-order-stepper">
+      <div class="lf-order-step {% if order.status == 'pending' %}is-current{% else %}is-done{% endif %}">
+        <i class="bi bi-hourglass-split"></i>
+        <span>{% if IS_AR %}بانتظار التأكيد{% else %}Pending{% endif %}</span>
+      </div>
+      <div class="lf-order-step {% if order.status == 'confirmed' %}is-current{% elif order.status == 'out_for_delivery' or order.status == 'delivered' %}is-done{% endif %}">
+        <i class="bi bi-check2-circle"></i>
+        <span>{% if IS_AR %}تم التأكيد{% else %}Confirmed{% endif %}</span>
+      </div>
+      <div class="lf-order-step {% if order.status == 'out_for_delivery' %}is-current{% elif order.status == 'delivered' %}is-done{% endif %}">
+        <i class="bi bi-truck"></i>
+        <span>{% if IS_AR %}قيد التوصيل{% else %}Out for Delivery{% endif %}</span>
+      </div>
+      <div class="lf-order-step {% if order.status == 'delivered' %}is-current{% endif %}">
+        <i class="bi bi-house-check"></i>
+        <span>{% if IS_AR %}تم التسليم{% else %}Delivered{% endif %}</span>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="row g-4 align-items-start">
+  <div class="col-lg-7">
+    <div class="lf-surface p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h6 fw-bold lf-text-deep mb-0">{% if IS_AR %}بيانات العميل والتوصيل{% else %}Customer & Delivery{% endif %}</h2>
+        {% if customer_whatsapp_url %}
+          <a href="{{ customer_whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-success btn-sm px-3">
+            <i class="bi bi-whatsapp"></i>
+            <span>{% if IS_AR %}مراسلة عبر واتساب{% else %}WhatsApp Customer{% endif %}</span>
+          </a>
+        {% endif %}
+      </div>
+      <div class="row g-2 small">
+        <div class="col-sm-6"><span class="lf-text-muted">{% if IS_AR %}الاسم:{% else %}Name:{% endif %}</span> <strong class="lf-text-deep">{{ order.customer_name }}</strong></div>
+        <div class="col-sm-6"><span class="lf-text-muted">{% if IS_AR %}الهاتف:{% else %}Phone:{% endif %}</span> <strong class="lf-text-deep">{{ order.customer_phone }}</strong></div>
+        <div class="col-12"><span class="lf-text-muted">{% if IS_AR %}العنوان:{% else %}Address:{% endif %}</span> <strong class="lf-text-deep">{{ order.delivery_address }}</strong></div>
+        {% if order.notes %}
+          <div class="col-12"><span class="lf-text-muted">{% if IS_AR %}ملاحظات العميل:{% else %}Notes:{% endif %}</span> {{ order.notes }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="lf-table-card">
+      <div class="p-3 px-4 border-bottom">
+        <h2 class="h6 fw-bold lf-text-deep mb-0">{% if IS_AR %}عناصر الطلب{% else %}Order Items{% endif %}</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table lf-admin-table align-middle">
+          <thead>
+            <tr>
+              <th>{% if IS_AR %}المنتج{% else %}Product{% endif %}</th>
+              <th>{% if IS_AR %}سعر الوحدة{% else %}Unit Price{% endif %}</th>
+              <th>{% if IS_AR %}الكمية{% else %}Qty{% endif %}</th>
+              <th>{% if IS_AR %}الإجمالي{% else %}Subtotal{% endif %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+              <tr>
+                <td data-label="{% if IS_AR %}المنتج{% else %}Product{% endif %}" class="fw-semibold">{% if IS_AR %}{{ item.product_name_ar }}{% else %}{{ item.product_name_en }}{% endif %}</td>
+                <td data-label="{% if IS_AR %}سعر الوحدة{% else %}Unit Price{% endif %}">{{ item.unit_price|currency }}</td>
+                <td data-label="{% if IS_AR %}الكمية{% else %}Qty{% endif %}">{{ item.quantity }} {% if IS_AR %}{{ item.unit_label_ar }}{% else %}{{ item.unit_label_en }}{% endif %}</td>
+                <td data-label="{% if IS_AR %}الإجمالي{% else %}Subtotal{% endif %}" class="fw-bold">{{ item.line_total|currency }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr class="lf-bg-sand-light fw-bold">
+              <td colspan="3" class="p-3">{% if IS_AR %}الإجمالي الكلي (الدفع عند الاستلام){% else %}Total (Cash on Delivery){% endif %}</td>
+              <td class="p-3 lf-text-forest fs-5">{{ order.total_amount|currency }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="lf-surface p-4">
+      <h2 class="h6 fw-bold lf-text-deep mb-3">{% if IS_AR %}تحديث حالة الطلب{% else %}Update Order Status{% endif %}</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.status.id_for_label }}">{% if IS_AR %}الحالة{% else %}Status{% endif %}</label>
+          {{ form.status }}
+          <small class="lf-text-muted d-block mt-2">
+            {% if IS_AR %}
+              تغيير الحالة إلى "Cancelled" يُعيد الكمية للمخزون تلقائيًا.
+            {% else %}
+              Setting status to Cancelled automatically restores product stock.
+            {% endif %}
+          </small>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold" for="{{ form.admin_notes.id_for_label }}">{% if IS_AR %}ملاحظات الإدارة{% else %}Admin Notes{% endif %}</label>
+          {{ form.admin_notes }}
+        </div>
+        <button type="submit" class="btn lf-btn-primary w-100">
+          <i class="bi bi-check2"></i>
+          <span>{% if IS_AR %}حفظ التغييرات{% else %}Save Status{% endif %}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

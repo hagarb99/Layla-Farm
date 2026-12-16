@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load layla_tags %}
+
+{% block title %}
+{% if IS_AR %}إتمام الطلب | مزرعة ليلى{% else %}Checkout | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="mb-4">
+      <span class="lf-eyebrow mb-2">{% if IS_AR %}الدفع نقدًا عند الاستلام{% else %}Cash on Delivery{% endif %}</span>
+      <h1 class="lf-display-2 mb-0">{% if IS_AR %}إتمام الطلب{% else %}Complete Your Order{% endif %}</h1>
+    </div>
+
+    {% include "components/checkout_steps.html" with step=2 %}
+
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-7">
+        <div class="lf-surface-lg p-4 p-lg-5">
+          <form id="lfCheckoutForm" method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger rounded-4 small mb-4">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-floating mb-3">
+              <input type="text"
+                     name="customer_name"
+                     id="{{ form.customer_name.id_for_label }}"
+                     value="{{ form.customer_name.value|default:'' }}"
+                     class="form-control {% if form.customer_name.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}الاسم الكامل{% else %}Full Name{% endif %}"
+                     required>
+              <label for="{{ form.customer_name.id_for_label }}">{% if IS_AR %}الاسم الكامل{% else %}Full Name{% endif %}</label>
+              {% if form.customer_name.errors %}
+                <div class="invalid-feedback d-block">{{ form.customer_name.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="tel"
+                     name="customer_phone"
+                     id="{{ form.customer_phone.id_for_label }}"
+                     value="{{ form.customer_phone.value|default:'' }}"
+                     class="form-control {% if form.customer_phone.errors %}is-invalid{% endif %}"
+                     placeholder="+20 10..."
+                     required>
+              <label for="{{ form.customer_phone.id_for_label }}">{% if IS_AR %}رقم الهاتف / واتساب{% else %}Phone / WhatsApp Number{% endif %}</label>
+              {% if form.customer_phone.errors %}
+                <div class="invalid-feedback d-block">{{ form.customer_phone.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-3">
+              <textarea name="delivery_address"
+                        id="{{ form.delivery_address.id_for_label }}"
+                        class="form-control {% if form.delivery_address.errors %}is-invalid{% endif %}"
+                        style="height: 110px;"
+                        placeholder="{% if IS_AR %}عنوان التوصيل{% else %}Delivery Address{% endif %}"
+                        required>{{ form.delivery_address.value|default:'' }}</textarea>
+              <label for="{{ form.delivery_address.id_for_label }}">{% if IS_AR %}عنوان التوصيل بالتفصيل{% else %}Delivery Address{% endif %}</label>
+              {% if form.delivery_address.errors %}
+                <div class="invalid-feedback d-block">{{ form.delivery_address.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-4">
+              <textarea name="notes"
+                        id="{{ form.notes.id_for_label }}"
+                        class="form-control"
+                        style="height: 88px;"
+                        placeholder="{% if IS_AR %}ملاحظات إضافية{% else %}Order Notes (Optional){% endif %}">{{ form.notes.value|default:'' }}</textarea>
+              <label for="{{ form.notes.id_for_label }}">{% if IS_AR %}ملاحظات إضافية (اختياري){% else %}Order Notes (Optional){% endif %}</label>
+            </div>
+
+            <!-- Payment Method Card: Cash on Delivery -->
+            <div class="lf-cod-card mb-4">
+              <div class="form-check d-flex align-items-start gap-2 mb-0">
+                <input class="form-check-input mt-1" type="radio" name="cod_visual_choice" id="lfCodRadio" checked readonly>
+                <label class="form-check-label w-100" for="lfCodRadio">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold lf-text-deep">
+                      <i class="bi bi-cash-coin me-1"></i>
+                      {% if IS_AR %}الدفع نقدًا عند الاستلام (Cash on Delivery){% else %}Cash on Delivery{% endif %}
+                    </span>
+                    <span class="badge lf-badge-leaf">{% if IS_AR %}متاح{% else %}Selected{% endif %}</span>
+                  </div>
+                  <small class="lf-text-muted d-block">
+                    {% if IS_AR %}
+                      يتم حجز الكمية فور إرسال الطلب، وسيتواصل فريق المزرعة معك عبر واتساب لتأكيد التفاصيل وترتيب التوصيل.
+                    {% else %}
+                      Stock is reserved immediately upon placing your order. Farm staff will contact you via WhatsApp to confirm delivery.
+                    {% endif %}
+                  </small>
+                </label>
+              </div>
+            </div>
+
+            <button id="lfCheckoutSubmit" type="submit" class="btn lf-btn-amber btn-lg w-100 py-3">
+              <span class="js-btn-label d-inline-flex align-items-center gap-2">
+                <i class="bi bi-check2-circle"></i>
+                <span>{% if IS_AR %}تأكيد وإرسال الطلب{% else %}Place order{% endif %}</span>
+              </span>
+              <span class="js-btn-spinner d-none align-items-center gap-2">
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span>{% if IS_AR %}جاري إرسال الطلب...{% else %}Placing order...{% endif %}</span>
+              </span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="lf-glass lf-sticky-col rounded-4 p-4 shadow-sm">
+          <h2 class="h5 fw-bold lf-text-deep mb-3">
+            {% if IS_AR %}ملخص الطلب{% else %}Order Summary{% endif %}
+          </h2>
+          <div class="d-flex flex-column gap-3 mb-4">
+            {% for entry in cart_items %}
+              <div class="d-flex justify-content-between align-items-center p-3 rounded-4 bg-white">
+                <div>
+                  <div class="fw-bold lf-text-deep">{% localized entry.product 'name' %}</div>
+                  <small class="lf-text-muted">{{ entry.quantity }} × {{ entry.unit_price|currency }}</small>
+                </div>
+                <span class="fw-bold lf-text-forest">{{ entry.line_total|currency }}</span>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top fs-5 fw-bold lf-text-forest">
+            <span>{% if IS_AR %}الإجمالي{% else %}Total{% endif %}</span>
+            <span>{{ cart_total|currency }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

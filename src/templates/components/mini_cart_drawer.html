@@ -1,0 +1,43 @@
+<div class="offcanvas offcanvas-end lf-bg-ivory"
+     tabindex="-1"
+     id="lfMiniCartDrawer"
+     aria-labelledby="lfMiniCartLabel"
+     data-cart-url="{% url 'orders:cart_detail' %}"
+     data-checkout-url="{% url 'orders:checkout' %}"
+     data-currency="{{ CURRENCY_LABEL }}"
+     data-empty-title="{% if IS_AR %}سلة التسوق فارغة{% else %}Your basket is empty{% endif %}"
+     data-empty-cta="{% if IS_AR %}تصفح المنتجات{% else %}Browse Organic Shop{% endif %}"
+     data-shop-url="{% url 'catalog:product_list' %}">
+  <div class="offcanvas-header border-bottom bg-white py-3 px-4">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-basket2-fill lf-text-forest fs-5"></i>
+      <h2 class="offcanvas-title h5 fw-bold lf-text-deep mb-0" id="lfMiniCartLabel">
+        {% if IS_AR %}سلة التسوق{% else %}Your Basket{% endif %}
+      </h2>
+    </div>
+    <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="{% if IS_AR %}إغلاق{% else %}Close{% endif %}"></button>
+  </div>
+
+  <div class="offcanvas-body p-4 d-flex flex-column" id="lfMiniCartBody">
+    <div class="text-center py-5 lf-text-muted">
+      <div class="spinner-border spinner-border-sm lf-text-forest" role="status"></div>
+      <div class="small mt-2">{% if IS_AR %}جاري تحميل السلة...{% else %}Loading your basket...{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="p-4 bg-white border-top d-none" id="lfMiniCartFooter">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="fw-semibold lf-text-muted">{% if IS_AR %}المجموع الفرعي{% else %}Subtotal{% endif %}</span>
+      <span class="fs-5 fw-bold lf-text-forest" id="lfMiniCartSubtotal">0.00 {{ CURRENCY_LABEL }}</span>
+    </div>
+    <div class="d-grid gap-2">
+      <a href="{% url 'orders:checkout' %}" class="btn lf-btn-amber py-2">
+        <span>{% if IS_AR %}إتمام الطلب (الدفع عند الاستلام){% else %}Checkout (Cash on Delivery){% endif %}</span>
+        <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
+      </a>
+      <a href="{% url 'orders:cart_detail' %}" class="btn btn-sm lf-btn-outline py-2">
+        {% if IS_AR %}عرض صفحة السلة الكاملة{% else %}View Full Cart{% endif %}
+      </a>
+    </div>
+  </div>
+</div>

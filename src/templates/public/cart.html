@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% load static layla_tags %}
+
+{% block title %}
+{% if IS_AR %}سلة التسوق | مزرعة ليلى{% else %}Shopping Cart | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="mb-4">
+      <span class="lf-eyebrow mb-2">{% if IS_AR %}مراجعة مشترياتك{% else %}Your Basket{% endif %}</span>
+      <h1 class="lf-display-2 mb-0">
+        {% if IS_AR %}سلة التسوق{% else %}Shopping Cart{% endif %}
+      </h1>
+    </div>
+
+    {% include "components/checkout_steps.html" with step=1 %}
+
+    {% if cart_items %}
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+          <div class="lf-surface overflow-hidden">
+            <div class="table-responsive">
+              <table class="table lf-cart-table align-middle mb-0">
+                <thead class="lf-bg-sand-light">
+                  <tr>
+                    <th class="p-3">{% if IS_AR %}المنتج{% else %}Product{% endif %}</th>
+                    <th class="p-3">{% if IS_AR %}السعر{% else %}Price{% endif %}</th>
+                    <th class="p-3" style="width: 190px;">{% if IS_AR %}الكمية{% else %}Quantity{% endif %}</th>
+                    <th class="p-3">{% if IS_AR %}الإجمالي{% else %}Subtotal{% endif %}</th>
+                    <th class="p-3"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for entry in cart_items %}
+                    <tr>
+                      <td class="p-3" data-label="{% if IS_AR %}المنتج{% else %}Product{% endif %}">
+                        <div class="d-flex align-items-center gap-3">
+                          {% if entry.product.image %}
+                            <img src="{{ entry.product.image.url }}" width="56" height="68" loading="lazy" class="rounded-3 object-fit-cover" alt="{% localized entry.product 'name' %}">
+                          {% else %}
+                            <div class="rounded-3 lf-bg-sand d-flex align-items-center justify-content-center" style="width: 56px; height: 68px;">
+                              <i class="bi bi-flower1 lf-text-forest"></i>
+                            </div>
+                          {% endif %}
+                          <div>
+                            <a href="{% url 'catalog:product_detail' entry.product.slug %}" class="fw-bold text-decoration-none lf-text-deep">
+                              {% localized entry.product 'name' %}
+                            </a>
+                            <div class="small lf-text-muted">
+                              {% if IS_AR %}المتاح:{% else %}Available:{% endif %} {{ entry.product.stock_quantity }} {% localized entry.product.unit 'symbol' %}
+                            </div>
+                            {% if entry.exceeds_stock %}
+                              <span class="badge bg-danger rounded-pill mt-1">
+                                {% if IS_AR %}الكمية تتجاوز المتاح{% else %}Exceeds available stock{% endif %}
+                              </span>
+                            {% endif %}
+                          </div>
+                        </div>
+                      </td>
+
+                      <td class="p-3 fw-medium" data-label="{% if IS_AR %}السعر{% else %}Price{% endif %}">
+                        {{ entry.unit_price|currency }}
+                      </td>
+
+                      <td class="p-3" data-label="{% if IS_AR %}الكمية{% else %}Quantity{% endif %}">
+                        <form action="{% url 'orders:cart_update' entry.product.pk %}" method="post" class="d-flex align-items-center gap-2">
+                          {% csrf_token %}
+                          <div class="lf-qty-stepper border rounded-pill px-2 py-1 bg-light js-qty-stepper" data-max="{{ entry.product.stock_quantity }}">
+                            <button type="button" class="lf-qty-btn js-qty-dec" aria-label="{% if IS_AR %}إنقاص{% else %}Decrease{% endif %}">−</button>
+                            <input type="number" name="quantity" value="{{ entry.quantity }}" min="1" max="{{ entry.product.stock_quantity }}"
+                                   class="border-0 bg-transparent text-center fw-bold js-qty-input" style="width: 36px;"
+                                   aria-label="{% if IS_AR %}الكمية{% else %}Quantity{% endif %}">
+                            <button type="button" class="lf-qty-btn js-qty-inc" aria-label="{% if IS_AR %}زيادة{% else %}Increase{% endif %}">+</button>
+                          </div>
+                          <button type="submit" class="btn btn-sm lf-btn-outline px-2" title="{% if IS_AR %}تحديث{% else %}Update{% endif %}">
+                            <i class="bi bi-arrow-repeat"></i>
+                          </button>
+                        </form>
+                      </td>
+
+                      <td class="p-3 fw-bold lf-text-forest" data-label="{% if IS_AR %}الإجمالي{% else %}Subtotal{% endif %}">
+                        {{ entry.line_total|currency }}
+                      </td>
+
+                      <td class="p-3 text-end" data-label="{% if IS_AR %}حذف{% else %}Remove{% endif %}">
+                        <form action="{% url 'orders:cart_remove' entry.product.pk %}" method="post">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-sm btn-outline-danger px-2" aria-label="{% if IS_AR %}حذف{% else %}Remove{% endif %}">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+        <div class="col-lg-4">
+          <div class="lf-glass lf-sticky-col rounded-4 p-4 shadow-sm">
+            <h2 class="h5 fw-bold lf-text-deep mb-3">
+              {% if IS_AR %}ملخص الطلب{% else %}Order Summary{% endif %}
+            </h2>
+            <div class="d-flex justify-content-between align-items-center p-3 rounded-4 bg-white mb-3">
+              <span class="fw-semibold lf-text-muted">{% if IS_AR %}المجموع الكلي{% else %}Total{% endif %}</span>
+              <span class="fs-4 fw-bold lf-text-forest">{{ cart_total|currency }}</span>
+            </div>
+            <p class="small lf-text-muted mb-4">
+              <i class="bi bi-cash-coin lf-text-leaf me-1"></i>
+              {% if IS_AR %}الدفع نقدًا عند الاستلام — لا يوجد حد أدنى للطلب.{% else %}Cash on Delivery — No minimum order quantity.{% endif %}
+            </p>
+            {% if has_stock_issue %}
+              <div class="alert alert-danger small rounded-4">
+                {% if IS_AR %}يرجى تعديل الكميات لتناسب المخزون المتاح قبل إتمام الطلب.{% else %}Please adjust item quantities to match available stock before checkout.{% endif %}
+              </div>
+            {% endif %}
+            <a href="{% url 'orders:checkout' %}" class="btn lf-btn-amber w-100 py-3 {% if has_stock_issue %}disabled{% endif %}">
+              <span>{% if IS_AR %}إتمام الطلب (الدفع عند الاستلام){% else %}Proceed to Checkout (COD){% endif %}</span>
+              <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progressive Hydration Source for Global Mini-Cart Drawer -->
+      <div id="lfCartDrawerSource" class="d-none" data-total="{{ cart_total }}" data-count="{{ CART_ITEM_COUNT }}">
+        <div class="d-flex flex-column gap-3">
+          {% for entry in cart_items %}
+            <div class="lf-surface p-3 lf-mini-cart-item">
+              <div class="d-flex gap-3 align-items-start">
+                {% if entry.product.image %}
+                  <img src="{{ entry.product.image.url }}" width="56" height="68" loading="lazy" class="rounded-3 object-fit-cover" alt="{% localized entry.product 'name' %}">
+                {% else %}
+                  <div class="rounded-3 lf-bg-sand d-flex align-items-center justify-content-center flex-shrink-0" style="width: 56px; height: 68px;">
+                    <i class="bi bi-flower1 lf-text-forest"></i>
+                  </div>
+                {% endif %}
+                <div class="flex-grow-1 min-w-0">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <a href="{% url 'catalog:product_detail' entry.product.slug %}" class="fw-bold small text-decoration-none lf-text-deep text-truncate">
+                      {% localized entry.product 'name' %}
+                    </a>
+                    <form action="{% url 'orders:cart_remove' entry.product.pk %}" method="post" class="js-mini-cart-remove">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm p-0 text-muted border-0 bg-transparent" aria-label="{% if IS_AR %}إزالة{% else %}Remove{% endif %}">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </form>
+                  </div>
+                  <div class="small lf-text-muted mb-2">{{ entry.unit_price|currency }} / {% localized entry.product.unit 'symbol' %}</div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <form action="{% url 'orders:cart_update' entry.product.pk %}" method="post" class="js-mini-cart-update">
+                      {% csrf_token %}
+                      <div class="lf-qty-stepper border rounded-pill px-2 py-1 bg-light js-qty-stepper" data-max="{{ entry.product.stock_quantity }}">
+                        <button type="button" class="lf-qty-btn js-qty-dec" style="width: 24px; height: 24px;" aria-label="{% if IS_AR %}إنقاص{% else %}Decrease{% endif %}">−</button>
+                        <input type="number" name="quantity" value="{{ entry.quantity }}" min="1" max="{{ entry.product.stock_quantity }}"
+                               class="border-0 bg-transparent text-center fw-bold small js-qty-input" style="width: 28px;"
+                               aria-label="{% if IS_AR %}الكمية{% else %}Quantity{% endif %}">
+                        <button type="button" class="lf-qty-btn js-qty-inc" style="width: 24px; height: 24px;" aria-label="{% if IS_AR %}زيادة{% else %}Increase{% endif %}">+</button>
+                      </div>
+                    </form>
+                    <span class="fw-bold small lf-text-forest">{{ entry.line_total|currency }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="small text-muted mb-3">
+              <i class="bi bi-cash-coin me-1"></i>
+              {% if IS_AR %}طريقة الدفع: الدفع نقدًا عند الاستلام{% else %}Payment Method: Cash on Delivery{% endif %}
+            </p>
+            {% if has_stock_issue %}
+            <div class="alert alert-danger small">
+              {% if IS_AR %}يرجى تعديل الكميات لتناسب المخزون المتاح قبل إتمام الطلب.{% else %}Please adjust item
+              quantities to match available stock before checkout.{% endif %}
+            </div>
+            {% endif %}
+            <a href="{% url 'orders:checkout' %}"
+              class="btn lf-btn-primary w-100 {% if has_stock_issue %}disabled{% endif %}">
+              {% if IS_AR %}إتمام الطلب (دفع عند الاستلام){% else %}Proceed to Checkout (COD){% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+      <div class="lf-surface p-5 text-center" data-aos="fade-up">
+        <i class="bi bi-basket2 fs-1 lf-text-forest d-block mb-3"></i>
+        <h2 class="h5 fw-bold lf-text-deep mb-2">{% if IS_AR %}سلة التسوق فارغة حاليًا{% else %}Your shopping cart is currently empty{% endif %}</h2>
+        <p class="small lf-text-muted mb-4">{% if IS_AR %}أضف محاصيل طازجة من مزرعتنا في نويبع لتبدأ طلبك.{% else %}Add fresh organic harvests from Nuweiba to start your order.{% endif %}</p>
+        <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-primary px-4 py-2">
+          {% if IS_AR %}تصفح المنتجات{% else %}Browse Products{% endif %}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

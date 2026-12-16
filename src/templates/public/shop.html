@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static layla_tags %}
+
+{% block title %}
+  {% if IS_AR %}المتجر العضوي | مزرعة ليلى{% else %}Organic Shop | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5 lf-bg-sand-light">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-decoration-none lf-text-forest">{% if IS_AR %}الرئيسية{% else %}Home{% endif %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% if IS_AR %}المتجر{% else %}Shop{% endif %}</li>
+      </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <span class="lf-eyebrow mb-2">{% if IS_AR %}حصاد سيناء اليومي{% else %}Sinai Harvests{% endif %}</span>
+        <h1 class="lf-display-2 mb-1">
+          {% if IS_AR %}متجر مزرعة ليلى العضوي{% else %}Layla Farm Organic Shop{% endif %}
+        </h1>
+        <p class="lf-text-muted small mb-0">
+          {% if IS_AR %}
+            اطلب بدون حد أدنى مع الدفع عند الاستلام والتأكيد عبر واتساب.
+          {% else %}
+            Order with no minimum quantity — Cash on Delivery confirmed via WhatsApp.
+          {% endif %}
+        </p>
+      </div>
+      <span class="badge lf-badge-gold px-3 py-2">
+        {{ page_obj.paginator.count }} {% if IS_AR %}منتج{% else %}products{% endif %}
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <!-- Desktop Sticky Filter Sidebar -->
+      <aside class="col-lg-3 d-none d-lg-block">
+        <div class="lf-surface lf-sticky-col p-4">
+          <h2 class="h6 fw-bold lf-text-deep mb-3">
+            <i class="bi bi-sliders me-1"></i>
+            {% if IS_AR %}تصفية المنتجات{% else %}Filter Harvests{% endif %}
+          </h2>
+
+          <form method="get" class="mb-4">
+            {% if selected_category %}
+              <input type="hidden" name="category" value="{{ selected_category.slug }}">
+            {% endif %}
+            <div class="mb-3">
+              <label for="desktopSearch" class="form-label small fw-semibold">{% if IS_AR %}ابحث عن منتج{% else %}Search{% endif %}</label>
+              <input id="desktopSearch" type="text" name="q" value="{{ search_query }}" class="form-control"
+                     placeholder="{% if IS_AR %}اسم المحصول...{% else %}Kale, mint, olive...{% endif %}">
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" role="switch" name="available" value="1" id="desktopAvailable"
+                     {% if in_stock_only %}checked{% endif %} onchange="this.form.submit()">
+              <label class="form-check-label small fw-semibold" for="desktopAvailable">
+                {% if IS_AR %}المتوفر فقط{% else %}In stock only{% endif %}
+              </label>
+            </div>
+
+            <button type="submit" class="btn lf-btn-primary w-100 btn-sm">
+              {% if IS_AR %}تطبيق{% else %}Apply Filters{% endif %}
+            </button>
+          </form>
+
+          <hr class="my-3">
+
+          <div class="small fw-bold lf-text-deep mb-2">{% if IS_AR %}الأقسام{% else %}Categories{% endif %}</div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'catalog:product_list' %}{% if search_query or in_stock_only %}?{% if search_query %}q={{ search_query|urlencode }}{% endif %}{% if in_stock_only %}{% if search_query %}&{% endif %}available=1{% endif %}{% endif %}"
+               class="lf-filter-pill {% if not selected_category %}active{% endif %}">
+              {% if IS_AR %}الكل{% else %}All{% endif %}
+            </a>
+            {% for cat in categories %}
+              <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if in_stock_only %}&available=1{% endif %}"
+                 class="lf-filter-pill {% if selected_category and selected_category.pk == cat.pk %}active{% endif %}">
+                {% localized cat 'name' %}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Catalog Column -->
+      <div class="col-lg-9">
+        <!-- Toolbar: Mobile Filter Trigger + Active Filter Chips + Quick Sort -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button"
+                    class="btn btn-sm lf-btn-outline d-lg-none px-3"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#lfMobileFilterSheet"
+                    aria-controls="lfMobileFilterSheet">
+              <i class="bi bi-sliders"></i>
+              <span>{% if IS_AR %}التصفية{% else %}Filters{% endif %}</span>
+            </button>
+
+            {% if selected_category %}
+              <a href="{% url 'catalog:product_list' %}{% if search_query or in_stock_only %}?{% if search_query %}q={{ search_query|urlencode }}{% endif %}{% if in_stock_only %}{% if search_query %}&{% endif %}available=1{% endif %}{% endif %}"
+                 class="lf-active-chip">
+                <span>{% localized selected_category 'name' %}</span>
+                <i class="bi bi-x-lg"></i>
+              </a>
+            {% endif %}
+
+            {% if search_query %}
+              <a href="?{% if selected_category %}category={{ selected_category.slug }}{% endif %}{% if in_stock_only %}{% if selected_category %}&{% endif %}available=1{% endif %}"
+                 class="lf-active-chip">
+                <span>“{{ search_query }}”</span>
+                <i class="bi bi-x-lg"></i>
+              </a>
+            {% endif %}
+
+            {% if in_stock_only %}
+              <a href="?{% if selected_category %}category={{ selected_category.slug }}{% endif %}{% if search_query %}{% if selected_category %}&{% endif %}q={{ search_query|urlencode }}{% endif %}"
+                 class="lf-active-chip">
+                <span>{% if IS_AR %}المتوفر فقط{% else %}In stock only{% endif %}</span>
+                <i class="bi bi-x-lg"></i>
+              </a>
+            {% endif %}
+          </div>
+
+          <div class="d-flex align-items-center gap-2 ms-auto">
+            <label for="lfShopSort" class="small lf-text-muted text-nowrap mb-0">
+              {% if IS_AR %}ترتيب:{% else %}Sort:{% endif %}
+            </label>
+            <select id="lfShopSort" class="form-select form-select-sm" style="min-height: 38px; width: auto;">
+              <option value="default">{% if IS_AR %}الأحدث{% else %}Featured{% endif %}</option>
+              <option value="price_asc">{% if IS_AR %}السعر: من الأقل{% else %}Price: Low to High{% endif %}</option>
+              <option value="price_desc">{% if IS_AR %}السعر: من الأعلى{% else %}Price: High to Low{% endif %}</option>
+              <option value="name">{% if IS_AR %}الاسم{% else %}Name{% endif %}</option>
+            </select>
+          </div>
+        </div>
+
+        {% if products %}
+          <div id="lfShopGrid" class="row g-3 g-md-4" data-aos="fade-up">
+            {% for product in products %}
+              {% include "components/product_card.html" with product=product %}
+            {% endfor %}
+          </div>
+
+          {% include "components/pagination.html" %}
+        {% else %}
+          <div class="lf-surface p-5 text-center" data-aos="fade-up">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" class="mb-3" aria-hidden="true">
+              <path d="M32 54V26" stroke="#245B1B" stroke-width="3" stroke-linecap="round"/>
+              <path d="M32 30C20 30 14 22 14 14C23 14 31 20 32 30Z" fill="#6B9D19"/>
+              <path d="M32 26C33 16 41 10 50 10C50 18 44 26 32 26Z" fill="#245B1B"/>
+            </svg>
+            <h2 class="h5 fw-bold lf-text-deep mb-2">
+              {% if IS_AR %}لا توجد منتجات مطابقة هنا بعد{% else %}Nothing here yet{% endif %}
+            </h2>
+            <p class="small lf-text-muted mb-4">
+              {% if IS_AR %}جرّب إزالة بعض الفلاتر أو استعراض جميع المحاصيل العضوية.{% else %}Try clearing active filters or browse our full organic selection.{% endif %}
+            </p>
+            <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-primary px-4">
+              {% if IS_AR %}عرض كل المنتجات{% else %}Show All Products{% endif %}
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mobile Filter Bottom Sheet -->
+<div class="offcanvas offcanvas-bottom lf-bottom-sheet lf-bg-ivory d-lg-none" tabindex="-1" id="lfMobileFilterSheet" aria-labelledby="lfMobileFilterLabel">
+  <div class="offcanvas-header border-bottom bg-white">
+    <h2 class="offcanvas-title h6 fw-bold lf-text-deep mb-0" id="lfMobileFilterLabel">
+      <i class="bi bi-sliders me-1"></i> {% if IS_AR %}تصفية المتجر{% else %}Filter Products{% endif %}
+    </h2>
+    <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="{% if IS_AR %}إغلاق{% else %}Close{% endif %}"></button>
+  </div>
+  <div class="offcanvas-body p-4">
+    <form method="get" class="mb-4">
+      {% if selected_category %}
+        <input type="hidden" name="category" value="{{ selected_category.slug }}">
+      {% endif %}
+      <div class="mb-3">
+        <label for="mobileSearch" class="form-label small fw-semibold">{% if IS_AR %}بحث{% else %}Search{% endif %}</label>
+        <input id="mobileSearch" type="text" name="q" value="{{ search_query }}" class="form-control"
+               placeholder="{% if IS_AR %}ابحث عن محصول...{% else %}Search crops...{% endif %}">
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" role="switch" name="available" value="1" id="mobileAvailable" {% if in_stock_only %}checked{% endif %}>
+        <label class="form-check-label small fw-semibold" for="mobileAvailable">
+          {% if IS_AR %}المتوفر فقط{% else %}In stock only{% endif %}
+        </label>
+      </div>
+      <button type="submit" class="btn lf-btn-primary w-100">{% if IS_AR %}تطبيق{% else %}Apply Filters{% endif %}</button>
+    </form>
+
+    <div class="small fw-bold lf-text-deep mb-2">{% if IS_AR %}الأقسام{% else %}Categories{% endif %}</div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'catalog:product_list' %}" class="lf-filter-pill {% if not selected_category %}active{% endif %}">
+        {% if IS_AR %}الكل{% else %}All{% endif %}
+      </a>
+      {% for cat in categories %}
+        <a href="?category={{ cat.slug }}" class="lf-filter-pill {% if selected_category and selected_category.pk == cat.pk %}active{% endif %}">
+          {% localized cat 'name' %}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

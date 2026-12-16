@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% load static layla_tags %}
+
+{% block title %}
+{% localized product 'name' %} | {% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-decoration-none lf-text-forest">{% if IS_AR %}الرئيسية{% else %}Home{% endif %}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'catalog:product_list' %}" class="text-decoration-none lf-text-forest">{% if IS_AR %}المتجر{% else %}Shop{% endif %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% localized product 'name' %}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5 align-items-start">
+      <!-- Gallery Column -->
+      <div class="col-lg-6" data-aos="fade-up">
+        <div id="lfGalleryStage" class="lf-gallery-stage mb-3">
+          {% if product.image %}
+            <img id="lfGalleryMainImg"
+                 src="{{ product.image.url }}"
+                 width="600" height="750"
+                 alt="{% localized product 'name' %}">
+          {% else %}
+            <div class="lf-product-placeholder d-flex flex-column align-items-center justify-content-center h-100">
+              <i class="bi bi-flower1 display-1 mb-2"></i>
+              <span class="small fw-semibold">{% localized product.category 'name' %}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if product.image %}
+          <div class="d-flex gap-2">
+            <button type="button" class="lf-gallery-thumb is-active" data-src="{{ product.image.url }}" aria-label="{% localized product 'name' %}">
+              <img src="{{ product.image.url }}" width="72" height="86" loading="lazy" alt="{% localized product 'name' %}">
+            </button>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Sticky Product Info Column -->
+      <div class="col-lg-6">
+        <div class="lf-surface-lg lf-sticky-col p-4 p-lg-5" data-aos="fade-up" data-aos-delay="80">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="badge lf-badge-leaf px-3 py-2">{% localized product.category 'name' %}</span>
+            {% if product.is_available %}
+              <span class="badge lf-bg-sand lf-text-deep rounded-pill px-3 py-2">
+                <i class="bi bi-check-circle-fill lf-text-leaf me-1"></i>
+                {% if IS_AR %}متوفر ({{ product.stock_quantity }}){% else %}In Stock ({{ product.stock_quantity }} available){% endif %}
+              </span>
+            {% else %}
+              <span class="badge bg-secondary rounded-pill px-3 py-2">
+                {% if IS_AR %}نفذت الكمية{% else %}Out of Stock{% endif %}
+              </span>
+            {% endif %}
+          </div>
+
+          <h1 class="h2 fw-bold lf-text-deep mb-3">{% localized product 'name' %}</h1>
+
+          <div class="d-flex align-items-baseline gap-2 mb-4">
+            <span class="fs-2 fw-bold lf-text-forest">{{ product.price|currency }}</span>
+            <span class="lf-text-muted">/ {% localized product.unit 'name' %} ({% localized product.unit 'symbol' %})</span>
+          </div>
+
+          <p class="lf-text-muted mb-4">
+            {% localized product 'description' %}
+          </p>
+
+          {% if product.is_available %}
+            <form action="{% url 'orders:cart_add' product.pk %}" method="post" class="js-add-to-cart-form mb-4">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'orders:cart_detail' %}">
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="lf-qty-stepper border rounded-pill px-2 py-1 bg-light js-qty-stepper" data-max="{{ product.stock_quantity }}">
+                  <button type="button" class="lf-qty-btn js-qty-dec" aria-label="{% if IS_AR %}إنقاص{% else %}Decrease{% endif %}">−</button>
+                  <input id="qtyInput" type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}"
+                         class="border-0 bg-transparent text-center fw-bold js-qty-input"
+                         style="width: 44px;"
+                         aria-label="{% if IS_AR %}الكمية{% else %}Quantity{% endif %}">
+                  <button type="button" class="lf-qty-btn js-qty-inc" aria-label="{% if IS_AR %}زيادة{% else %}Increase{% endif %}">+</button>
+                </div>
+
+                <button type="submit" class="btn lf-btn-amber btn-lg flex-grow-1 px-4">
+                  <i class="bi bi-bag-plus"></i>
+                  <span>{% if IS_AR %}أضف إلى السلة{% else %}Add to cart{% endif %}</span>
+                </button>
+              </div>
+            </form>
+          {% else %}
+            <div class="alert alert-secondary rounded-4 mb-4">
+              {% if IS_AR %}هذا المحصول غير متوفر حاليًا وسيعود قريبًا في الحصاد القادم.{% else %}Currently sold out — check back for our next fresh harvest.{% endif %}
+            </div>
+          {% endif %}
+
+          <!-- 3 Trust Icons -->
+          <div class="row g-2 py-3 mb-4 border-top border-bottom text-center small">
+            <div class="col-4">
+              <i class="bi bi-flower1 fs-5 lf-text-leaf d-block mb-1"></i>
+              <span class="fw-semibold">{% if IS_AR %}100% عضوي{% else %}100% Organic{% endif %}</span>
+            </div>
+            <div class="col-4">
+              <i class="bi bi-geo-alt fs-5 lf-text-leaf d-block mb-1"></i>
+              <span class="fw-semibold">{% if IS_AR %}طازج من نويبع{% else %}Fresh from Nuweiba{% endif %}</span>
+            </div>
+            <div class="col-4">
+              <i class="bi bi-cash-coin fs-5 lf-text-leaf d-block mb-1"></i>
+              <span class="fw-semibold">{% if IS_AR %}دفع عند الاستلام{% else %}Cash on Delivery{% endif %}</span>
+            </div>
+          </div>
+
+          <!-- Accordion for Details & Delivery -->
+          <div class="accordion lf-accordion" id="lfProductAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#accHarvest" aria-expanded="true">
+                  {% if IS_AR %}تفاصيل الزراعة والوحدة{% else %}Harvest & Unit Details{% endif %}
+                </button>
+              </h2>
+              <div id="accHarvest" class="accordion-collapse collapse show" data-bs-parent="#lfProductAccordion">
+                <div class="accordion-body small lf-text-muted">
+                  {% if IS_AR %}
+                    تُزرع منتجات مزرعة ليلى في نويبع، جنوب سيناء دون أي مبيدات كيميائية. وحدة البيع لهذا المنتج: {% localized product.unit 'name' %}.
+                  {% else %}
+                    Grown naturally in Nuweiba, South Sinai without synthetic pesticides. Sold per {% localized product.unit 'name' %} ({% localized product.unit 'symbol' %}).
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accDelivery" aria-expanded="false">
+                  {% if IS_AR %}التوصيل والدفع عند الاستلام{% else %}Delivery & WhatsApp Confirmation{% endif %}
+                </button>
+              </h2>
+              <div id="accDelivery" class="accordion-collapse collapse" data-bs-parent="#lfProductAccordion">
+                <div class="accordion-body small lf-text-muted">
+                  {% if IS_AR %}
+                    لا يوجد حد أدنى للطلب. بعد تأكيد طلبك، يتواصل معك فريق المزرعة عبر واتساب ({{ WHATSAPP_DISPLAY }}) لترتيب موعد التوصيل.
+                  {% else %}
+                    No minimum order quantity. Once placed, our farm team contacts you on WhatsApp ({{ WHATSAPP_DISPLAY }}) to confirm and arrange delivery.
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+      <div class="mt-5 pt-4">
+        <span class="lf-eyebrow mb-2">{% if IS_AR %}من نفس القسم{% else %}Fresh Pairings{% endif %}</span>
+        <h2 class="h3 fw-bold lf-text-deep mb-4">
+          {% if IS_AR %}قد يعجبك أيضًا{% else %}You may also like{% endif %}
+        </h2>
+        <div class="row g-3 g-md-4">
+          {% for item in related_products %}
+            {% include "components/product_card.html" with product=item %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load layla_tags %}
+
+{% block title %}
+{% if IS_AR %}تم استلام الطلب | مزرعة ليلى{% else %}Order Confirmed | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    {% include "components/checkout_steps.html" with step=3 %}
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="lf-surface-lg lf-confirm-wrap p-4 p-md-5 text-center">
+          <!-- Leaf Confetti Decoration -->
+          <div class="lf-confetti-layer" aria-hidden="true">
+            <svg class="lf-confetti-leaf" style="inset-inline-start: 14%; width: 20px; color: #6B9D19; animation-delay: 0.1s;" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16Z"/></svg>
+            <svg class="lf-confetti-leaf" style="inset-inline-start: 32%; width: 16px; color: #E6A01B; animation-delay: 0.35s;" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16Z"/></svg>
+            <svg class="lf-confetti-leaf" style="inset-inline-end: 28%; width: 18px; color: #245B1B; animation-delay: 0.2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16Z"/></svg>
+            <svg class="lf-confetti-leaf" style="inset-inline-end: 12%; width: 22px; color: #6B9D19; animation-delay: 0.5s;" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16Z"/></svg>
+          </div>
+
+          <!-- Animated SVG Circle + Checkmark -->
+          <div class="mb-3">
+            <svg class="lf-check-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="lf-check-circle" cx="32" cy="32" r="28"/>
+              <path class="lf-check-mark" d="M20 33l8 8 16-17"/>
+            </svg>
+          </div>
+
+          <h1 class="h2 fw-bold lf-text-deep mb-2">
+            {% if IS_AR %}شكرًا لك! تم استلام طلبك بنجاح{% else %}Thank You! Your Order Has Been Placed{% endif %}
+          </h1>
+          <p class="lf-text-muted mb-3">
+            {% if IS_AR %}
+              سيتواصل فريق مزرعة ليلى معك عبر واتساب لتأكيد التفاصيل وترتيب التوصيل.
+            {% else %}
+              Our Layla Farm team will contact you shortly on WhatsApp to confirm and arrange delivery.
+            {% endif %}
+          </p>
+
+          <!-- Copyable Order Reference Chip -->
+          <div class="mb-4">
+            <button type="button"
+                    id="lfCopyOrderBtn"
+                    data-order-number="{{ order.order_number }}"
+                    data-copied-msg="{% if IS_AR %}تم نسخ رقم الطلب{% else %}Order reference copied{% endif %}"
+                    class="btn btn-sm lf-bg-sand lf-text-deep rounded-pill px-4 py-2">
+              <span class="small lf-text-muted me-1">{% if IS_AR %}رقم الطلب:{% else %}Order #:{% endif %}</span>
+              <strong class="lf-text-forest">{{ order.order_number }}</strong>
+              <i class="bi bi-copy ms-2 small"></i>
+            </button>
+          </div>
+
+          <div class="table-responsive text-start mb-4 rounded-4 overflow-hidden border">
+            <table class="table align-middle mb-0">
+              <thead class="lf-bg-sand-light">
+                <tr>
+                  <th class="p-3">{% if IS_AR %}المنتج{% else %}Product{% endif %}</th>
+                  <th class="p-3">{% if IS_AR %}الكمية{% else %}Qty{% endif %}</th>
+                  <th class="p-3">{% if IS_AR %}الإجمالي{% else %}Total{% endif %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in order.items.all %}
+                  <tr>
+                    <td class="p-3 fw-semibold">{% if IS_AR %}{{ item.product_name_ar }}{% else %}{{ item.product_name_en }}{% endif %}</td>
+                    <td class="p-3">{{ item.quantity }} {% if IS_AR %}{{ item.unit_label_ar }}{% else %}{{ item.unit_label_en }}{% endif %}</td>
+                    <td class="p-3 fw-bold">{{ item.line_total|currency }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr class="fw-bold lf-bg-sand-light">
+                  <td colspan="2" class="p-3">{% if IS_AR %}الإجمالي (الدفع عند الاستلام){% else %}Total (Cash on Delivery){% endif %}</td>
+                  <td class="p-3 lf-text-forest fs-5">{{ order.total_amount|currency }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-success btn-lg px-4">
+              <i class="bi bi-whatsapp"></i>
+              <span>{% if IS_AR %}تأكيد الطلب عبر واتساب{% else %}Confirm via WhatsApp{% endif %}</span>
+            </a>
+            <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-outline btn-lg px-4">
+              {% if IS_AR %}العودة للمتجر{% else %}Continue Shopping{% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

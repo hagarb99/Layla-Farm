@@ -1,0 +1,150 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold lf-text-deep mb-1">{% if IS_AR %}نظرة عامة{% else %}Dashboard Overview{% endif %}</h1>
+    <p class="small lf-text-muted mb-0">
+      {% if IS_AR %}ملخص العمليات والمخزون والطلبات{% else %}Calm operational snapshot of Layla Farm{% endif %}
+    </p>
+  </div>
+  {% if can_products %}
+    <a href="{% url 'dashboard:product_create' %}" class="btn lf-btn-primary btn-sm px-3">
+      <i class="bi bi-plus-lg"></i>
+      <span>{% if IS_AR %}إضافة منتج{% else %}Add Product{% endif %}</span>
+    </a>
+  {% endif %}
+</div>
+
+{% if can_products or can_orders or can_categories %}
+<div class="lf-admin-bento mb-4">
+  {% if can_products %}
+  <div class="lf-stat-tile p-3">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <div class="small lf-text-muted fw-semibold">{% if IS_AR %}إجمالي المنتجات{% else %}Total Products{% endif %}</div>
+        <div class="fs-2 fw-bold lf-text-deep js-admin-counter" data-target="{{ total_products }}">{{ total_products }}</div>
+      </div>
+      <div class="lf-icon-chip"><i class="bi bi-box-seam"></i></div>
+    </div>
+    <svg width="100%" height="26" viewBox="0 0 180 26" preserveAspectRatio="none" aria-hidden="true">
+      <polyline fill="none" stroke="#6B9D19" stroke-width="2" points="0,20 35,16 70,18 105,10 140,12 180,4"/>
+    </svg>
+  </div>
+
+  <div class="lf-stat-tile p-3">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <div class="small lf-text-muted fw-semibold">{% if IS_AR %}متوفر بالمخزون{% else %}In Stock{% endif %}</div>
+        <div class="fs-2 fw-bold lf-text-forest js-admin-counter" data-target="{{ in_stock_products }}">{{ in_stock_products }}</div>
+      </div>
+      <div class="lf-icon-chip"><i class="bi bi-check2-circle"></i></div>
+    </div>
+    <svg width="100%" height="26" viewBox="0 0 180 26" preserveAspectRatio="none" aria-hidden="true">
+      <polyline fill="none" stroke="#245B1B" stroke-width="2" points="0,18 35,14 70,12 105,9 140,8 180,5"/>
+    </svg>
+  </div>
+
+  <div class="lf-stat-tile is-danger p-3">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <div class="small lf-text-muted fw-semibold">{% if IS_AR %}نفذت الكمية{% else %}Out of Stock{% endif %}</div>
+        <div class="fs-2 fw-bold text-danger js-admin-counter" data-target="{{ out_of_stock_products }}">{{ out_of_stock_products }}</div>
+      </div>
+      <div class="lf-icon-chip is-danger"><i class="bi bi-exclamation-circle"></i></div>
+    </div>
+    <a href="{% url 'dashboard:product_list' %}?status=out_of_stock" class="small fw-semibold text-decoration-none lf-text-forest">
+      {% if IS_AR %}مراجعة المخزون ←{% else %}Review stock →{% endif %}
+    </a>
+  </div>
+  {% endif %}
+
+  {% if can_orders %}
+  <div class="lf-stat-tile is-amber p-3">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <div class="small lf-text-muted fw-semibold">{% if IS_AR %}طلبات بانتظار التأكيد{% else %}Pending Orders{% endif %}</div>
+        <div class="fs-2 fw-bold lf-text-deep js-admin-counter" data-target="{{ pending_orders }}">{{ pending_orders }}</div>
+      </div>
+      <div class="lf-icon-chip is-amber"><i class="bi bi-receipt"></i></div>
+    </div>
+    <svg width="100%" height="26" viewBox="0 0 180 26" preserveAspectRatio="none" aria-hidden="true">
+      <polyline fill="none" stroke="#E6A01B" stroke-width="2" points="0,22 35,18 70,20 105,14 140,11 180,7"/>
+    </svg>
+  </div>
+  {% elif can_categories %}
+  <div class="lf-stat-tile p-3">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <div class="small lf-text-muted fw-semibold">{% if IS_AR %}إجمالي الأقسام{% else %}Total Categories{% endif %}</div>
+        <div class="fs-2 fw-bold lf-text-deep js-admin-counter" data-target="{{ total_categories }}">{{ total_categories }}</div>
+      </div>
+      <div class="lf-icon-chip"><i class="bi bi-tags"></i></div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<div class="lf-surface p-4 mb-4">
+  <i class="bi bi-info-circle me-1 lf-text-forest"></i>
+  {% if IS_AR %}
+  لم يتم تعيين صلاحيات وحدات لحسابك بعد. يرجى التواصل مع المشرف المسؤول.
+  {% else %}
+  No module permissions are currently assigned to your account. Please contact your administrator.
+  {% endif %}
+</div>
+{% endif %}
+
+{% if can_orders %}
+<div class="lf-table-card">
+  <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom">
+    <div>
+      <h2 class="h6 fw-bold mb-0 lf-text-deep">{% if IS_AR %}أحدث الطلبات{% else %}Recent Orders{% endif %}</h2>
+      <div class="small lf-text-muted">{% if IS_AR %}إجمالي الطلبات: {{ total_orders }}{% else %}Total orders: {{ total_orders }}{% endif %}</div>
+    </div>
+    <a href="{% url 'dashboard:order_list' %}" class="btn btn-sm lf-btn-outline px-3">
+      {% if IS_AR %}كل الطلبات{% else %}All Orders{% endif %}
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% if IS_AR %}رقم الطلب{% else %}Order #{% endif %}</th>
+          <th>{% if IS_AR %}العميل{% else %}Customer{% endif %}</th>
+          <th>{% if IS_AR %}الهاتف{% else %}Phone{% endif %}</th>
+          <th>{% if IS_AR %}الإجمالي{% else %}Total{% endif %}</th>
+          <th>{% if IS_AR %}الحالة{% else %}Status{% endif %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+          <tr>
+            <td data-label="{% if IS_AR %}رقم الطلب{% else %}Order #{% endif %}" class="fw-bold lf-text-forest">{{ order.order_number }}</td>
+            <td data-label="{% if IS_AR %}العميل{% else %}Customer{% endif %}">{{ order.customer_name }}</td>
+            <td data-label="{% if IS_AR %}الهاتف{% else %}Phone{% endif %}" class="lf-text-muted">{{ order.customer_phone }}</td>
+            <td data-label="{% if IS_AR %}الإجمالي{% else %}Total{% endif %}" class="fw-bold">{{ order.total_amount|currency }}</td>
+            <td data-label="{% if IS_AR %}الحالة{% else %}Status{% endif %}">
+              <span class="lf-status-pill lf-status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </td>
+            <td data-label="{% if IS_AR %}إجراء{% else %}Action{% endif %}" class="text-end">
+              <a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm lf-btn-outline px-3">
+                {% if IS_AR %}إدارة{% else %}Manage{% endif %}
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center lf-text-muted py-5">
+              {% if IS_AR %}لا توجد طلبات بعد.{% else %}No orders yet.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

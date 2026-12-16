@@ -1,0 +1,35 @@
+<nav class="lf-mobile-bottom-bar lf-glass d-lg-none" aria-label="{% if IS_AR %}التنقل السريع{% else %}Mobile quick navigation{% endif %}">
+  <div class="container-fluid px-0">
+    <div class="row g-0 text-center">
+      <div class="col-3">
+        <a href="{% url 'core:home' %}" class="lf-mobile-bottom-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+          <i class="bi bi-house-heart fs-5"></i>
+          <span>{% if IS_AR %}الرئيسية{% else %}Home{% endif %}</span>
+        </a>
+      </div>
+      <div class="col-3">
+        <a href="{% url 'catalog:product_list' %}" class="lf-mobile-bottom-link {% if request.resolver_match.app_name == 'catalog' %}active{% endif %}">
+          <i class="bi bi-shop fs-5"></i>
+          <span>{% if IS_AR %}المتجر{% else %}Shop{% endif %}</span>
+        </a>
+      </div>
+      <div class="col-3">
+        <a href="{% url 'orders:cart_detail' %}" class="lf-mobile-bottom-link position-relative {% if request.resolver_match.app_name == 'orders' %}active{% endif %}" data-lf-cart-trigger>
+          <span class="position-relative d-inline-block">
+            <i class="bi bi-basket2 fs-5"></i>
+            <span id="mobile-cart-badge" class="badge lf-badge-gold position-absolute top-0 start-100 translate-middle {% if CART_ITEM_COUNT == 0 %}d-none{% endif %}" style="font-size: 0.62rem;">
+              {{ CART_ITEM_COUNT }}
+            </span>
+          </span>
+          <span>{% if IS_AR %}السلة{% else %}Cart{% endif %}</span>
+        </a>
+      </div>
+      <div class="col-3">
+        <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="lf-mobile-bottom-link">
+          <i class="bi bi-whatsapp fs-5 text-success"></i>
+          <span>{% if IS_AR %}واتساب{% else %}WhatsApp{% endif %}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>

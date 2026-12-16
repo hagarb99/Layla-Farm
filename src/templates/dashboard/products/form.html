@@ -1,0 +1,115 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold lf-text-deep mb-0">
+    {% if is_edit %}{% if IS_AR %}تعديل منتج{% else %}Edit Product{% endif %}{% else %}{% if IS_AR %}إضافة منتج جديد{% else %}Add New Product{% endif %}{% endif %}
+  </h1>
+  <a href="{% url 'dashboard:product_list' %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}رجوع{% else %}Back{% endif %}</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="js-dirty-form">
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-danger rounded-4 small mb-4">{{ form.errors }}</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}التصنيف والاسم{% else %}Identity & Classification{% endif %}</h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.category.id_for_label }}">{% if IS_AR %}القسم{% else %}Category{% endif %}</label>
+            {{ form.category }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold" for="{{ form.unit.id_for_label }}">{% if IS_AR %}وحدة القياس{% else %}Unit{% endif %}</label>
+            {{ form.unit }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold" for="{{ form.sku.id_for_label }}">SKU</label>
+            {{ form.sku }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.name_en.id_for_label }}">{% if IS_AR %}الاسم (إنجليزي){% else %}Name (English){% endif %}</label>
+            {{ form.name_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.name_ar.id_for_label }}">{% if IS_AR %}الاسم (عربي){% else %}Name (Arabic){% endif %}</label>
+            {{ form.name_ar }}
+          </div>
+        </div>
+      </div>
+
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}الوصف الثنائي اللغة{% else %}Bilingual Descriptions{% endif %}</h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.description_en.id_for_label }}">{% if IS_AR %}الوصف (إنجليزي){% else %}Description (English){% endif %}</label>
+            {{ form.description_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.description_ar.id_for_label }}">{% if IS_AR %}الوصف (عربي){% else %}Description (Arabic){% endif %}</label>
+            {{ form.description_ar }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}التسعير والمخزون{% else %}Pricing & Stock{% endif %}</h2>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.price.id_for_label }}">{% if IS_AR %}السعر (ج.م){% else %}Price (EGP){% endif %}</label>
+          {{ form.price }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.stock_quantity.id_for_label }}">{% if IS_AR %}الكمية بالمخزون{% else %}Stock Quantity{% endif %}</label>
+          {{ form.stock_quantity }}
+        </div>
+        <div class="form-check form-switch pt-2">
+          {{ form.is_active }}
+          <label class="form-check-label fw-semibold small" for="{{ form.is_active.id_for_label }}">
+            {% if IS_AR %}مفعل وظاهر بالمتجر{% else %}Active on storefront{% endif %}
+          </label>
+        </div>
+      </div>
+
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}صورة المنتج{% else %}Product Image{% endif %}</h2>
+        <div class="lf-dropzone js-dropzone">
+          {% if is_edit and product.image %}
+            <img src="{{ product.image.url }}" class="lf-dropzone-preview js-dropzone-preview mb-3" alt="{% if IS_AR %}معاينة{% else %}Preview{% endif %}">
+          {% else %}
+            <img src="" class="lf-dropzone-preview js-dropzone-preview d-none mb-3" alt="{% if IS_AR %}معاينة{% else %}Preview{% endif %}">
+          {% endif %}
+          <div class="small lf-text-muted mb-2">
+            <i class="bi bi-cloud-arrow-up fs-4 d-block lf-text-forest mb-1"></i>
+            {% if IS_AR %}اسحب الصورة هنا أو اختر ملفًا{% else %}Drop image here or choose file{% endif %}
+          </div>
+          {{ form.image }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn lf-btn-primary px-4">
+      <i class="bi bi-save"></i><span>{% if IS_AR %}حفظ المنتج{% else %}Save Product{% endif %}</span>
+    </button>
+    <a href="{% url 'dashboard:product_list' %}" class="btn lf-btn-outline px-4">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+  </div>
+
+  <div class="lf-sticky-save-bar js-sticky-save-bar">
+    <span class="small fw-semibold lf-text-deep">
+      <i class="bi bi-pencil-square me-1 lf-text-forest"></i>
+      {% if IS_AR %}لديك تغييرات غير محفوظة{% else %}You have unsaved changes{% endif %}
+    </span>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:product_list' %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+      <button type="submit" class="btn btn-sm lf-btn-primary px-4">{% if IS_AR %}حفظ{% else %}Save{% endif %}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

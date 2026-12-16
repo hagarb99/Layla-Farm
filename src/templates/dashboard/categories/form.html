@@ -1,0 +1,71 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold lf-text-deep mb-0">
+    {% if is_edit %}{% if IS_AR %}تعديل قسم{% else %}Edit Category{% endif %}{% else %}{% if IS_AR %}إضافة قسم{% else
+    %}Add Category{% endif %}{% endif %}
+  </h1>
+  <a href="{% url 'dashboard:category_list' %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}رجوع{% else %}Back{% endif %}</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="js-dirty-form">
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-danger rounded-4 small mb-4">{{ form.errors }}</div>
+  {% endif %}
+
+  <div class="lf-surface p-4 mb-4">
+    <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}تفاصيل القسم{% else %}Category Details{% endif %}</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.name_en.id_for_label }}">{% if IS_AR %}الاسم (إنجليزي){% else %}Name (English){% endif %}</label>
+        {{ form.name_en }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.name_ar.id_for_label }}">{% if IS_AR %}الاسم (عربي){% else %}Name (Arabic){% endif %}</label>
+        {{ form.name_ar }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.display_order.id_for_label }}">{% if IS_AR %}ترتيب العرض{% else %}Display Order{% endif %}</label>
+        {{ form.display_order }}
+      </div>
+      <div class="col-md-8 d-flex align-items-end">
+        <div class="form-check form-switch mb-2">
+          {{ form.is_active }}
+          <label class="form-check-label fw-semibold small" for="{{ form.is_active.id_for_label }}">{% if IS_AR %}مفعل{% else %}Active{% endif %}</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lf-surface p-4 mb-4">
+    <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}صورة القسم{% else %}Category Image{% endif %}</h2>
+    <div class="lf-dropzone js-dropzone">
+      {% if is_edit and category.image %}
+        <img src="{{ category.image.url }}" class="lf-dropzone-preview js-dropzone-preview mb-3" alt="{% if IS_AR %}معاينة{% else %}Preview{% endif %}">
+      {% else %}
+        <img src="" class="lf-dropzone-preview js-dropzone-preview d-none mb-3" alt="{% if IS_AR %}معاينة{% else %}Preview{% endif %}">
+      {% endif %}
+      <div class="small lf-text-muted mb-2">
+        <i class="bi bi-cloud-arrow-up fs-4 d-block lf-text-forest mb-1"></i>
+        {% if IS_AR %}اسحب الصورة هنا أو اختر ملفًا{% else %}Drop image here or choose file{% endif %}
+      </div>
+      {{ form.image }}
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn lf-btn-primary px-4"><i class="bi bi-save"></i><span>{% if IS_AR %}حفظ{% else %}Save{% endif %}</span></button>
+    <a href="{% url 'dashboard:category_list' %}" class="btn lf-btn-outline px-4">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+  </div>
+
+  <div class="lf-sticky-save-bar js-sticky-save-bar">
+    <span class="small fw-semibold lf-text-deep">{% if IS_AR %}لديك تغييرات غير محفوظة{% else %}You have unsaved changes{% endif %}</span>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:category_list' %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+      <button type="submit" class="btn btn-sm lf-btn-primary px-4">{% if IS_AR %}حفظ{% else %}Save{% endif %}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

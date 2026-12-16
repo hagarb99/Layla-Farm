@@ -1,0 +1,144 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold lf-text-deep mb-1">{% if IS_AR %}إدارة الفريق والصلاحيات{% else %}Team & Role Management{% endif %}</h1>
+    <p class="small lf-text-muted mb-0">
+      {% if ADMIN_PROFILE.is_super_admin %}
+      {% if IS_AR %}بصفتك مديرًا عامًا، يمكنك إدارة حسابات المدير العام والمشرفين والمساعدين وصلاحياتهم.{% else %}As
+      Super Admin, you can manage Super Admins, Admins, and Assistants.{% endif %}
+      {% else %}
+      {% if IS_AR %}بصفتك مشرفًا، يمكنك إنشاء وإدارة المساعدين ومنحهم من صلاحياتك فقط.{% else %}As Admin, you can create
+      and manage Assistants using only permissions you hold.{% endif %}
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% url 'dashboard:team_create' %}" class="btn lf-btn-primary btn-sm px-3">
+    <i class="bi bi-person-plus"></i>
+    <span>
+      {% if ADMIN_PROFILE.is_super_admin %}
+        {% if IS_AR %}إضافة عضو فريق{% else %}Add Team Member{% endif %}
+      {% else %}
+        {% if IS_AR %}إضافة مساعد{% else %}Add Assistant{% endif %}
+      {% endif %}
+    </span>
+  </a>
+</div>
+
+{% if ADMIN_PROFILE.is_super_admin %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="?role=all" class="btn btn-sm {% if role_filter == 'all' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">
+    {% if IS_AR %}الكل{% else %}All{% endif %}
+  </a>
+  <a href="?role=super_admin" class="btn btn-sm {% if role_filter == 'super_admin' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">Super Admin</a>
+  <a href="?role=admin" class="btn btn-sm {% if role_filter == 'admin' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">Admin</a>
+  <a href="?role=assistant" class="btn btn-sm {% if role_filter == 'assistant' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">Assistant</a>
+</div>
+{% endif %}
+
+<div class="lf-table-card">
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% if IS_AR %}المستخدم{% else %}Member{% endif %}</th>
+          <th>{% if IS_AR %}الدور{% else %}Role{% endif %}</th>
+          <th>{% if IS_AR %}الصلاحيات{% else %}Permissions{% endif %}</th>
+          <th>{% if IS_AR %}الحالة{% else %}Status{% endif %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in members %}
+          <tr>
+            <td data-label="{% if IS_AR %}المستخدم{% else %}Member{% endif %}">
+              <div class="d-flex align-items-center gap-2">
+                <span class="rounded-circle lf-bg-sand lf-text-deep d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.8rem;">
+                  {{ member.user.username|slice:":1"|upper }}
+                </span>
+                <div>
+                  <div class="fw-bold lf-text-deep">{{ member.user.username }}</div>
+                  {% if member.user.email %}<div class="small lf-text-muted">{{ member.user.email }}</div>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td data-label="{% if IS_AR %}الدور{% else %}Role{% endif %}">
+              {% if member.is_super_admin %}
+                <span class="lf-role-badge lf-role-super">Super Admin</span>
+              {% elif member.is_admin %}
+                <span class="lf-role-badge lf-role-admin">Admin</span>
+              {% else %}
+                <span class="lf-role-badge lf-role-assistant">Assistant</span>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}الصلاحيات{% else %}Permissions{% endif %}">
+              {% if member.is_super_admin %}
+                <span class="badge lf-bg-sand-light lf-text-deep rounded-pill px-3 py-1">{% if IS_AR %}كافة الصلاحيات{% else %}All Modules{% endif %}</span>
+              {% else %}
+                <div class="d-flex flex-wrap gap-1">
+                  {% if member.can_manage_products %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}المنتجات{% else %}Products{% endif %}</span>{% endif %}
+                  {% if member.can_manage_categories %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}الأقسام{% else %}Categories{% endif %}</span>{% endif %}
+                  {% if member.can_manage_units %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}الوحدات{% else %}Units{% endif %}</span>{% endif %}
+                  {% if member.can_manage_orders %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}الطلبات{% else %}Orders{% endif %}</span>{% endif %}
+                  {% if member.can_manage_activities %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}الأنشطة{% else %}Activities{% endif %}</span>{% endif %}
+                  {% if member.can_manage_community %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}المجتمع{% else %}Community{% endif %}</span>{% endif %}
+                  {% if member.can_manage_gallery_content %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}المعرض والمحتوى{% else %}Gallery & Content{% endif %}</span>{% endif %}
+                </div>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}الحالة{% else %}Status{% endif %}">
+              {% if member.user.is_active %}
+                <span class="lf-status-pill lf-status-confirmed">{% if IS_AR %}مفعل{% else %}Active{% endif %}</span>
+              {% else %}
+                <span class="lf-status-pill lf-status-cancelled">{% if IS_AR %}معطل{% else %}Inactive{% endif %}</span>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}إجراءات{% else %}Actions{% endif %}" class="text-end">
+              <div class="dropdown d-inline-block">
+                <button class="btn btn-sm lf-btn-outline px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% if IS_AR %}خيارات{% else %}Actions{% endif %}">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 p-1">
+                  <li>
+                    <a class="dropdown-item rounded-2 small py-2" href="{% url 'dashboard:team_edit' member.pk %}">
+                      <i class="bi bi-pencil me-2"></i>{% if IS_AR %}تعديل{% else %}Edit{% endif %}
+                    </a>
+                  </li>
+                  {% if member.user.pk != request.user.pk %}
+                  <li>
+                    <button type="button"
+                            class="dropdown-item rounded-2 small py-2 {% if member.user.is_active %}text-warning{% else %}text-success{% endif %}"
+                            data-bs-toggle="modal"
+                            data-bs-target="#lfDeleteConfirmModal"
+                            data-delete-url="{% url 'dashboard:team_toggle_active' member.pk %}"
+                            data-item-name="{{ member.user.username }}"
+                            data-delete-title="{% if member.user.is_active %}{% if IS_AR %}تعطيل الحساب{% else %}Deactivate Account{% endif %}{% else %}{% if IS_AR %}تفعيل الحساب{% else %}Activate Account{% endif %}{% endif %}"
+                            data-delete-message="{% if member.user.is_active %}{% if IS_AR %}هل تريد تعطيل حساب:{% else %}Deactivate dashboard access for:{% endif %}{% else %}{% if IS_AR %}هل تريد إعادة تفعيل حساب:{% else %}Reactivate dashboard access for:{% endif %}{% endif %}"
+                            data-delete-hint="{% if IS_AR %}يمكنك تغيير حالة الحساب لاحقًا في أي وقت.{% else %}You can change this account status again at any time.{% endif %}"
+                            data-confirm-label="{% if member.user.is_active %}{% if IS_AR %}نعم، تعطيل{% else %}Yes, Deactivate{% endif %}{% else %}{% if IS_AR %}نعم، تفعيل{% else %}Yes, Activate{% endif %}{% endif %}"
+                            data-confirm-class="btn btn-sm {% if member.user.is_active %}btn-warning{% else %}btn-success{% endif %}"
+                            data-confirm-icon="bi {% if member.user.is_active %}bi-person-slash{% else %}bi-person-check{% endif %}">
+                      <i class="bi {% if member.user.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %} me-2"></i>
+                      {% if member.user.is_active %}{% if IS_AR %}تعطيل{% else %}Deactivate{% endif %}{% else %}{% if IS_AR %}تفعيل{% else %}Activate{% endif %}{% endif %}
+                    </button>
+                  </li>
+                  {% endif %}
+                </ul>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-center lf-text-muted py-5">
+              {% if IS_AR %}لا يوجد أعضاء فريق مطابقين.{% else %}No team members found.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "components/pagination.html" %}
+{% endblock %}

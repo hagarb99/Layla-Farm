@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+src/.venv/
+.venv/
+
+# Environment & Secrets
+.env
+src/.env
+
+# Local Database & Media
+*.sqlite3
+src/db.sqlite3
+src/media/*
+!src/media/.gitkeep
+
+# Static collected
+src/staticfiles/
+
+# Client reference assets & internal docs (kept locally)
+Farm Data/
+docs/
+README.md
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
