@@ -8,91 +8,66 @@
 
 {% block content %}
 <!-- ========================================================================
-     HERO: Full-Viewport Sinai Desert Meets Organic Garden
+     HERO: Full-Width Organic Greenhouse Banner + Tagline Band Below
      ======================================================================== -->
-<section class="lf-hero">
-  <img src="{% static 'images/hero-sinai.jpg' %}"
-       alt="{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء{% else %}Layla Farm in Nuweiba, South Sinai{% endif %}"
-       width="1920" height="1080"
-       fetchpriority="high"
-       class="lf-hero-bg-media">
-  <div class="lf-hero-overlay" aria-hidden="true"></div>
+<section class="lf-hero-banner" aria-label="{% if IS_AR %}صورة الصوبة العضوية في مزرعة ليلى{% else %}Organic greenhouse at Layla Farm{% endif %}">
+  <picture>
+    <source srcset="{% static 'images/hero-sinai.webp' %}" type="image/webp">
+    <img src="{% static 'images/hero-sinai.jpg' %}"
+         alt="{% if IS_AR %}الزراعة العضوية داخل صوبة مزرعة ليلى في نويبع، جنوب سيناء{% else %}Organic greenhouse rows at Layla Farm in Nuweiba, South Sinai{% endif %}"
+         width="1599" height="899"
+         fetchpriority="high"
+         class="lf-hero-bg-media">
+  </picture>
+</section>
 
-  <!-- Floating Decorative Botanical Leaves -->
-  <div class="lf-hero-leaves" aria-hidden="true">
-    <svg class="lf-floating-leaf lf-leaf-1" viewBox="0 0 64 64" fill="currentColor">
-      <path d="M52 10C28 10 12 26 12 52c26 0 40-16 40-42ZM20 44c6-10 16-18 26-24"/>
-    </svg>
-    <svg class="lf-floating-leaf lf-leaf-2" viewBox="0 0 64 64" fill="currentColor">
-      <path d="M12 12c24 0 40 16 40 40C26 52 12 36 12 12Z"/>
-    </svg>
-    <svg class="lf-floating-leaf lf-leaf-3" viewBox="0 0 64 64" fill="currentColor">
-      <path d="M50 14C28 16 14 30 14 50c20 0 34-14 36-36Z"/>
-    </svg>
-    <svg class="lf-floating-leaf lf-leaf-4" viewBox="0 0 64 64" fill="currentColor">
-      <path d="M16 16c20 2 32 14 32 32-18 0-30-12-32-32Z"/>
-    </svg>
-  </div>
-
-  <div class="container lf-hero-content">
-    <div class="row align-items-end g-4 pb-lg-4">
-      <div class="col-lg-9">
-        <div class="js-hero-reveal mb-3">
+<section class="lf-tagline-band">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <div class="js-hero-reveal mb-3 d-flex flex-wrap align-items-center gap-2">
           <span class="badge lf-badge-gold px-3 py-2">
             <i class="bi bi-sun-fill me-1"></i>
             {% if IS_AR %}عضوية • مستدامة • محلية{% else %}Organic • Sustainable • Local{% endif %}
           </span>
+          <span class="small fw-semibold lf-text-forest">
+            {% if IS_AR %}طازجة من سيناء — نويبع، جنوب سيناء{% else %}Fresh from Sinai — Nuweiba, South Sinai{% endif %}
+          </span>
         </div>
 
-        <h1 class="lf-hero-title mb-4 js-hero-reveal">
-          <span class="d-block">
-            {% if IS_AR %}حصاد نقي بطعم الأرض،{% else %}Pure Sinai Harvests,{% endif %}
-          </span>
-          <span class="d-block">
-            {% if IS_AR %}
-              <span class="lf-hero-highlight">طازجة من سيناء
-                <svg class="lf-hero-underline-svg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
-                  <path class="lf-hero-underline-path" d="M4,14 Q120,2 236,13" />
-                </svg>
-              </span>
-              إلى مائدتك
-            {% else %}
-              <span class="lf-hero-highlight">Fresh from Sinai
-                <svg class="lf-hero-underline-svg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
-                  <path class="lf-hero-underline-path" d="M4,14 Q120,2 236,13" />
-                </svg>
-              </span>
-              to Your Table
-            {% endif %}
-          </span>
+        <h1 class="lf-tagline-heading mb-4 js-hero-reveal">
+          {% if IS_AR %}
+            نزرع الطبيعة. نُمكّن المرأة.
+            <span class="lf-hero-highlight">نرعى المجتمعات.
+              <svg class="lf-hero-underline-svg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
+                <path class="lf-hero-underline-path" d="M4,14 Q120,2 236,13" />
+              </svg>
+            </span>
+          {% else %}
+            Growing Nature. Empowering Women.
+            <span class="lf-hero-highlight">Nurturing Communities.
+              <svg class="lf-hero-underline-svg" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
+                <path class="lf-hero-underline-path" d="M4,14 Q120,2 236,13" />
+              </svg>
+            </span>
+          {% endif %}
         </h1>
 
-        <p class="lead text-white opacity-90 mb-4 js-hero-reveal" style="max-width: 620px;">
-          {% if IS_AR %}
-            نزرع الطبيعة. نمكن المرأة. ننمي المجتمعات. مزرعة عضوية وواحة للسياحة البيئية في قلب نويبع، جنوب سيناء.
-          {% else %}
-            Growing Nature. Empowering Women. Nurturing Communities. An organic sanctuary and eco-tourism destination in Nuweiba, South Sinai.
-          {% endif %}
-        </p>
-
-        <div class="d-flex flex-wrap gap-3 mb-5 js-hero-reveal">
+        <div class="d-flex flex-wrap gap-3 js-hero-reveal">
           <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber btn-lg px-4 py-3">
             <span>{% if IS_AR %}تسوق المنتجات العضوية{% else %}Shop Organic{% endif %}</span>
             <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
           </a>
-          <a href="#experiences" class="btn lf-btn-glass-light btn-lg px-4 py-3">
-            <i class="bi bi-compass"></i>
-            <span>{% if IS_AR %}زر المزرعة{% else %}Visit the Farm{% endif %}</span>
+          <a href="#experiences" class="btn lf-btn-outline btn-lg px-4 py-3">
+            <i class="bi bi-calendar2-check"></i>
+            <span>{% if IS_AR %}احجز زيارتك{% else %}Book your visit{% endif %}</span>
           </a>
         </div>
       </div>
-    </div>
 
-    <!-- Bottom Glass Strip: 3 Animated Counters + Scroll Indicator -->
-    <div class="row align-items-center g-3 pt-2">
-      <div class="col-lg-10 js-hero-reveal">
+      <div class="col-lg-4 js-hero-reveal">
         <div class="lf-glass lf-hero-counters">
-          <div class="row g-3 text-center text-md-start">
+          <div class="row g-3 text-center">
             <div class="col-4">
               <div class="lf-hero-counter-num"><span class="js-counter" data-target="45">0</span>+</div>
               <div class="small fw-semibold lf-text-muted">
@@ -113,12 +88,6 @@
             </div>
           </div>
         </div>
-      </div>
-      <div class="col-lg-2 text-center d-none d-lg-block">
-        <a href="#story" class="lf-scroll-indicator" aria-label="{% if IS_AR %}مرر للأسفل{% else %}Scroll to story{% endif %}">
-          <span>{% if IS_AR %}اكتشف{% else %}Scroll{% endif %}</span>
-          <i class="bi bi-chevron-double-down fs-5"></i>
-        </a>
       </div>
     </div>
   </div>
@@ -167,11 +136,9 @@
           {% endif %}
         </p>
         <div class="d-flex align-items-center gap-3 pt-2">
-          <img src="{% static 'images/brand/layla-farm-logo.jpg' %}"
-               alt="{% if IS_AR %}شعار مزرعة ليلى{% else %}Layla Farm{% endif %}"
-               width="56" height="56"
-               loading="lazy"
-               class="rounded-circle object-fit-cover shadow-sm">
+          <span class="lf-icon-chip" aria-hidden="true">
+            <i class="bi bi-flower1"></i>
+          </span>
           <div>
             <div class="lf-signature">
               {% if IS_AR %}مزرعة ليلى — نويبع، جنوب سيناء{% else %}Layla Farm — Nuweiba, South Sinai{% endif %}

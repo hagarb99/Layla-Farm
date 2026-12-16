@@ -1,10 +1,12 @@
 {% load static %}
 <div class="d-flex align-items-center justify-content-between mb-3 px-1">
   <a class="d-flex align-items-center gap-2 text-decoration-none text-white" href="{% url 'dashboard:overview' %}">
-    <img src="{% static 'images/brand/layla-farm-logo.jpg' %}"
+    <img src="{% static 'images/brand/layla-farm-logo.png' %}"
+         srcset="{% static 'images/brand/layla-farm-logo.png' %} 1x, {% static 'images/brand/layla-farm-logo@2x.png' %} 2x"
          alt="{% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}"
-         width="36" height="36"
-         class="rounded-3 object-fit-cover bg-white p-1 flex-shrink-0">
+         width="76" height="36"
+         class="rounded-3 bg-white px-2 py-1 flex-shrink-0"
+         style="height: 36px; width: auto;">
     <div class="lf-brand-text lh-sm">
       <div class="fw-bold small text-white">{% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}</div>
       <div style="font-size: 0.68rem; color: rgba(243, 230, 199, 0.7);">{% if IS_AR %}لوحة الإدارة{% else %}Admin Console{% endif %}</div>

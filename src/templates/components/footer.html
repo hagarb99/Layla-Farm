@@ -7,28 +7,23 @@
   <footer class="lf-footer py-5">
     <div class="container position-relative py-2">
       <div class="row g-4 align-items-start">
-        <!-- Column 1: Brand & Tagline -->
+        <!-- Column 1: Brand Full Lockup on Ivory Frame for High Contrast -->
         <div class="col-12 col-md-6 col-lg-4">
-          <div class="d-flex align-items-center gap-2 mb-3">
-            <img src="{% static 'images/brand/layla-farm-logo.jpg' %}"
-                 alt="{% if IS_AR %}شعار مزرعة ليلى{% else %}Layla Farm Logo{% endif %}"
-                 width="42" height="42"
-                 loading="lazy"
-                 class="rounded-3 object-fit-cover bg-white p-1">
-            <h3 class="h5 fw-bold text-white mb-0">
-              {% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}
-            </h3>
+          <div class="d-inline-block rounded-4 px-3 py-2 mb-3" style="background-color: #FAF7F2;">
+            <picture>
+              <source type="image/webp" srcset="{% static 'images/brand/layla-farm-logo-full.webp' %} 1x, {% static 'images/brand/layla-farm-logo-full@2x.webp' %} 2x">
+              <img src="{% static 'images/brand/layla-farm-logo-full.png' %}"
+                   srcset="{% static 'images/brand/layla-farm-logo-full.png' %} 1x, {% static 'images/brand/layla-farm-logo-full@2x.png' %} 2x"
+                   alt="{% if IS_AR %}مزرعة ليلى — عضوية، مستدامة، محلية{% else %}Layla Farm — Organic, Sustainable, Local{% endif %}"
+                   width="180" height="113"
+                   loading="lazy"
+                   style="height: 86px; width: auto;"
+                   class="d-block">
+            </picture>
           </div>
-          <p class="small mb-2 opacity-75">
-            {% if IS_AR %}
-              عضوية • مستدامة • محلية — طازجة من سيناء.
-            {% else %}
-              Organic • Sustainable • Local — Fresh from Sinai.
-            {% endif %}
-          </p>
           <p class="small mb-0 opacity-75">
             {% if IS_AR %}
-              نزرع الطبيعة. نمكن المرأة. ننمي المجتمعات.
+              نزرع الطبيعة. نُمكّن المرأة. نرعى المجتمعات.
             {% else %}
               Growing Nature. Empowering Women. Nurturing Communities.
             {% endif %}

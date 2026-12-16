@@ -12,10 +12,12 @@
       <div class="col-md-6 col-lg-5">
         <div class="lf-surface-lg p-4 p-md-5">
           <div class="text-center mb-4">
-            <img src="{% static 'images/brand/layla-farm-logo.jpg' %}"
+            <img src="{% static 'images/brand/layla-farm-logo.png' %}"
+                 srcset="{% static 'images/brand/layla-farm-logo.png' %} 1x, {% static 'images/brand/layla-farm-logo@2x.png' %} 2x"
                  alt="{% if IS_AR %}شعار مزرعة ليلى{% else %}Layla Farm{% endif %}"
-                 width="84" height="84"
-                 class="rounded-4 object-fit-cover shadow-sm mb-3">
+                 width="178" height="84"
+                 style="height: 84px; width: auto;"
+                 class="mb-3">
             <h1 class="h3 fw-bold lf-text-deep mb-1">
               {% if IS_AR %}دخول لوحة التحكم{% else %}Admin Console Sign In{% endif %}
             </h1>

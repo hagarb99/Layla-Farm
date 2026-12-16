@@ -1,18 +1,17 @@
 {% load i18n static %}
 <header>
-  <nav id="lfNavbar" class="navbar navbar-expand-lg lf-navbar {% if request.resolver_match.url_name == 'home' %}is-over-hero{% endif %}" aria-label="{% if IS_AR %}التنقل الرئيسي{% else %}Primary navigation{% endif %}">
+  <nav id="lfNavbar" class="navbar navbar-expand-lg lf-navbar" aria-label="{% if IS_AR %}التنقل الرئيسي{% else %}Primary navigation{% endif %}">
     <div class="container">
-      <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{% url 'core:home' %}">
-        <img src="{% static 'images/brand/layla-farm-logo.jpg' %}"
-             alt="{% if IS_AR %}شعار مزرعة ليلى{% else %}Layla Farm Logo{% endif %}"
-             width="44" height="44"
-             class="rounded-3 object-fit-cover bg-white p-1 shadow-sm">
-        <div class="lh-sm lf-nav-brand-title">
-          <div class="fw-bold fs-5">{% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}</div>
-          <div class="d-none d-sm-block opacity-75" style="font-size: 0.72rem;">
-            {% if IS_AR %}طازجة من سيناء{% else %}Fresh from Sinai{% endif %}
-          </div>
-        </div>
+      <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none py-0" href="{% url 'core:home' %}">
+        <picture>
+          <source type="image/webp" srcset="{% static 'images/brand/layla-farm-logo.webp' %} 1x, {% static 'images/brand/layla-farm-logo@2x.webp' %} 2x">
+          <img src="{% static 'images/brand/layla-farm-logo.png' %}"
+               srcset="{% static 'images/brand/layla-farm-logo.png' %} 1x, {% static 'images/brand/layla-farm-logo@2x.png' %} 2x"
+               alt="{% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}"
+               width="119" height="56"
+               style="height: 52px; width: auto;"
+               class="d-block">
+        </picture>
       </a>
 
       <div class="d-flex align-items-center gap-2 d-lg-none">
@@ -88,19 +87,14 @@
     </div>
   </nav>
 
-  {% if request.resolver_match.url_name != 'home' %}
-    <div class="lf-navbar-spacer" aria-hidden="true"></div>
-  {% endif %}
+  <div class="lf-navbar-spacer" aria-hidden="true"></div>
 
   <!-- Mobile Off-Canvas Navigation Drawer -->
   <div class="offcanvas offcanvas-end lf-glass" tabindex="-1" id="lfMobileNavOffcanvas" aria-labelledby="lfMobileNavLabel">
     <div class="offcanvas-header border-bottom">
-      <div class="d-flex align-items-center gap-2">
-        <img src="{% static 'images/brand/layla-farm-logo.jpg' %}" alt="{% if IS_AR %}شعار مزرعة ليلى{% else %}Layla Farm Logo{% endif %}" width="36" height="36" class="rounded-3 object-fit-cover">
-        <h2 class="offcanvas-title h6 fw-bold lf-text-forest mb-0" id="lfMobileNavLabel">
-          {% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}
-        </h2>
-      </div>
+      <h2 class="offcanvas-title h6 fw-bold lf-text-forest mb-0" id="lfMobileNavLabel">
+        {% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}
+      </h2>
       <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="{% if IS_AR %}إغلاق{% else %}Close{% endif %}"></button>
     </div>
 
