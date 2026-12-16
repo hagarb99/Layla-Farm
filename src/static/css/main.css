@@ -885,41 +885,34 @@ h2, .lf-display-2 {
    Phase B: Home Editorial Hero & 7 Luxury-Organic Sections
    ========================================================================== */
 
-/* Clean Full-Width Hero Banner + Editorial Tagline Band Below */
+/* Clean Full-Width Hero Illustration Banner + Editorial Tagline Band Below */
 .lf-hero-banner {
   position: relative;
   width: 100%;
-  height: clamp(210px, 44vw, 310px);
   overflow: hidden;
-  background-color: var(--lf-sand);
+  background: linear-gradient(180deg, var(--lf-ivory) 0%, #F7EDD5 65%, var(--lf-sand) 100%);
+  padding-block-start: 0.75rem;
 }
 
-@media (min-width: 768px) {
-  .lf-hero-banner {
-    height: clamp(320px, 46vh, 460px);
-  }
+.lf-hero-illustration-wrap {
+  max-width: 1380px;
+  margin-inline: auto;
+  padding-inline: 0.5rem;
 }
 
 .lf-hero-banner picture {
   display: block;
   width: 100%;
-  height: 100%;
 }
 
-.lf-hero-bg-media {
+.lf-hero-illustration {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 54%;
+  height: auto;
+  max-height: 455px;
+  object-fit: contain;
+  object-position: center bottom;
   display: block;
-  transform: scale(1);
-  animation: lfKenBurns 22s ease-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes lfKenBurns {
-  from { transform: scale(1); }
-  to { transform: scale(1.03); }
+  margin-inline: auto;
 }
 
 .lf-hero-bottom-scrim {
@@ -995,7 +988,7 @@ h2, .lf-display-2 {
   fill: none;
   stroke-dasharray: 260;
   stroke-dashoffset: 260;
-  animation: lfDrawUnderline 1.1s var(--lf-ease) 0.4s forwards;
+  animation: lfDrawUnderline 0.65s var(--lf-ease) 0.05s forwards;
 }
 
 @keyframes lfDrawUnderline {

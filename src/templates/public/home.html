@@ -8,20 +8,19 @@
 
 {% block content %}
 <!-- ========================================================================
-     HERO: Full-Width Organic Greenhouse Banner + Tagline Band Below
+     HERO: Sinai Woman & Organic Farm Panoramic Illustration + Tagline Band
      ======================================================================== -->
-<section class="lf-hero-banner" aria-label="{% if IS_AR %}صورة الصوبة العضوية في مزرعة ليلى{% else %}Organic greenhouse at Layla Farm{% endif %}">
-  <picture>
-    <source srcset="{% static 'images/hero-sinai.webp' %}" type="image/webp">
-    <img src="{% static 'images/hero-sinai.jpg' %}"
-         alt="{% if IS_AR %}الزراعة العضوية داخل صوبة مزرعة ليلى في نويبع، جنوب سيناء{% else %}Organic greenhouse rows at Layla Farm in Nuweiba, South Sinai{% endif %}"
-         width="1599" height="899"
-         fetchpriority="high"
-         class="lf-hero-bg-media">
-  </picture>
-  <svg class="lf-hero-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0,48 L0,20 Q360,48 720,24 T1440,18 L1440,48 Z" fill="currentColor"></path>
-  </svg>
+<section class="lf-hero-banner" aria-label="{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء{% else %}Layla Farm illustration in Nuweiba, South Sinai{% endif %}">
+  <div class="lf-hero-illustration-wrap">
+    <picture>
+      <source srcset="{% static 'images/hero-illustration.webp' %}" type="image/webp">
+      <img src="{% static 'images/hero-illustration.png' %}"
+           alt="{% if IS_AR %}امرأة سيناوية تحمل خضروات عضوية أمام جبال سيناء والحقول الخضراء{% else %}Sinai woman holding organic greens in front of Sinai mountains and lush farm rows{% endif %}"
+           width="1024" height="336"
+           fetchpriority="high"
+           class="lf-hero-illustration">
+    </picture>
+  </div>
 </section>
 
 <section class="lf-tagline-band">

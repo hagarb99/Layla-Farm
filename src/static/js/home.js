@@ -55,7 +55,7 @@
         const state = { val: 0 };
         window.gsap.to(state, {
           val: target,
-          duration: 1.2,
+          duration: 0.65,
           ease: "power2.out",
           onUpdate: () => {
             el.textContent = Math.round(state.val).toString();
