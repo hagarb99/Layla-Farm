@@ -12,6 +12,7 @@ class AdminProfileAdmin(admin.ModelAdmin):
         "can_manage_categories",
         "can_manage_units",
         "can_manage_orders",
+        "can_view_customers",
     )
     list_filter = ("role",)
     search_fields = ("user__username", "user__email")

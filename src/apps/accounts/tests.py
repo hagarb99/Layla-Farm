@@ -129,3 +129,59 @@ class ThreeTierRBACServiceTests(TestCase):
                 actor_profile=self.super_profile,
                 target_profile=self.super_profile,
             )
+
+    def test_can_view_customers_permission_and_subset_delegation(self):
+        # Super Admin automatically holds can_view_customers
+        self.assertTrue(self.super_profile.has_module_permission("can_view_customers"))
+        # admin_profile created in setUp without can_view_customers cannot grant it to an Assistant
+        self.assertFalse(self.admin_profile.has_module_permission("can_view_customers"))
+
+        with self.assertRaises(ValidationError):
+            create_team_member(
+                actor_profile=self.admin_profile,
+                username="assistant_cust_denied",
+                email="",
+                first_name="",
+                last_name="",
+                password="StrongPass!123",
+                role=AdminProfile.Role.ASSISTANT,
+                permissions={"can_view_customers": True},
+            )
+
+        # Super Admin grants can_view_customers to an Admin
+        admin_with_cust = create_team_member(
+            actor_profile=self.super_profile,
+            username="admin_cust",
+            email="acust@example.com",
+            first_name="Admin",
+            last_name="Customers",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_view_customers": True},
+        )
+        self.assertTrue(admin_with_cust.has_module_permission("can_view_customers"))
+
+        # Admin with can_view_customers can delegate it to an Assistant
+        assistant_with_cust = create_team_member(
+            actor_profile=admin_with_cust,
+            username="assistant_cust_ok",
+            email="",
+            first_name="",
+            last_name="",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_view_customers": True},
+        )
+        self.assertTrue(assistant_with_cust.has_module_permission("can_view_customers"))
+        # But cannot delegate can_manage_orders which admin_with_cust does not hold
+        with self.assertRaises(ValidationError):
+            create_team_member(
+                actor_profile=admin_with_cust,
+                username="assistant_cust_escalate",
+                email="",
+                first_name="",
+                last_name="",
+                password="StrongPass!123",
+                role=AdminProfile.Role.ASSISTANT,
+                permissions={"can_view_customers": True, "can_manage_orders": True},
+            )

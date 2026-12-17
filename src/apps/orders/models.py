@@ -1,6 +1,7 @@
 from decimal import Decimal
 import uuid
 
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -33,6 +34,13 @@ class Order(models.Model):
         unique=True,
         default=generate_order_number,
         editable=False,
+    )
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
     )
     customer_name = models.CharField(max_length=150)
     customer_phone = models.CharField(max_length=30)

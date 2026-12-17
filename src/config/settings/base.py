@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Local apps
     "apps.accounts",
+    "apps.customers",
     "apps.core",
     "apps.catalog",
     "apps.orders",
