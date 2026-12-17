@@ -98,12 +98,27 @@
               {% if IS_AR %}إدارة وحدات القياس{% else %}Manage Measurement Units{% endif %}
             </label>
           </div>
-          <div class="form-check form-switch">
+          <div class="form-check form-switch {% if 'can_view_customers' not in form.disabled_perm_fields %}mb-3{% endif %}">
             {{ form.can_manage_orders }}
             <label class="form-check-label small" for="{{ form.can_manage_orders.id_for_label }}">
               {% if IS_AR %}إدارة الطلبات{% else %}Manage Orders{% endif %}
             </label>
           </div>
+          {% if "can_view_customers" not in form.disabled_perm_fields %}
+          <div class="form-check form-switch pt-2 border-top">
+            {{ form.can_view_customers }}
+            <label class="form-check-label small fw-semibold" for="{{ form.can_view_customers.id_for_label }}">
+              {% if IS_AR %}عرض العملاء (Can view customers){% else %}Can view customers{% endif %}
+            </label>
+            <div class="small lf-text-muted mt-1">
+              {% if IS_AR %}
+                يسمح بعرض قائمة العملاء وبياناتهم وسجل طلباتهم. تفعيل أو تعطيل حساب العميل متاح للمدير العام فقط.
+              {% else %}
+                Allows viewing the Customers directory, full contact details, and order history. Only Super Admins can activate or deactivate customers.
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
         </div>
       </div>
 

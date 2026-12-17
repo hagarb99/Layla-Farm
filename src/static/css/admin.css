@@ -44,12 +44,15 @@
   flex-direction: column;
   padding: 1.15rem 0.85rem;
   border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
-  transition: width 260ms var(--lf-admin-ease);
+  overflow-y: auto;
+}
+
+.lf-admin-sidebar:not(.offcanvas) {
   position: sticky;
   inset-block-start: 0;
   height: 100vh;
-  overflow-y: auto;
   z-index: 1030;
+  transition: width 260ms var(--lf-admin-ease);
 }
 
 .lf-admin-body.is-rail .lf-admin-sidebar {

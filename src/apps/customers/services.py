@@ -4,11 +4,11 @@ import uuid
 
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
-from django.db.models import Count, Max, Q, Sum
-from django.db.models.functions import Coalesce
+from django.db.models import Count, Max, Q, Sum, Value
+from django.db.models.functions import Coalesce, Concat
 from django.utils.text import slugify
 
 from apps.orders.models import Order
@@ -180,6 +180,7 @@ def get_customer_metrics_queryset():
             user__admin_profile__isnull=True,
         )
         .annotate(
+            full_name=Concat("user__first_name", Value(" "), "user__last_name"),
             orders_count=Count("user__orders", distinct=True),
             total_spent=Coalesce(
                 Sum(
@@ -192,6 +193,21 @@ def get_customer_metrics_queryset():
         )
         .order_by("-created_at")
     )
+
+
+@transaction.atomic
+def toggle_customer_active(*, actor_profile, target_profile):
+    """Allow Super Admin only to activate or deactivate a non-staff customer account."""
+    if not actor_profile or not actor_profile.is_super_admin:
+        raise PermissionDenied("Only Super Admins can change customer account status.")
+
+    target_user = target_profile.user
+    if target_user.is_staff or target_user.is_superuser or hasattr(target_user, "admin_profile"):
+        raise PermissionDenied("Cannot manage staff accounts from the Customers console.")
+
+    target_user.is_active = not target_user.is_active
+    target_user.save(update_fields=["is_active"])
+    return target_profile
 
 
 def format_profile_address(profile):

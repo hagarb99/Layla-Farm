@@ -118,6 +118,7 @@ class _BaseTeamMemberForm(forms.Form):
     can_manage_categories = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_manage_units = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_manage_orders = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+    can_view_customers = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_manage_activities = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_manage_community = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_manage_gallery_content = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
@@ -139,6 +140,15 @@ class _BaseTeamMemberForm(forms.Form):
 
     def extracted_permissions(self):
         return {field: bool(self.cleaned_data.get(field, False)) for field in MODULE_PERMISSION_FIELDS}
+
+    def clean(self):
+        cleaned = super().clean()
+        if not self.actor_profile.is_super_admin:
+            for field_name in self.disabled_perm_fields:
+                raw_val = self.data.get(field_name)
+                if raw_val is not None and str(raw_val).strip().lower() not in ("", "false", "0", "off"):
+                    raise ValidationError("Admins can only assign module permissions that they hold themselves.")
+        return cleaned
 
 
 class TeamMemberCreateForm(_BaseTeamMemberForm):

@@ -68,9 +68,10 @@
 </ul>
 {% endif %}
 
-{% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_orders %}
+{% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_orders or ADMIN_PROFILE.can_view_customers %}
 <div class="lf-nav-group-title">{% if IS_AR %}العمليات{% else %}Operations{% endif %}</div>
 <ul class="nav flex-column gap-1">
+  {% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_orders %}
   <li class="nav-item">
     <a class="lf-admin-nav-link {% if 'order' in request.resolver_match.url_name %}active{% endif %}"
        href="{% url 'dashboard:order_list' %}"
@@ -80,6 +81,19 @@
       <span class="lf-nav-label">{% if IS_AR %}الطلبات{% else %}Orders{% endif %}</span>
     </a>
   </li>
+  {% endif %}
+
+  {% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_view_customers %}
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if 'customer' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'dashboard:customer_list' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}العملاء{% else %}Customers{% endif %}">
+      <i class="bi bi-person-vcard fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}العملاء{% else %}Customers{% endif %}</span>
+    </a>
+  </li>
+  {% endif %}
 </ul>
 {% endif %}
 

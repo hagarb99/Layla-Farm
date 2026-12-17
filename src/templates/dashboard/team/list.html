@@ -81,6 +81,7 @@
                   {% if member.can_manage_categories %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}الأقسام{% else %}Categories{% endif %}</span>{% endif %}
                   {% if member.can_manage_units %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}الوحدات{% else %}Units{% endif %}</span>{% endif %}
                   {% if member.can_manage_orders %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}الطلبات{% else %}Orders{% endif %}</span>{% endif %}
+                  {% if member.can_view_customers %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}العملاء{% else %}Customers{% endif %}</span>{% endif %}
                   {% if member.can_manage_activities %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}الأنشطة{% else %}Activities{% endif %}</span>{% endif %}
                   {% if member.can_manage_community %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}المجتمع{% else %}Community{% endif %}</span>{% endif %}
                   {% if member.can_manage_gallery_content %}<span class="badge lf-bg-sand-light lf-text-deep rounded-pill">{% if IS_AR %}المعرض والمحتوى{% else %}Gallery & Content{% endif %}</span>{% endif %}

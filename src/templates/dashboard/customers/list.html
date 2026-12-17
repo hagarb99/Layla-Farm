@@ -1,0 +1,152 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold lf-text-deep mb-1">{% if IS_AR %}العملاء{% else %}Customers{% endif %}</h1>
+    <p class="small lf-text-muted mb-0">
+      {% if IS_AR %}
+        متابعة حسابات العملاء وإجمالي الطلبات والإنفاق على الطلبات المسلمة
+      {% else %}
+        Directory of registered storefront customers, order volume, and Delivered spend
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+<!-- Search, Status Filter & Top Customers Sort Toolbar -->
+<div class="lf-surface p-3 mb-4">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text"
+               name="q"
+               value="{{ search_query }}"
+               class="form-control"
+               style="min-height: 38px;"
+               placeholder="{% if IS_AR %}ابحث بالاسم أو البريد أو الهاتف...{% else %}Search name, email, or phone...{% endif %}">
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+      <select name="status" class="form-select form-select-sm" style="min-height: 38px;" aria-label="{% if IS_AR %}الحالة{% else %}Status{% endif %}">
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>{% if IS_AR %}كل الحالات{% else %}All Statuses{% endif %}</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>{% if IS_AR %}مفعل{% else %}Active{% endif %}</option>
+        <option value="disabled" {% if status_filter == 'disabled' %}selected{% endif %}>{% if IS_AR %}معطل{% else %}Disabled{% endif %}</option>
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2">
+      <select name="sort" class="form-select form-select-sm" style="min-height: 38px;" aria-label="{% if IS_AR %}الترتيب{% else %}Sort{% endif %}">
+        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>{% if IS_AR %}الأحدث تسجيلًا{% else %}Newest{% endif %}</option>
+        <option value="most_orders" {% if sort_by == 'most_orders' %}selected{% endif %}>{% if IS_AR %}الأكثر طلبات{% else %}Most Orders{% endif %}</option>
+        <option value="top_spent" {% if sort_by == 'top_spent' %}selected{% endif %}>{% if IS_AR %}الأعلى إنفاقًا{% else %}Top Spent{% endif %}</option>
+      </select>
+    </div>
+
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm lf-btn-primary flex-grow-1" style="min-height: 38px;">
+        {% if IS_AR %}تطبيق{% else %}Apply{% endif %}
+      </button>
+      {% if search_query or status_filter != 'all' or sort_by != 'newest' %}
+        <a href="{% url 'dashboard:customer_list' %}" class="btn btn-sm lf-btn-outline" style="min-height: 38px;" title="{% if IS_AR %}إعادة ضبط{% else %}Reset{% endif %}">
+          <i class="bi bi-x-lg"></i>
+        </a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="lf-table-card">
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% if IS_AR %}العميل{% else %}Customer{% endif %}</th>
+          <th>{% if IS_AR %}البريد الإلكتروني{% else %}Email{% endif %}</th>
+          <th>{% if IS_AR %}الهاتف{% else %}Phone{% endif %}</th>
+          <th>{% if IS_AR %}تاريخ الانضمام{% else %}Joined{% endif %}</th>
+          <th>{% if IS_AR %}الحالة{% else %}Status{% endif %}</th>
+          <th>{% if IS_AR %}الطلبات{% else %}Orders{% endif %}</th>
+          <th>{% if IS_AR %}إجمالي الإنفاق{% else %}Total Spent{% endif %}</th>
+          <th>{% if IS_AR %}آخر طلب{% else %}Last Order{% endif %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for customer in customers %}
+          <tr>
+            <td data-label="{% if IS_AR %}العميل{% else %}Customer{% endif %}" class="fw-bold lf-text-deep">
+              <a href="{% url 'dashboard:customer_detail' customer.pk %}" class="text-decoration-none lf-text-deep">
+                {{ customer.display_name }}
+              </a>
+            </td>
+            <td data-label="{% if IS_AR %}البريد الإلكتروني{% else %}Email{% endif %}" class="small" dir="ltr">{{ customer.user.email }}</td>
+            <td data-label="{% if IS_AR %}الهاتف{% else %}Phone{% endif %}" class="small lf-text-muted" dir="ltr">{{ customer.phone }}</td>
+            <td data-label="{% if IS_AR %}تاريخ الانضمام{% else %}Joined{% endif %}" class="small lf-text-muted">{{ customer.created_at|date:"Y-m-d" }}</td>
+            <td data-label="{% if IS_AR %}الحالة{% else %}Status{% endif %}">
+              {% if customer.user.is_active %}
+                <span class="lf-status-pill lf-status-confirmed">{% if IS_AR %}مفعل{% else %}Active{% endif %}</span>
+              {% else %}
+                <span class="lf-status-pill lf-status-cancelled">{% if IS_AR %}معطل{% else %}Disabled{% endif %}</span>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}الطلبات{% else %}Orders{% endif %}" class="fw-semibold">{{ customer.orders_count }}</td>
+            <td data-label="{% if IS_AR %}إجمالي الإنفاق{% else %}Total Spent{% endif %}" class="fw-bold lf-text-forest">{{ customer.total_spent|currency }}</td>
+            <td data-label="{% if IS_AR %}آخر طلب{% else %}Last Order{% endif %}" class="small lf-text-muted">
+              {% if customer.last_order_at %}
+                {{ customer.last_order_at|date:"Y-m-d H:i" }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}إجراءات{% else %}Actions{% endif %}" class="text-end">
+              <div class="dropdown d-inline-block">
+                <button class="btn btn-sm lf-btn-outline px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% if IS_AR %}خيارات{% else %}Actions{% endif %}">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 p-1">
+                  <li>
+                    <a class="dropdown-item rounded-2 small py-2" href="{% url 'dashboard:customer_detail' customer.pk %}">
+                      <i class="bi bi-eye me-2"></i>{% if IS_AR %}عرض الملف والطلبات{% else %}View Details{% endif %}
+                    </a>
+                  </li>
+                  {% if ADMIN_PROFILE.is_super_admin %}
+                  <li>
+                    <button type="button"
+                            class="dropdown-item rounded-2 small py-2 {% if customer.user.is_active %}text-warning{% else %}text-success{% endif %}"
+                            data-bs-toggle="modal"
+                            data-bs-target="#lfDeleteConfirmModal"
+                            data-delete-url="{% url 'dashboard:customer_toggle_active' customer.pk %}"
+                            data-item-name="{{ customer.display_name }} ({{ customer.user.email }})"
+                            data-delete-title="{% if customer.user.is_active %}{% if IS_AR %}تعطيل حساب العميل{% else %}Deactivate Customer{% endif %}{% else %}{% if IS_AR %}تفعيل حساب العميل{% else %}Activate Customer{% endif %}{% endif %}"
+                            data-delete-message="{% if customer.user.is_active %}{% if IS_AR %}هل تريد تعطيل حساب العميل التالي؟ سيتم إيقاف جلساته الحالية ومنعه من الدخول:{% else %}Deactivate this customer account? Active sessions will stop working immediately:{% endif %}{% else %}{% if IS_AR %}هل تريد إعادة تفعيل حساب العميل التالي:{% else %}Reactivate this customer account:{% endif %}{% endif %}"
+                            data-delete-hint="{% if IS_AR %}يمكنك إعادة تغيير الحالة لاحقًا في أي وقت.{% else %}You can change this status again at any time.{% endif %}"
+                            data-confirm-label="{% if customer.user.is_active %}{% if IS_AR %}نعم، تعطيل{% else %}Yes, Deactivate{% endif %}{% else %}{% if IS_AR %}نعم، تفعيل{% else %}Yes, Activate{% endif %}{% endif %}"
+                            data-confirm-class="btn btn-sm {% if customer.user.is_active %}btn-warning{% else %}btn-success{% endif %}"
+                            data-confirm-icon="bi {% if customer.user.is_active %}bi-pause-circle{% else %}bi-check-circle{% endif %}">
+                      <i class="bi {% if customer.user.is_active %}bi-pause-circle{% else %}bi-check-circle{% endif %} me-2"></i>
+                      {% if customer.user.is_active %}{% if IS_AR %}تعطيل الحساب{% else %}Deactivate{% endif %}{% else %}{% if IS_AR %}تفعيل الحساب{% else %}Activate{% endif %}{% endif %}
+                    </button>
+                  </li>
+                  {% endif %}
+                </ul>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="9" class="text-center lf-text-muted py-5">
+              {% if IS_AR %}لا يوجد عملاء مطابقون للبحث الحالي.{% else %}No customers match the current filters.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "components/pagination.html" %}
+{% endblock %}

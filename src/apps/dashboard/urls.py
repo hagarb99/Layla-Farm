@@ -1,5 +1,11 @@
 from django.urls import path
 
+from apps.customers.dashboard_views import (
+    customer_detail,
+    customer_list,
+    customer_toggle_active,
+)
+
 from . import views
 
 app_name = "dashboard"
@@ -22,6 +28,9 @@ urlpatterns = [
     path("units/<int:pk>/delete/", views.unit_delete, name="unit_delete"),
     path("orders/", views.order_list, name="order_list"),
     path("orders/<int:pk>/", views.order_detail, name="order_detail"),
+    path("customers/", customer_list, name="customer_list"),
+    path("customers/<int:pk>/", customer_detail, name="customer_detail"),
+    path("customers/<int:pk>/toggle-active/", customer_toggle_active, name="customer_toggle_active"),
     path("team/", views.team_list, name="team_list"),
     path("team/create/", views.team_create, name="team_create"),
     path("team/<int:pk>/edit/", views.team_edit, name="team_edit"),
