@@ -26,3 +26,9 @@ class CODCheckoutForm(forms.Form):
         label=_("Order Notes (Optional)"),
         widget=forms.Textarea(attrs={"class": "form-control", "rows": 2}),
     )
+    save_to_profile = forms.BooleanField(
+        required=False,
+        initial=False,
+        label=_("Save this address to my profile"),
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )

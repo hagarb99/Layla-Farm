@@ -1,5 +1,8 @@
+from urllib.parse import quote
+
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import logout
+from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.views import (
     PasswordResetCompleteView,
     PasswordResetConfirmView,
@@ -7,7 +10,7 @@ from django.contrib.auth.views import (
     PasswordResetView,
 )
 from django.core.exceptions import ValidationError
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import get_language
@@ -19,15 +22,24 @@ from apps.accounts.security import (
     login_preserving_cart,
     record_failed_login,
 )
+from apps.core.pagination import paginate_queryset
+from apps.orders.models import Order
 
 from .decorators import customer_required
 from .forms import (
     CustomerLoginForm,
+    CustomerPasswordChangeForm,
     CustomerPasswordResetForm,
+    CustomerProfileForm,
     CustomerRegisterForm,
     CustomerSetPasswordForm,
 )
-from .services import authenticate_customer, get_customer_profile, register_customer
+from .services import (
+    authenticate_customer,
+    get_customer_profile,
+    register_customer,
+    update_customer_profile,
+)
 
 
 def _is_arabic():
@@ -195,9 +207,138 @@ class CustomerPasswordResetCompleteView(PasswordResetCompleteView):
 
 @customer_required
 def account_home(request):
-    """Minimal Phase 2 customer account landing page (expanded in Phase 3)."""
+    """Customer account overview with greeting, latest orders, quick links, and saved address."""
+    latest_orders = (
+        Order.objects.filter(customer=request.user)
+        .prefetch_related("items")
+        .order_by("-created_at")[:5]
+    )
+    total_orders = Order.objects.filter(customer=request.user).count()
     return render(
         request,
         "customers/account_home.html",
-        {"customer_profile": request.customer_profile},
+        {
+            "customer_profile": request.customer_profile,
+            "latest_orders": latest_orders,
+            "total_orders": total_orders,
+        },
+    )
+
+
+@customer_required
+def account_profile(request):
+    """Edit customer profile / saved address and change password (keeping session logged in)."""
+    profile = request.customer_profile
+    is_ar = _is_arabic()
+    profile_initial = {
+        "full_name": request.user.get_full_name().strip(),
+        "phone": profile.phone,
+        "city_area": profile.city_area,
+        "default_address": profile.default_address,
+        "marketing_opt_in": profile.marketing_opt_in,
+    }
+
+    profile_form = CustomerProfileForm(initial=profile_initial, prefix="profile")
+    password_form = CustomerPasswordChangeForm(request.user, prefix="pw")
+
+    if request.method == "POST":
+        action = request.POST.get("form_action")
+        if action == "password":
+            password_form = CustomerPasswordChangeForm(
+                request.user, data=request.POST, prefix="pw"
+            )
+            if password_form.is_valid():
+                user = password_form.save()
+                update_session_auth_hash(request, user)
+                messages.success(
+                    request,
+                    "تم تغيير كلمة المرور بنجاح."
+                    if is_ar
+                    else "Your password has been updated.",
+                )
+                return redirect("customers:profile")
+        else:
+            profile_form = CustomerProfileForm(request.POST, prefix="profile")
+            if profile_form.is_valid():
+                try:
+                    update_customer_profile(
+                        profile,
+                        full_name=profile_form.cleaned_data["full_name"],
+                        phone=profile_form.cleaned_data["phone"],
+                        city_area=profile_form.cleaned_data["city_area"],
+                        default_address=profile_form.cleaned_data["default_address"],
+                        marketing_opt_in=profile_form.cleaned_data["marketing_opt_in"],
+                    )
+                    messages.success(
+                        request,
+                        "تم حفظ بيانات الحساب بنجاح."
+                        if is_ar
+                        else "Your profile has been saved.",
+                    )
+                    return redirect("customers:profile")
+                except ValidationError as exc:
+                    profile_form.add_error(
+                        None, exc.message if hasattr(exc, "message") else str(exc)
+                    )
+
+    return render(
+        request,
+        "customers/profile.html",
+        {
+            "customer_profile": profile,
+            "profile_form": profile_form,
+            "password_form": password_form,
+        },
+    )
+
+
+@customer_required
+def account_orders(request):
+    """Paginated list of orders belonging strictly to the logged-in customer."""
+    orders_qs = (
+        Order.objects.filter(customer=request.user)
+        .prefetch_related("items")
+        .order_by("-created_at")
+    )
+    page_obj, page_range = paginate_queryset(request, orders_qs, per_page=10)
+    return render(
+        request,
+        "customers/orders_list.html",
+        {
+            "orders": page_obj,
+            "page_obj": page_obj,
+            "page_range": page_range,
+        },
+    )
+
+
+@customer_required
+def account_order_detail(request, order_number):
+    """Order detail restricted strictly to `customer=request.user` (returns 404 otherwise)."""
+    order = get_object_or_404(
+        Order.objects.prefetch_related("items"),
+        order_number=order_number,
+        customer=request.user,
+    )
+    is_ar = _is_arabic()
+    whatsapp_number = getattr(settings, "LAYLA_WHATSAPP_NUMBER", "201061015541")
+    if is_ar:
+        wa_text = (
+            f"مرحبًا مزرعة ليلى، أستفسر بخصوص طلبي رقم {order.order_number} "
+            f"بقيمة {order.total_amount} ج.م."
+        )
+    else:
+        wa_text = (
+            f"Hello Layla Farm, regarding my order #{order.order_number} "
+            f"for {order.total_amount} EGP."
+        )
+    whatsapp_url = f"https://wa.me/{whatsapp_number}?text={quote(wa_text)}"
+
+    return render(
+        request,
+        "customers/order_detail.html",
+        {
+            "order": order,
+            "whatsapp_url": whatsapp_url,
+        },
     )

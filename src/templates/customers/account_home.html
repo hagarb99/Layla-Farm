@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load layla_tags %}
 
 {% block title %}
 {% if IS_AR %}حسابي | مزرعة ليلى{% else %}My Account | Layla Farm{% endif %}
@@ -8,44 +8,134 @@
 {% block content %}
 <section class="py-5">
   <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-lg-8">
-        <div class="lf-surface-lg p-4 p-md-5">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div>
-              <span class="lf-eyebrow mb-2">{% if IS_AR %}حساب العميل{% else %}Customer Account{% endif %}</span>
-              <h1 class="h2 fw-bold lf-text-deep mb-0">
-                {% if IS_AR %}مرحبًا، {{ customer_profile.display_name }}{% else %}Welcome, {{ customer_profile.display_name }}{% endif %}
-              </h1>
-            </div>
-            <form method="post" action="{% url 'customers:logout' %}">
-              {% csrf_token %}
-              <button type="submit" class="btn lf-btn-outline lf-btn-touch px-4">
-                <i class="bi bi-box-arrow-right icon-dir"></i>
-                <span>{% if IS_AR %}تسجيل الخروج{% else %}Sign Out{% endif %}</span>
-              </button>
-            </form>
-          </div>
+    <!-- Greeting Header -->
+    <div class="lf-surface-lg p-4 p-md-5 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <span class="lf-eyebrow mb-2">{% if IS_AR %}حساب العميل{% else %}Customer Account{% endif %}</span>
+          <h1 class="h2 fw-bold lf-text-deep mb-1">
+            {% if IS_AR %}مرحبًا، {{ customer_profile.display_name }}{% else %}Welcome back, {{ customer_profile.display_name }}{% endif %}
+          </h1>
+          <p class="small lf-text-muted mb-0" dir="ltr">
+            {{ request.user.email }} · {{ customer_profile.phone }}
+          </p>
+        </div>
 
-          <div class="row g-3 mb-4">
-            <div class="col-sm-6">
-              <div class="p-3 rounded-4 lf-bg-sand-light h-100">
-                <div class="small lf-text-muted mb-1">{% if IS_AR %}البريد الإلكتروني{% else %}Email{% endif %}</div>
-                <div class="fw-semibold lf-text-deep" dir="ltr">{{ request.user.email }}</div>
-              </div>
-            </div>
-            <div class="col-sm-6">
-              <div class="p-3 rounded-4 lf-bg-sand-light h-100">
-                <div class="small lf-text-muted mb-1">{% if IS_AR %}رقم الهاتف{% else %}Phone{% endif %}</div>
-                <div class="fw-semibold lf-text-deep" dir="ltr">{{ customer_profile.phone }}</div>
-              </div>
-            </div>
-          </div>
-
-          <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber lf-btn-touch px-4">
-            <span>{% if IS_AR %}تصفح المتجر العضوي{% else %}Browse Organic Shop{% endif %}</span>
-            <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'customers:profile' %}" class="btn lf-btn-outline lf-btn-touch px-3">
+            <i class="bi bi-person-gear"></i>
+            <span>{% if IS_AR %}تعديل الملف الشخصي{% else %}Edit Profile{% endif %}</span>
           </a>
+          <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber lf-btn-touch px-4">
+            <i class="bi bi-shop"></i>
+            <span>{% if IS_AR %}تسوق الآن{% else %}Shop Organic{% endif %}</span>
+          </a>
+          <form method="post" action="{% url 'customers:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn lf-btn-outline lf-btn-touch px-3 text-danger border-danger-subtle">
+              <i class="bi bi-box-arrow-right icon-dir"></i>
+              <span>{% if IS_AR %}خروج{% else %}Logout{% endif %}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+      <!-- Saved Address & Quick Links -->
+      <div class="col-lg-4">
+        <div class="lf-surface p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold lf-text-deep mb-0">
+              <i class="bi bi-geo-alt lf-text-forest me-1"></i>
+              {% if IS_AR %}عنوان التوصيل المحفوظ{% else %}Saved Delivery Address{% endif %}
+            </h2>
+            <a href="{% url 'customers:profile' %}" class="small fw-bold lf-text-forest text-decoration-none">
+              {% if IS_AR %}تعديل{% else %}Edit{% endif %}
+            </a>
+          </div>
+          {% if customer_profile.default_address or customer_profile.city_area %}
+            {% if customer_profile.city_area %}
+              <div class="badge lf-bg-sand lf-text-deep mb-2">{{ customer_profile.city_area }}</div>
+            {% endif %}
+            <p class="small lf-text-muted mb-0">{{ customer_profile.default_address|linebreaksbr }}</p>
+          {% else %}
+            <p class="small lf-text-muted mb-3">
+              {% if IS_AR %}لم تقم بحفظ عنوان توصيل بعد. أضف عنوانك لتعبئة الطلبات تلقائيًا.{% else %}No delivery address saved yet. Save one for faster checkout.{% endif %}
+            </p>
+            <a href="{% url 'customers:profile' %}" class="btn btn-sm lf-btn-primary lf-btn-touch px-3">
+              {% if IS_AR %}إضافة عنوان{% else %}Add Address{% endif %}
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="lf-surface p-4">
+          <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}روابط سريعة{% else %}Quick Links{% endif %}</h2>
+          <div class="d-grid gap-2">
+            <a href="{% url 'customers:order_list' %}" class="btn lf-btn-outline lf-btn-touch justify-content-between px-3">
+              <span><i class="bi bi-bag-check me-2"></i>{% if IS_AR %}جميع طلباتي{% else %}All My Orders{% endif %}</span>
+              <span class="badge lf-bg-sand lf-text-deep rounded-pill">{{ total_orders }}</span>
+            </a>
+            <a href="{% url 'customers:profile' %}" class="btn lf-btn-outline lf-btn-touch justify-content-start px-3">
+              <i class="bi bi-shield-lock me-2"></i>{% if IS_AR %}البيانات وكلمة المرور{% else %}Profile & Password{% endif %}
+            </a>
+            <a href="{% url 'orders:cart_detail' %}" class="btn lf-btn-outline lf-btn-touch justify-content-start px-3">
+              <i class="bi bi-basket2 me-2"></i>{% if IS_AR %}سلة التسوق{% else %}Shopping Cart{% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latest Orders -->
+      <div class="col-lg-8">
+        <div class="lf-surface p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h5 fw-bold lf-text-deep mb-0">
+              {% if IS_AR %}أحدث الطلبات{% else %}Latest Orders{% endif %}
+            </h2>
+            <a href="{% url 'customers:order_list' %}" class="small fw-bold lf-text-forest text-decoration-none">
+              <span>{% if IS_AR %}عرض الكل{% else %}View all{% endif %}</span>
+              <i class="bi bi-arrow-right icon-dir"></i>
+            </a>
+          </div>
+
+          {% if latest_orders %}
+            <div class="d-flex flex-column gap-3">
+              {% for order in latest_orders %}
+                <div class="p-3 rounded-4 border bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+                  <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                      <span class="fw-bold lf-text-deep" dir="ltr">{{ order.order_number }}</span>
+                      {% include "components/order_status_pill.html" with order=order %}
+                    </div>
+                    <div class="small lf-text-muted">
+                      {{ order.created_at|date:"Y-m-d H:i" }} ·
+                      {% if IS_AR %}{{ order.items.count }} أصناف{% else %}{{ order.items.count }} item(s){% endif %}
+                    </div>
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="fw-bold lf-text-forest fs-5">{{ order.total_amount|currency }}</span>
+                    <a href="{% url 'customers:order_detail' order.order_number %}" class="btn btn-sm lf-btn-outline lf-btn-touch px-3">
+                      {% if IS_AR %}التفاصيل{% else %}Details{% endif %}
+                    </a>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-5">
+              <div class="lf-bento-icon mx-auto mb-3"><i class="bi bi-bag"></i></div>
+              <h3 class="h6 fw-bold lf-text-deep mb-1">
+                {% if IS_AR %}لا توجد طلبات حتى الآن{% else %}No orders yet{% endif %}
+              </h3>
+              <p class="small lf-text-muted mb-3">
+                {% if IS_AR %}اكتشف محاصيل سيناء العضوية الطازجة واطلب أول طلب لك.{% else %}Explore our fresh Sinai organic harvests and place your first order.{% endif %}
+              </p>
+              <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber lf-btn-touch px-4">
+                {% if IS_AR %}تصفح المتجر{% else %}Browse Shop{% endif %}
+              </a>
+            </div>
+          {% endif %}
         </div>
       </div>
     </div>

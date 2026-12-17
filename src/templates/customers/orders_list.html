@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load layla_tags %}
+
+{% block title %}
+{% if IS_AR %}طلباتي | مزرعة ليلى{% else %}My Orders | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="lf-eyebrow mb-2">{% if IS_AR %}سجل الطلبات{% else %}Order History{% endif %}</span>
+        <h1 class="h2 fw-bold lf-text-deep mb-0">
+          {% if IS_AR %}طلباتي{% else %}My Orders{% endif %}
+        </h1>
+      </div>
+      <a href="{% url 'customers:account_home' %}" class="btn lf-btn-outline lf-btn-touch px-4">
+        <i class="bi bi-arrow-left icon-dir"></i>
+        <span>{% if IS_AR %}العودة لحسابي{% else %}Back to My Account{% endif %}</span>
+      </a>
+    </div>
+
+    {% if orders %}
+      <div class="lf-surface overflow-hidden">
+        <!-- Desktop Table -->
+        <div class="table-responsive d-none d-md-block">
+          <table class="table align-middle mb-0">
+            <thead class="lf-bg-sand-light">
+              <tr>
+                <th class="p-3">{% if IS_AR %}رقم الطلب{% else %}Order #{% endif %}</th>
+                <th class="p-3">{% if IS_AR %}التاريخ{% else %}Date{% endif %}</th>
+                <th class="p-3">{% if IS_AR %}الحالة{% else %}Status{% endif %}</th>
+                <th class="p-3">{% if IS_AR %}الأصناف{% else %}Items{% endif %}</th>
+                <th class="p-3">{% if IS_AR %}الإجمالي{% else %}Total{% endif %}</th>
+                <th class="p-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in orders %}
+                <tr>
+                  <td class="p-3 fw-bold lf-text-deep" dir="ltr">{{ order.order_number }}</td>
+                  <td class="p-3 small lf-text-muted">{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                  <td class="p-3">{% include "components/order_status_pill.html" with order=order %}</td>
+                  <td class="p-3 small">{{ order.items.count }}</td>
+                  <td class="p-3 fw-bold lf-text-forest">{{ order.total_amount|currency }}</td>
+                  <td class="p-3 text-end">
+                    <a href="{% url 'customers:order_detail' order.order_number %}" class="btn btn-sm lf-btn-outline lf-btn-touch px-3">
+                      {% if IS_AR %}عرض التفاصيل{% else %}View Details{% endif %}
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Stacked Cards -->
+        <div class="d-md-none p-3 d-flex flex-column gap-3">
+          {% for order in orders %}
+            <div class="p-3 rounded-4 border bg-white">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold lf-text-deep" dir="ltr">{{ order.order_number }}</span>
+                {% include "components/order_status_pill.html" with order=order %}
+              </div>
+              <div class="small lf-text-muted mb-3">
+                {{ order.created_at|date:"Y-m-d H:i" }} ·
+                {% if IS_AR %}{{ order.items.count }} أصناف{% else %}{{ order.items.count }} item(s){% endif %}
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold lf-text-forest fs-5">{{ order.total_amount|currency }}</span>
+                <a href="{% url 'customers:order_detail' order.order_number %}" class="btn btn-sm lf-btn-outline lf-btn-touch px-3">
+                  {% if IS_AR %}عرض التفاصيل{% else %}View Details{% endif %}
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% include "components/pagination.html" with page_obj=page_obj page_range=page_range %}
+    {% else %}
+      <div class="lf-surface-lg p-5 text-center">
+        <div class="lf-bento-icon mx-auto mb-3"><i class="bi bi-bag"></i></div>
+        <h2 class="h5 fw-bold lf-text-deep mb-2">
+          {% if IS_AR %}لا توجد طلبات مسجلة على حسابك{% else %}You haven't placed any orders yet{% endif %}
+        </h2>
+        <p class="small lf-text-muted mb-4">
+          {% if IS_AR %}تصفح منتجاتنا العضوية واطلب بسهولة مع الدفع عند الاستلام.{% else %}Browse our fresh organic products with Cash on Delivery.{% endif %}
+        </p>
+        <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-amber lf-btn-touch px-4">
+          {% if IS_AR %}تصفح المتجر{% else %}Shop Organic{% endif %}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

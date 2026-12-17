@@ -1,0 +1,20 @@
+<span class="lf-status-pill is-{{ order.status }}">
+  {% if order.status == "pending" %}
+    <i class="bi bi-clock"></i>
+    {% if IS_AR %}قيد التأكيد{% else %}Pending Confirmation{% endif %}
+  {% elif order.status == "confirmed" %}
+    <i class="bi bi-check2-circle"></i>
+    {% if IS_AR %}تم التأكيد{% else %}Confirmed{% endif %}
+  {% elif order.status == "out_for_delivery" %}
+    <i class="bi bi-truck"></i>
+    {% if IS_AR %}جاري التوصيل{% else %}Out for Delivery{% endif %}
+  {% elif order.status == "delivered" %}
+    <i class="bi bi-bag-check-fill"></i>
+    {% if IS_AR %}تم التوصيل{% else %}Delivered{% endif %}
+  {% elif order.status == "cancelled" %}
+    <i class="bi bi-x-circle"></i>
+    {% if IS_AR %}ملغي{% else %}Cancelled{% endif %}
+  {% else %}
+    {{ order.get_status_display }}
+  {% endif %}
+</span>

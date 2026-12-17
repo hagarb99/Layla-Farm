@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
+from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm, SetPasswordForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db.models import Q
@@ -187,6 +187,63 @@ class CustomerPasswordResetForm(PasswordResetForm):
 
 class CustomerSetPasswordForm(SetPasswordForm):
     """Bootstrap-styled set-password form for password reset confirmation."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.update({"class": "form-control"})
+
+
+class CustomerProfileForm(forms.Form):
+    """Editable profile and saved delivery address form (email is intentionally read-only)."""
+
+    full_name = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "name", "required": True}),
+    )
+    phone = forms.CharField(
+        max_length=25,
+        widget=forms.TextInput(
+            attrs={"class": "form-control", "autocomplete": "tel", "dir": "ltr", "required": True}
+        ),
+    )
+    city_area = forms.CharField(
+        max_length=120,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "address-level2"}),
+    )
+    default_address = forms.CharField(
+        required=False,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "style": "height: 108px;", "autocomplete": "street-address"}
+        ),
+    )
+    marketing_opt_in = forms.BooleanField(
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
+    def clean_full_name(self):
+        name = " ".join((self.cleaned_data.get("full_name") or "").split())
+        if len(name) < 2:
+            raise ValidationError(
+                "يرجى إدخال الاسم الكامل." if _is_arabic() else "Please enter your full name."
+            )
+        return name
+
+    def clean_phone(self):
+        try:
+            return normalize_egyptian_phone(self.cleaned_data.get("phone"))
+        except ValidationError:
+            raise ValidationError(
+                "يرجى إدخال رقم هاتف مصري صحيح (مثال: 01012345678)."
+                if _is_arabic()
+                else "Please enter a valid Egyptian phone number (e.g. 01012345678)."
+            )
+
+
+class CustomerPasswordChangeForm(PasswordChangeForm):
+    """Customer password change form requiring current password verification."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

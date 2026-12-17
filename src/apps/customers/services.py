@@ -192,3 +192,52 @@ def get_customer_metrics_queryset():
         )
         .order_by("-created_at")
     )
+
+
+def format_profile_address(profile):
+    """Combine saved address and city/area cleanly for checkout prefill."""
+    if not profile:
+        return ""
+    addr = (profile.default_address or "").strip()
+    city = (profile.city_area or "").strip()
+    if addr and city and city.lower() not in addr.lower():
+        return f"{addr}, {city}"
+    return addr or city
+
+
+@transaction.atomic
+def update_customer_profile(
+    profile,
+    *,
+    full_name,
+    phone,
+    default_address="",
+    city_area="",
+    marketing_opt_in=False,
+):
+    """Update editable customer profile fields (email remains immutable here)."""
+    norm_phone = normalize_egyptian_phone(phone)
+    first_name, last_name = _split_full_name(full_name)
+    if not first_name:
+        raise ValidationError("Full name is required.")
+
+    user = profile.user
+    user.first_name = first_name
+    user.last_name = last_name
+    user.save(update_fields=["first_name", "last_name"])
+
+    profile.phone = norm_phone
+    profile.default_address = (default_address or "").strip()
+    profile.city_area = (city_area or "").strip()
+    profile.marketing_opt_in = bool(marketing_opt_in)
+    profile.full_clean()
+    profile.save(
+        update_fields=[
+            "phone",
+            "default_address",
+            "city_area",
+            "marketing_opt_in",
+            "updated_at",
+        ]
+    )
+    return profile

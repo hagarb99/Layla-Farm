@@ -12,7 +12,15 @@ class OrderDomainError(Exception):
 
 
 @transaction.atomic
-def create_cod_order(*, cart, customer_name, customer_phone, delivery_address, notes=""):
+def create_cod_order(
+    *,
+    cart,
+    customer_name,
+    customer_phone,
+    delivery_address,
+    notes="",
+    customer=None,
+):
     """
     Create a Cash on Delivery order inside an atomic transaction.
     Locks products and deducts stock immediately to prevent overselling.
@@ -63,7 +71,19 @@ def create_cod_order(*, cart, customer_name, customer_phone, delivery_address, n
             )
         )
 
+    linked_customer = (
+        customer
+        if (
+            customer is not None
+            and getattr(customer, "is_authenticated", False)
+            and not getattr(customer, "is_staff", False)
+            and not getattr(customer, "is_superuser", False)
+        )
+        else None
+    )
+
     order = Order.objects.create(
+        customer=linked_customer,
         customer_name=customer_name.strip(),
         customer_phone=customer_phone.strip(),
         delivery_address=delivery_address.strip(),

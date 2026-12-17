@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if IS_AR %}الملف الشخصي | مزرعة ليلى{% else %}My Profile | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="lf-eyebrow mb-2">{% if IS_AR %}إعدادات الحساب{% else %}Account Settings{% endif %}</span>
+        <h1 class="h2 fw-bold lf-text-deep mb-0">
+          {% if IS_AR %}الملف الشخصي وكلمة المرور{% else %}Profile & Security{% endif %}
+        </h1>
+      </div>
+      <a href="{% url 'customers:account_home' %}" class="btn lf-btn-outline lf-btn-touch px-4">
+        <i class="bi bi-arrow-left icon-dir"></i>
+        <span>{% if IS_AR %}العودة لحسابي{% else %}Back to My Account{% endif %}</span>
+      </a>
+    </div>
+
+    <div class="row g-4 align-items-start">
+      <!-- Profile & Saved Address Form -->
+      <div class="col-lg-7">
+        <div class="lf-surface-lg p-4 p-md-5">
+          <h2 class="h5 fw-bold lf-text-forest mb-1">
+            {% if IS_AR %}البيانات الشخصية وعنوان التوصيل{% else %}Personal Details & Saved Address{% endif %}
+          </h2>
+          <p class="small lf-text-muted mb-4">
+            {% if IS_AR %}تُستخدم هذه البيانات لتعبئة طلباتك القادمة بسرعة.{% else %}Used to prefill your details during checkout.{% endif %}
+          </p>
+
+          <form method="post" class="js-loading-form" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="form_action" value="profile">
+
+            {% if profile_form.non_field_errors %}
+              <div class="alert alert-danger rounded-4 small mb-3">{{ profile_form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-floating mb-3">
+              <input type="email"
+                     id="id_readonly_email"
+                     value="{{ request.user.email }}"
+                     class="form-control bg-light"
+                     placeholder="Email"
+                     readonly
+                     disabled>
+              <label for="id_readonly_email">
+                {% if IS_AR %}البريد الإلكتروني (للقراءة فقط){% else %}Email Address (read-only){% endif %}
+              </label>
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="text"
+                     name="{{ profile_form.full_name.html_name }}"
+                     id="{{ profile_form.full_name.id_for_label }}"
+                     value="{{ profile_form.full_name.value|default:'' }}"
+                     class="form-control {% if profile_form.full_name.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}الاسم الكامل{% else %}Full Name{% endif %}"
+                     required>
+              <label for="{{ profile_form.full_name.id_for_label }}">{% if IS_AR %}الاسم الكامل{% else %}Full Name{% endif %}</label>
+              {% if profile_form.full_name.errors %}
+                <div class="invalid-feedback d-block">{{ profile_form.full_name.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input type="tel"
+                         name="{{ profile_form.phone.html_name }}"
+                         id="{{ profile_form.phone.id_for_label }}"
+                         value="{{ profile_form.phone.value|default:'' }}"
+                         class="form-control {% if profile_form.phone.errors %}is-invalid{% endif %}"
+                         placeholder="01012345678"
+                         dir="ltr"
+                         required>
+                  <label for="{{ profile_form.phone.id_for_label }}">{% if IS_AR %}رقم الهاتف المصري{% else %}Egyptian Phone{% endif %}</label>
+                  {% if profile_form.phone.errors %}
+                    <div class="invalid-feedback d-block">{{ profile_form.phone.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input type="text"
+                         name="{{ profile_form.city_area.html_name }}"
+                         id="{{ profile_form.city_area.id_for_label }}"
+                         value="{{ profile_form.city_area.value|default:'' }}"
+                         class="form-control {% if profile_form.city_area.errors %}is-invalid{% endif %}"
+                         placeholder="{% if IS_AR %}المدينة / المنطقة{% else %}City / Area{% endif %}">
+                  <label for="{{ profile_form.city_area.id_for_label }}">{% if IS_AR %}المدينة / المنطقة{% else %}City / Area{% endif %}</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-floating mb-3">
+              <textarea name="{{ profile_form.default_address.html_name }}"
+                        id="{{ profile_form.default_address.id_for_label }}"
+                        class="form-control {% if profile_form.default_address.errors %}is-invalid{% endif %}"
+                        style="height: 108px;"
+                        placeholder="{% if IS_AR %}عنوان التوصيل الافتراضي{% else %}Default Delivery Address{% endif %}">{{ profile_form.default_address.value|default:'' }}</textarea>
+              <label for="{{ profile_form.default_address.id_for_label }}">
+                {% if IS_AR %}عنوان التوصيل الافتراضي{% else %}Default Delivery Address{% endif %}
+              </label>
+            </div>
+
+            <div class="form-check lf-check-touch mb-4">
+              <input type="checkbox"
+                     name="{{ profile_form.marketing_opt_in.html_name }}"
+                     id="{{ profile_form.marketing_opt_in.id_for_label }}"
+                     class="form-check-input"
+                     {% if profile_form.marketing_opt_in.value %}checked{% endif %}>
+              <label class="form-check-label small" for="{{ profile_form.marketing_opt_in.id_for_label }}">
+                {% if IS_AR %}
+                  أرغب في استلام أخبار الحصاد الموسمي وعروض مزرعة ليلى
+                {% else %}
+                  Receive seasonal harvest updates and farm news
+                {% endif %}
+              </label>
+            </div>
+
+            <button type="submit" class="btn lf-btn-amber lf-btn-touch px-4 js-submit-btn">
+              <span class="js-btn-label">{% if IS_AR %}حفظ التغييرات{% else %}Save Profile{% endif %}</span>
+              <span class="spinner-border spinner-border-sm d-none js-btn-spinner" role="status" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Change Password Form -->
+      <div class="col-lg-5">
+        <div class="lf-surface-lg p-4 p-md-5">
+          <h2 class="h5 fw-bold lf-text-forest mb-1">
+            {% if IS_AR %}تغيير كلمة المرور{% else %}Change Password{% endif %}
+          </h2>
+          <p class="small lf-text-muted mb-4">
+            {% if IS_AR %}يتطلب إدخال كلمة المرور الحالية، وستبقى مسجّل الدخول بعد الحفظ.{% else %}Requires your current password. You will remain signed in afterwards.{% endif %}
+          </p>
+
+          <form method="post" class="js-loading-form" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="form_action" value="password">
+
+            {% if password_form.non_field_errors %}
+              <div class="alert alert-danger rounded-4 small mb-3">{{ password_form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-floating mb-3">
+              <input type="password"
+                     name="{{ password_form.old_password.html_name }}"
+                     id="{{ password_form.old_password.id_for_label }}"
+                     class="form-control {% if password_form.old_password.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}كلمة المرور الحالية{% else %}Current Password{% endif %}"
+                     autocomplete="current-password"
+                     required>
+              <label for="{{ password_form.old_password.id_for_label }}">
+                {% if IS_AR %}كلمة المرور الحالية{% else %}Current Password{% endif %}
+              </label>
+              {% if password_form.old_password.errors %}
+                <div class="invalid-feedback d-block">{{ password_form.old_password.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="password"
+                     name="{{ password_form.new_password1.html_name }}"
+                     id="{{ password_form.new_password1.id_for_label }}"
+                     class="form-control {% if password_form.new_password1.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}كلمة المرور الجديدة{% else %}New Password{% endif %}"
+                     autocomplete="new-password"
+                     required>
+              <label for="{{ password_form.new_password1.id_for_label }}">
+                {% if IS_AR %}كلمة المرور الجديدة{% else %}New Password{% endif %}
+              </label>
+              {% if password_form.new_password1.errors %}
+                <div class="invalid-feedback d-block">{{ password_form.new_password1.errors|join:" " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-4">
+              <input type="password"
+                     name="{{ password_form.new_password2.html_name }}"
+                     id="{{ password_form.new_password2.id_for_label }}"
+                     class="form-control {% if password_form.new_password2.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}تأكيد كلمة المرور الجديدة{% else %}Confirm New Password{% endif %}"
+                     autocomplete="new-password"
+                     required>
+              <label for="{{ password_form.new_password2.id_for_label }}">
+                {% if IS_AR %}تأكيد كلمة المرور الجديدة{% else %}Confirm New Password{% endif %}
+              </label>
+              {% if password_form.new_password2.errors %}
+                <div class="invalid-feedback d-block">{{ password_form.new_password2.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <button type="submit" class="btn lf-btn-primary lf-btn-touch w-100 js-submit-btn">
+              <span class="js-btn-label">{% if IS_AR %}تحديث كلمة المرور{% else %}Update Password{% endif %}</span>
+              <span class="spinner-border spinner-border-sm d-none js-btn-spinner" role="status" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

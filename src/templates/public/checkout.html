@@ -17,6 +17,18 @@
 
     <div class="row g-4 align-items-start">
       <div class="col-lg-7">
+        {% if not request.user.is_authenticated %}
+          <div class="lf-surface p-3 px-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="small lf-text-deep">
+              <i class="bi bi-person-check lf-text-forest me-1"></i>
+              {% if IS_AR %}لديك حساب في مزرعة ليلى؟ سجّل الدخول لتعبئة بياناتك بسرعة.{% else %}Already have an account? Log in for faster checkout.{% endif %}
+            </div>
+            <a href="{% url 'customers:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm lf-btn-outline lf-btn-touch px-3">
+              {% if IS_AR %}تسجيل الدخول{% else %}Log in for faster checkout{% endif %}
+            </a>
+          </div>
+        {% endif %}
+
         <div class="lf-surface-lg p-4 p-lg-5">
           <form id="lfCheckoutForm" method="post" novalidate>
             {% csrf_token %}
@@ -73,6 +85,19 @@
                         placeholder="{% if IS_AR %}ملاحظات إضافية{% else %}Order Notes (Optional){% endif %}">{{ form.notes.value|default:'' }}</textarea>
               <label for="{{ form.notes.id_for_label }}">{% if IS_AR %}ملاحظات إضافية (اختياري){% else %}Order Notes (Optional){% endif %}</label>
             </div>
+
+            {% if CUSTOMER_PROFILE %}
+              <div class="form-check lf-check-touch mb-4">
+                <input type="checkbox"
+                       name="{{ form.save_to_profile.html_name }}"
+                       id="{{ form.save_to_profile.id_for_label }}"
+                       class="form-check-input"
+                       {% if form.save_to_profile.value %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold" for="{{ form.save_to_profile.id_for_label }}">
+                  {% if IS_AR %}حفظ هذا العنوان في ملفي الشخصي{% else %}Save this address to my profile{% endif %}
+                </label>
+              </div>
+            {% endif %}
 
             <!-- Payment Method Card: Cash on Delivery -->
             <div class="lf-cod-card mb-4">

@@ -515,3 +515,273 @@ class CustomerAuthPhase2Tests(TestCase):
         )
         self.assertRedirects(login_resp, "/en/account/")
 
+
+class CustomerAccountAndCheckoutPhase3Tests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = Client()
+        self.staff_user = User.objects.create_user(
+            username="staff_p3",
+            email="staffp3@example.com",
+            password="StaffPass!123",
+            is_staff=True,
+        )
+        AdminProfile.objects.create(
+            user=self.staff_user,
+            role=AdminProfile.Role.ADMIN,
+            can_manage_products=True,
+            can_manage_orders=True,
+        )
+
+        self.cat = Category.objects.create(name_en="Herbs", name_ar="أعشاب", slug="herbs")
+        self.unit = MeasurementUnit.objects.create(
+            name_en="Kilogram", name_ar="كيلو", symbol_en="kg", symbol_ar="كجم"
+        )
+        self.product = Product.objects.create(
+            category=self.cat,
+            unit=self.unit,
+            sku="LF-P3-1",
+            name_en="Sinai Rosemary",
+            name_ar="إكليل الجبل",
+            price=Decimal("60.00"),
+            stock_quantity=5,
+        )
+
+        self.cust_a = register_customer(
+            email="a@example.com",
+            password="StrongPass!99",
+            full_name="Amina Saleh",
+            phone="01011112222",
+            default_address="Wadi El-Beda St 5",
+            city_area="Nuweiba",
+        )
+        self.cust_b = register_customer(
+            email="b@example.com",
+            password="StrongPass!99",
+            full_name="Basma Tarek",
+            phone="01122223333",
+            default_address="Dahab Lagoon 9",
+            city_area="Dahab",
+        )
+
+    def tearDown(self):
+        cache.clear()
+
+    def test_account_pages_require_customer_login_and_forbid_staff(self):
+        for url in [
+            "/en/account/",
+            "/en/account/profile/",
+            "/en/account/orders/",
+            "/en/account/orders/LF-20261217-AAAA/",
+        ]:
+            anon = self.client.get(url)
+            self.assertEqual(anon.status_code, 302)
+            self.assertIn("/en/account/login/", anon["Location"])
+
+        self.client.post("/en/dashboard/login/", {"username": "staff_p3", "password": "StaffPass!123"})
+        for url in [
+            "/en/account/",
+            "/en/account/profile/",
+            "/en/account/orders/",
+            "/en/account/orders/LF-20261217-AAAA/",
+        ]:
+            self.assertEqual(self.client.get(url).status_code, 403, url)
+
+    def test_profile_update_and_password_change_keep_session(self):
+        self.client.post("/en/account/login/", {"email": "a@example.com", "password": "StrongPass!99"})
+
+        # Invalid phone fails validation
+        bad_phone = self.client.post(
+            "/en/account/profile/",
+            {
+                "form_action": "profile",
+                "profile-full_name": "Amina Updated",
+                "profile-phone": "12345",
+                "profile-city_area": "Nuweiba",
+                "profile-default_address": "New St",
+            },
+        )
+        self.assertEqual(bad_phone.status_code, 200)
+        self.cust_a.refresh_from_db()
+        self.assertEqual(self.cust_a.phone, "+201011112222")
+
+        # Valid update normalizes phone and preserves immutable email
+        ok_prof = self.client.post(
+            "/en/account/profile/",
+            {
+                "form_action": "profile",
+                "profile-full_name": "Amina S. Updated",
+                "profile-phone": "01099990000",
+                "profile-city_area": "St. Catherine",
+                "profile-default_address": "Mountain View 14",
+                "profile-marketing_opt_in": "on",
+                "profile-email": "hacked@example.com",
+            },
+        )
+        self.assertRedirects(ok_prof, "/en/account/profile/")
+        self.cust_a.refresh_from_db()
+        self.cust_a.user.refresh_from_db()
+        self.assertEqual(self.cust_a.user.email, "a@example.com")
+        self.assertEqual(self.cust_a.user.get_full_name(), "Amina S. Updated")
+        self.assertEqual(self.cust_a.phone, "+201099990000")
+        self.assertEqual(self.cust_a.city_area, "St. Catherine")
+        self.assertTrue(self.cust_a.marketing_opt_in)
+
+        # Wrong current password rejected
+        bad_pw = self.client.post(
+            "/en/account/profile/",
+            {
+                "form_action": "password",
+                "pw-old_password": "WrongOldPassword!",
+                "pw-new_password1": "EvenStronger!88",
+                "pw-new_password2": "EvenStronger!88",
+            },
+        )
+        self.assertEqual(bad_pw.status_code, 200)
+
+        # Valid password change keeps customer logged in
+        ok_pw = self.client.post(
+            "/en/account/profile/",
+            {
+                "form_action": "password",
+                "pw-old_password": "StrongPass!99",
+                "pw-new_password1": "EvenStronger!88",
+                "pw-new_password2": "EvenStronger!88",
+            },
+        )
+        self.assertRedirects(ok_pw, "/en/account/profile/")
+        self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(self.client.get("/en/account/").status_code, 200)
+
+    def test_order_ownership_isolation_returns_404_and_totals_match(self):
+        order_a = Order.objects.create(
+            customer=self.cust_a.user,
+            customer_name="Amina Saleh",
+            customer_phone=self.cust_a.phone,
+            delivery_address="Nuweiba",
+            total_amount=Decimal("180.00"),
+            status=Order.Status.CONFIRMED,
+        )
+        order_b = Order.objects.create(
+            customer=self.cust_b.user,
+            customer_name="Basma Tarek",
+            customer_phone=self.cust_b.phone,
+            delivery_address="Dahab",
+            total_amount=Decimal("90.00"),
+            status=Order.Status.DELIVERED,
+        )
+        guest_order = Order.objects.create(
+            customer=None,
+            customer_name="Guest With Same Phone",
+            customer_phone=self.cust_a.phone,
+            delivery_address="Guest Rd",
+            total_amount=Decimal("75.00"),
+        )
+
+        self.client.post("/en/account/login/", {"email": "a@example.com", "password": "StrongPass!99"})
+
+        list_resp = self.client.get("/en/account/orders/")
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertContains(list_resp, order_a.order_number)
+        self.assertContains(list_resp, "180.00 EGP")
+        self.assertNotContains(list_resp, order_b.order_number)
+        self.assertNotContains(list_resp, guest_order.order_number)
+
+        detail_a = self.client.get(f"/en/account/orders/{order_a.order_number}/")
+        self.assertEqual(detail_a.status_code, 200)
+        self.assertContains(detail_a, "wa.me/201061015541")
+
+        # Customer A gets 404 (not 403) on Customer B's order and guest order
+        self.assertEqual(self.client.get(f"/en/account/orders/{order_b.order_number}/").status_code, 404)
+        self.assertEqual(self.client.get(f"/en/account/orders/{guest_order.order_number}/").status_code, 404)
+
+    def test_checkout_prefill_linking_guest_staff_stock_and_confirmation_isolation(self):
+        # 1) Guest checkout shows gentle prompt, works as customer=None, and confirmation works in same session
+        self.client.post(f"/en/cart/add/{self.product.pk}/", {"quantity": 1})
+        guest_get = self.client.get("/en/checkout/")
+        self.assertContains(guest_get, "Log in for faster checkout")
+        guest_post = self.client.post(
+            "/en/checkout/",
+            {
+                "customer_name": "Guest Buyer",
+                "customer_phone": "01055551111",
+                "delivery_address": "Taba Road",
+            },
+        )
+        guest_order = Order.objects.get(customer_name="Guest Buyer")
+        self.assertIsNone(guest_order.customer)
+        self.assertRedirects(guest_post, f"/en/order/{guest_order.order_number}/")
+        self.assertEqual(self.client.get(f"/en/order/{guest_order.order_number}/").status_code, 200)
+
+        # Stranger session cannot open guest's order confirmation (returns 404)
+        stranger = Client()
+        self.assertEqual(stranger.get(f"/en/order/{guest_order.order_number}/").status_code, 404)
+
+        # 2) Logged-in customer gets prefill, order linked to customer, optional address save works
+        self.client.post("/en/account/login/", {"email": "a@example.com", "password": "StrongPass!99"})
+        self.client.post(f"/en/cart/add/{self.product.pk}/", {"quantity": 2})
+        cust_get = self.client.get("/en/checkout/")
+        self.assertEqual(cust_get.context["form"].initial["customer_name"], "Amina Saleh")
+        self.assertEqual(cust_get.context["form"].initial["customer_phone"], "+201011112222")
+        self.assertIn("Wadi El-Beda St 5", cust_get.context["form"].initial["delivery_address"])
+
+        cust_post = self.client.post(
+            "/en/checkout/",
+            {
+                "customer_name": "Amina Saleh",
+                "customer_phone": "+201011112222",
+                "delivery_address": "Updated Beach Camp 3",
+                "save_to_profile": "on",
+            },
+        )
+        cust_order = Order.objects.get(delivery_address="Updated Beach Camp 3")
+        self.assertEqual(cust_order.customer, self.cust_a.user)
+        self.assertRedirects(cust_post, f"/en/order/{cust_order.order_number}/")
+        self.cust_a.refresh_from_db()
+        self.assertEqual(self.cust_a.default_address, "Updated Beach Camp 3")
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock_quantity, 2)  # 5 - 1 - 2
+
+        # Old guest order with matching phone is NEVER auto-linked
+        self.assertEqual(
+            Order.objects.filter(customer=self.cust_a.user).count(), 1
+        )
+
+        # 3) Out-of-stock failure does not create a linked order
+        self.client.post(f"/en/cart/add/{self.product.pk}/", {"quantity": 2})
+        self.product.stock_quantity = 0
+        self.product.save(update_fields=["stock_quantity"])
+        fail_post = self.client.post(
+            "/en/checkout/",
+            {
+                "customer_name": "Amina Saleh",
+                "customer_phone": "+201011112222",
+                "delivery_address": "Should Fail",
+            },
+        )
+        self.assertEqual(fail_post.status_code, 200)
+        self.assertFalse(Order.objects.filter(delivery_address="Should Fail").exists())
+        self.assertEqual(Order.objects.filter(customer=self.cust_a.user).count(), 1)
+
+        # 4) Logged-in staff checks out as guest (customer=NULL)
+        self.product.stock_quantity = 3
+        self.product.save(update_fields=["stock_quantity"])
+        staff_client = Client()
+        staff_client.post("/en/dashboard/login/", {"username": "staff_p3", "password": "StaffPass!123"})
+        staff_client.post(f"/en/cart/add/{self.product.pk}/", {"quantity": 1})
+        staff_get = staff_client.get("/en/checkout/")
+        self.assertNotContains(staff_get, "Save this address to my profile")
+        self.assertNotContains(staff_get, "Log in for faster checkout")
+        staff_post = staff_client.post(
+            "/en/checkout/",
+            {
+                "customer_name": "Staff Test Buyer",
+                "customer_phone": "01088887777",
+                "delivery_address": "Admin Office",
+            },
+        )
+        self.assertEqual(staff_post.status_code, 302)
+        staff_order = Order.objects.get(customer_name="Staff Test Buyer")
+        self.assertIsNone(staff_order.customer)
+
+

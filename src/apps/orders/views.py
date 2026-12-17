@@ -2,12 +2,13 @@ from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import get_language
 from django.views.decorators.http import require_POST
 
 from apps.catalog.models import Product
+from apps.customers.services import format_profile_address, get_customer_profile
 
 from .cart import SessionCart
 from .forms import CODCheckoutForm
@@ -101,7 +102,10 @@ def cart_remove(request, product_id):
 
 
 def checkout(request):
-    """Cash on Delivery checkout view with atomic stock deduction."""
+    """
+    Cash on Delivery checkout view with atomic stock deduction.
+    Prefills profile data for logged-in non-staff customers; staff & anonymous users check out as guests.
+    """
     cart = SessionCart(request)
     items = cart.items()
     is_ar = _is_arabic()
@@ -113,7 +117,16 @@ def checkout(request):
         )
         return redirect("catalog:product_list")
 
-    form = CODCheckoutForm(request.POST or None)
+    customer_profile = get_customer_profile(getattr(request, "user", None))
+    initial_data = None
+    if customer_profile and request.method != "POST":
+        initial_data = {
+            "customer_name": customer_profile.display_name,
+            "customer_phone": customer_profile.phone,
+            "delivery_address": format_profile_address(customer_profile),
+        }
+
+    form = CODCheckoutForm(request.POST or None, initial=initial_data)
     if request.method == "POST" and form.is_valid():
         try:
             order = create_cod_order(
@@ -122,7 +135,18 @@ def checkout(request):
                 customer_phone=form.cleaned_data["customer_phone"],
                 delivery_address=form.cleaned_data["delivery_address"],
                 notes=form.cleaned_data["notes"],
+                customer=request.user if customer_profile else None,
             )
+            if customer_profile and form.cleaned_data.get("save_to_profile"):
+                customer_profile.default_address = form.cleaned_data["delivery_address"].strip()
+                customer_profile.save(update_fields=["default_address", "updated_at"])
+
+            recent_orders = list(request.session.get("recent_orders", []))
+            if order.order_number not in recent_orders:
+                recent_orders.append(order.order_number)
+                request.session["recent_orders"] = recent_orders[-20:]
+                request.session.modified = True
+
             return redirect("orders:order_confirmation", order_number=order.order_number)
         except OrderDomainError as exc:
             messages.error(request, str(exc))
@@ -139,8 +163,25 @@ def checkout(request):
 
 
 def order_confirmation(request, order_number):
-    """Order confirmation page with direct WhatsApp follow-up button."""
+    """
+    Order confirmation page accessible only to:
+    - the session that placed the order (supports guest checkout seamlessly),
+    - the owning logged-in customer, or
+    - an authenticated staff user.
+    """
     order = get_object_or_404(Order.objects.prefetch_related("items"), order_number=order_number)
+    recent_orders = request.session.get("recent_orders", [])
+    user = getattr(request, "user", None)
+    is_owner = bool(
+        user
+        and user.is_authenticated
+        and not user.is_staff
+        and order.customer_id == user.pk
+    )
+    is_staff = bool(user and user.is_authenticated and user.is_staff)
+    if order.order_number not in recent_orders and not is_owner and not is_staff:
+        raise Http404("Order not found.")
+
     is_ar = _is_arabic()
     whatsapp_number = getattr(settings, "LAYLA_WHATSAPP_NUMBER", "201061015541")
 

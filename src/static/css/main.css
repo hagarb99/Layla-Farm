@@ -644,6 +644,40 @@ h2, .lf-display-2 {
   font-weight: 600;
 }
 
+/* Order Status Pills */
+.lf-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: var(--lf-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(36, 91, 27, 0.1);
+  color: var(--lf-forest);
+}
+
+.lf-status-pill.is-pending {
+  background: rgba(230, 160, 27, 0.22);
+  color: #7a5200;
+}
+
+.lf-status-pill.is-confirmed,
+.lf-status-pill.is-out_for_delivery {
+  background: rgba(107, 157, 25, 0.18);
+  color: var(--lf-deep);
+}
+
+.lf-status-pill.is-delivered {
+  background: var(--lf-forest);
+  color: var(--lf-white);
+}
+
+.lf-status-pill.is-cancelled {
+  background: rgba(180, 35, 24, 0.12);
+  color: #b42318;
+}
+
 /* Forms */
 .form-control,
 .form-select {
