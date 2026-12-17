@@ -28,3 +28,8 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+# Console email backend in local development for password reset verification
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)

@@ -56,7 +56,7 @@
           {% endif %}
         </ul>
 
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2 gap-xl-3">
           <form action="{% url 'set_language' %}" method="post" class="d-inline-flex align-items-center">
             {% csrf_token %}
             <input name="next" type="hidden" value="{{ request.get_full_path }}">
@@ -70,6 +70,63 @@
               </button>
             </div>
           </form>
+
+          {% if CUSTOMER_PROFILE %}
+            <div class="dropdown">
+              <button class="btn btn-sm lf-btn-outline dropdown-toggle px-3"
+                      type="button"
+                      id="lfAccountDropdown"
+                      data-bs-toggle="dropdown"
+                      aria-expanded="false">
+                <i class="bi bi-person-circle"></i>
+                <span>{{ request.user.first_name|default:CUSTOMER_PROFILE.display_name }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2" aria-labelledby="lfAccountDropdown">
+                <li>
+                  <a class="dropdown-item rounded-3 py-2" href="{% url 'customers:account_home' %}">
+                    <i class="bi bi-person me-2"></i>{% if IS_AR %}حسابي{% else %}My account{% endif %}
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item rounded-3 py-2" href="{% url 'customers:account_home' %}#orders">
+                    <i class="bi bi-bag-check me-2"></i>{% if IS_AR %}طلباتي{% else %}My orders{% endif %}
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                  <form method="post" action="{% url 'customers:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item rounded-3 py-2 text-danger">
+                      <i class="bi bi-box-arrow-right icon-dir me-2"></i>{% if IS_AR %}تسجيل الخروج{% else %}Logout{% endif %}
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+          {% elif not request.user.is_authenticated %}
+            <div class="dropdown">
+              <button class="btn btn-sm lf-btn-outline dropdown-toggle px-3"
+                      type="button"
+                      id="lfGuestAuthDropdown"
+                      data-bs-toggle="dropdown"
+                      aria-expanded="false">
+                <i class="bi bi-person"></i>
+                <span>{% if IS_AR %}دخول / تسجيل{% else %}Login / Register{% endif %}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2" aria-labelledby="lfGuestAuthDropdown">
+                <li>
+                  <a class="dropdown-item rounded-3 py-2" href="{% url 'customers:login' %}">
+                    <i class="bi bi-box-arrow-in-right icon-dir me-2"></i>{% if IS_AR %}تسجيل الدخول{% else %}Login{% endif %}
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item rounded-3 py-2" href="{% url 'customers:register' %}">
+                    <i class="bi bi-person-plus me-2"></i>{% if IS_AR %}إنشاء حساب جديد{% else %}Register{% endif %}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          {% endif %}
 
           <a href="{% url 'orders:cart_detail' %}"
              class="btn btn-sm lf-btn-amber px-3 py-2 position-relative"
@@ -112,6 +169,37 @@
             <i class="bi bi-basket2 me-2"></i>{% if IS_AR %}سلة التسوق{% else %}Shopping Cart{% endif %}
           </a>
         </li>
+        {% if CUSTOMER_PROFILE %}
+        <li class="nav-item lf-mobile-nav-item">
+          <a class="nav-link lf-nav-link fs-5 {% if request.resolver_match.app_name == 'customers' %}active{% endif %}" href="{% url 'customers:account_home' %}">
+            <i class="bi bi-person-circle me-2"></i>{% if IS_AR %}حسابي{% else %}My account{% endif %}
+          </a>
+        </li>
+        <li class="nav-item lf-mobile-nav-item">
+          <a class="nav-link lf-nav-link fs-5" href="{% url 'customers:account_home' %}#orders">
+            <i class="bi bi-bag-check me-2"></i>{% if IS_AR %}طلباتي{% else %}My orders{% endif %}
+          </a>
+        </li>
+        <li class="nav-item lf-mobile-nav-item">
+          <form method="post" action="{% url 'customers:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="nav-link lf-nav-link fs-5 text-danger border-0 bg-transparent w-100 text-start">
+              <i class="bi bi-box-arrow-right icon-dir me-2"></i>{% if IS_AR %}تسجيل الخروج{% else %}Logout{% endif %}
+            </button>
+          </form>
+        </li>
+        {% elif not request.user.is_authenticated %}
+        <li class="nav-item lf-mobile-nav-item">
+          <a class="nav-link lf-nav-link fs-5 {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'customers:login' %}">
+            <i class="bi bi-box-arrow-in-right icon-dir me-2"></i>{% if IS_AR %}تسجيل الدخول{% else %}Login{% endif %}
+          </a>
+        </li>
+        <li class="nav-item lf-mobile-nav-item">
+          <a class="nav-link lf-nav-link fs-5 {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'customers:register' %}">
+            <i class="bi bi-person-plus me-2"></i>{% if IS_AR %}إنشاء حساب جديد{% else %}Register{% endif %}
+          </a>
+        </li>
+        {% endif %}
         {% if request.user.is_authenticated and request.user.is_staff %}
         <li class="nav-item lf-mobile-nav-item">
           <a class="nav-link lf-nav-link fs-5" href="{% url 'dashboard:overview' %}">

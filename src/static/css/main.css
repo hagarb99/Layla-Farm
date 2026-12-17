@@ -662,6 +662,36 @@ h2, .lf-display-2 {
   box-shadow: 0 0 0 0.22rem rgba(36, 91, 27, 0.15);
 }
 
+.lf-btn-touch {
+  min-height: 48px;
+}
+
+.lf-check-touch {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-inline-start: 0;
+}
+
+.lf-check-touch .form-check-input {
+  margin-inline-start: 0;
+  float: none;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.lf-hp-field {
+  position: absolute;
+  inset-inline-start: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Toasts */
 .lf-toast-stack {
   position: fixed;

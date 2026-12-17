@@ -11,6 +11,11 @@ from django.utils.translation import get_language
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import MODULE_PERMISSION_FIELDS, AdminProfile
+from apps.accounts.security import (
+    clear_login_failures,
+    is_login_rate_limited,
+    record_failed_login,
+)
 from apps.accounts.services import (
     create_team_member,
     toggle_team_member_active,
@@ -47,24 +52,52 @@ def _clean_whatsapp_phone(raw_phone):
 
 
 def dashboard_login(request):
-    """Staff login page for Layla Farm Admin Dashboard."""
+    """Staff login page for Layla Farm Admin Dashboard with rate limiting and generic errors."""
     if request.user.is_authenticated and request.user.is_staff:
         return redirect("dashboard:overview")
 
-    form = DashboardLoginForm(request, data=request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.get_user()
-        if not user.is_staff:
-            messages.error(
-                request,
-                "هذا الحساب لا يملك صلاحية الدخول للوحة التحكم."
-                if _is_arabic()
-                else "This account does not have administrator privileges.",
-            )
-        else:
-            login(request, user)
-            return redirect("dashboard:overview")
+    is_ar = _is_arabic()
+    generic_error = (
+        "اسم المستخدم أو كلمة المرور غير صحيحة."
+        if is_ar
+        else "Invalid username or password."
+    )
+    lockout_error = (
+        "تم تجاوز عدد محاولات الدخول المسموح بها. يرجى المحاولة بعد عدة دقائق."
+        if is_ar
+        else "Too many sign-in attempts. Please wait a few minutes and try again."
+    )
 
+    if request.method == "POST":
+        raw_username = (request.POST.get("username") or "").strip()
+        form = DashboardLoginForm(request, data=request.POST)
+        locked, _ = is_login_rate_limited(request, scope="staff_login", identifier=raw_username)
+        if locked:
+            form.errors.clear()
+            messages.error(request, lockout_error)
+            return render(request, "dashboard/login.html", {"form": form}, status=429)
+
+        if form.is_valid():
+            user = form.get_user()
+            if user.is_staff and user.is_active:
+                clear_login_failures(request, scope="staff_login", identifier=raw_username)
+                login(request, user)
+                return redirect("dashboard:overview")
+
+        # Record failure and show generic error (never leak whether account is non-staff)
+        _, just_locked = record_failed_login(
+            request, scope="staff_login", identifier=raw_username
+        )
+        form.errors.clear()
+        messages.error(request, lockout_error if just_locked else generic_error)
+        return render(
+            request,
+            "dashboard/login.html",
+            {"form": form},
+            status=429 if just_locked else 200,
+        )
+
+    form = DashboardLoginForm(request)
     return render(request, "dashboard/login.html", {"form": form})
 
 

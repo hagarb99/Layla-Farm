@@ -122,7 +122,24 @@ MEDIA_ROOT = BASE_DIR / "media"
 LAYLA_WHATSAPP_NUMBER = os.environ.get("LAYLA_WHATSAPP_NUMBER", "201061015541")
 LAYLA_WHATSAPP_DISPLAY = "+20 106 101 5541"
 LOGIN_URL = "dashboard:login"
+CUSTOMER_LOGIN_URL = "customers:login"
 LOGIN_REDIRECT_URL = "dashboard:overview"
 LOGOUT_REDIRECT_URL = "core:home"
+
+# Login rate limiting (IP + normalized email/username) and reverse-proxy IP handling
+AUTH_RATE_LIMIT_MAX_ATTEMPTS = int(os.environ.get("AUTH_RATE_LIMIT_MAX_ATTEMPTS", "5"))
+AUTH_RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get("AUTH_RATE_LIMIT_WINDOW_SECONDS", "900"))
+AUTH_TRUST_X_FORWARDED_FOR = os.environ.get("AUTH_TRUST_X_FORWARDED_FOR", "False").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+AUTH_TRUSTED_PROXY_IPS = [
+    ip.strip()
+    for ip in os.environ.get("AUTH_TRUSTED_PROXY_IPS", "").split(",")
+    if ip.strip()
+]
+
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Layla Farm <no-reply@laylafarm.example>")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

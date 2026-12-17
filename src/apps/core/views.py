@@ -33,3 +33,8 @@ def health_check(request):
             "database_vendor": connection.vendor,
         }
     )
+
+
+def privacy_policy(request):
+    """Placeholder bilingual Privacy Policy page (to be updated with client-approved copy)."""
+    return render(request, "public/privacy.html")

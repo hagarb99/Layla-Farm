@@ -368,6 +368,33 @@
       });
     }
 
+    /* 10.5 Generic Auth & Account Loading Forms */
+    document.querySelectorAll(".js-loading-form").forEach((form) => {
+      const submitBtn = form.querySelector(".js-submit-btn");
+      form.addEventListener("submit", (e) => {
+        let valid = true;
+        form.querySelectorAll("[required]").forEach((field) => {
+          const isMissing = field.type === "checkbox" ? !field.checked : !field.value.trim();
+          if (isMissing) {
+            valid = false;
+            field.classList.add("is-invalid", "is-invalid-shake");
+            window.setTimeout(() => field.classList.remove("is-invalid-shake"), 360);
+          } else {
+            field.classList.remove("is-invalid");
+          }
+        });
+        if (!valid) {
+          e.preventDefault();
+          return;
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.querySelector(".js-btn-label")?.classList.add("d-none");
+          submitBtn.querySelector(".js-btn-spinner")?.classList.remove("d-none");
+        }
+      });
+    });
+
     /* 11. Order Confirmation Copyable Order Number */
     const copyBtn = document.getElementById("lfCopyOrderBtn");
     if (copyBtn) {

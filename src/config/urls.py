@@ -14,6 +14,7 @@ urlpatterns = [
 urlpatterns += i18n_patterns(
     path("django-admin/", admin.site.urls),
     path("", include("apps.core.urls")),
+    path("account/", include("apps.customers.urls")),
     path("shop/", include("apps.catalog.urls")),
     path("", include("apps.orders.urls")),
     path("dashboard/", include("apps.dashboard.urls")),

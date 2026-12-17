@@ -1,19 +1,19 @@
 <nav class="lf-mobile-bottom-bar lf-glass d-lg-none" aria-label="{% if IS_AR %}التنقل السريع{% else %}Mobile quick navigation{% endif %}">
   <div class="container-fluid px-0">
-    <div class="row g-0 text-center">
-      <div class="col-3">
+    <div class="row g-0 text-center align-items-center">
+      <div class="col">
         <a href="{% url 'core:home' %}" class="lf-mobile-bottom-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
           <i class="bi bi-house-heart fs-5"></i>
           <span>{% if IS_AR %}الرئيسية{% else %}Home{% endif %}</span>
         </a>
       </div>
-      <div class="col-3">
+      <div class="col">
         <a href="{% url 'catalog:product_list' %}" class="lf-mobile-bottom-link {% if request.resolver_match.app_name == 'catalog' %}active{% endif %}">
           <i class="bi bi-shop fs-5"></i>
           <span>{% if IS_AR %}المتجر{% else %}Shop{% endif %}</span>
         </a>
       </div>
-      <div class="col-3">
+      <div class="col">
         <a href="{% url 'orders:cart_detail' %}" class="lf-mobile-bottom-link position-relative {% if request.resolver_match.app_name == 'orders' %}active{% endif %}" data-lf-cart-trigger>
           <span class="position-relative d-inline-block">
             <i class="bi bi-basket2 fs-5"></i>
@@ -24,7 +24,47 @@
           <span>{% if IS_AR %}السلة{% else %}Cart{% endif %}</span>
         </a>
       </div>
-      <div class="col-3">
+      {% if CUSTOMER_PROFILE %}
+      <div class="col dropup">
+        <button type="button"
+                class="lf-mobile-bottom-link w-100 border-0 bg-transparent {% if request.resolver_match.app_name == 'customers' %}active{% endif %}"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="{% if IS_AR %}حسابي{% else %}My account{% endif %}">
+          <i class="bi bi-person-circle fs-5"></i>
+          <span>{% if IS_AR %}حسابي{% else %}Account{% endif %}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mb-2">
+          <li>
+            <a class="dropdown-item rounded-3 py-2" href="{% url 'customers:account_home' %}">
+              <i class="bi bi-person me-2"></i>{% if IS_AR %}حسابي{% else %}My account{% endif %}
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item rounded-3 py-2" href="{% url 'customers:account_home' %}#orders">
+              <i class="bi bi-bag-check me-2"></i>{% if IS_AR %}طلباتي{% else %}My orders{% endif %}
+            </a>
+          </li>
+          <li><hr class="dropdown-divider my-1"></li>
+          <li>
+            <form method="post" action="{% url 'customers:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item rounded-3 py-2 text-danger">
+                <i class="bi bi-box-arrow-right icon-dir me-2"></i>{% if IS_AR %}تسجيل الخروج{% else %}Logout{% endif %}
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+      {% elif not request.user.is_authenticated %}
+      <div class="col">
+        <a href="{% url 'customers:login' %}" class="lf-mobile-bottom-link {% if request.resolver_match.app_name == 'customers' %}active{% endif %}">
+          <i class="bi bi-person fs-5"></i>
+          <span>{% if IS_AR %}دخول{% else %}Login{% endif %}</span>
+        </a>
+      </div>
+      {% endif %}
+      <div class="col">
         <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="lf-mobile-bottom-link">
           <i class="bi bi-whatsapp fs-5 text-success"></i>
           <span>{% if IS_AR %}واتساب{% else %}WhatsApp{% endif %}</span>

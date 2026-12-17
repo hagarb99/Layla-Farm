@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}
+{% if IS_AR %}إنشاء حساب جديد | مزرعة ليلى{% else %}Create Account | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container py-lg-3">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6 col-xl-5">
+        <div class="lf-surface-lg p-4 p-md-5">
+          <div class="text-center mb-4">
+            <span class="lf-eyebrow mb-2">{% if IS_AR %}حساب عملاء مزرعة ليلى{% else %}Layla Farm Account{% endif %}</span>
+            <h1 class="h2 fw-bold lf-text-deep mb-1">
+              {% if IS_AR %}إنشاء حساب جديد{% else %}Create Your Account{% endif %}
+            </h1>
+            <p class="small lf-text-muted mb-0">
+              {% if IS_AR %}احفظ عنوانك وتابع طلباتك بسهولة مع خيرات سيناء العضوية{% else %}Save your delivery address and track your organic orders effortlessly{% endif %}
+            </p>
+          </div>
+
+          <form method="post" class="js-loading-form" novalidate>
+            {% csrf_token %}
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger rounded-4 small mb-3" role="alert">
+                {{ form.non_field_errors }}
+              </div>
+            {% endif %}
+
+            <div class="lf-hp-field" aria-hidden="true">
+              <label for="{{ form.website.id_for_label }}">Website</label>
+              {{ form.website }}
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="text"
+                     name="full_name"
+                     id="{{ form.full_name.id_for_label }}"
+                     value="{{ form.full_name.value|default:'' }}"
+                     class="form-control {% if form.full_name.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}الاسم الكامل{% else %}Full Name{% endif %}"
+                     autocomplete="name"
+                     required>
+              <label for="{{ form.full_name.id_for_label }}">{% if IS_AR %}الاسم الكامل{% else %}Full Name{% endif %}</label>
+              {% if form.full_name.errors %}
+                <div class="invalid-feedback d-block">{{ form.full_name.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="email"
+                     name="email"
+                     id="{{ form.email.id_for_label }}"
+                     value="{{ form.email.value|default:'' }}"
+                     class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                     placeholder="name@example.com"
+                     autocomplete="email"
+                     required>
+              <label for="{{ form.email.id_for_label }}">{% if IS_AR %}البريد الإلكتروني{% else %}Email Address{% endif %}</label>
+              {% if form.email.errors %}
+                <div class="invalid-feedback d-block">{{ form.email.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="tel"
+                     name="phone"
+                     id="{{ form.phone.id_for_label }}"
+                     value="{{ form.phone.value|default:'' }}"
+                     class="form-control {% if form.phone.errors %}is-invalid{% endif %}"
+                     placeholder="01012345678"
+                     dir="ltr"
+                     autocomplete="tel"
+                     required>
+              <label for="{{ form.phone.id_for_label }}">{% if IS_AR %}رقم الهاتف المصري (واتساب){% else %}Egyptian Phone / WhatsApp{% endif %}</label>
+              {% if form.phone.errors %}
+                <div class="invalid-feedback d-block">{{ form.phone.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="password"
+                     name="password1"
+                     id="{{ form.password1.id_for_label }}"
+                     class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}كلمة المرور{% else %}Password{% endif %}"
+                     autocomplete="new-password"
+                     required>
+              <label for="{{ form.password1.id_for_label }}">{% if IS_AR %}كلمة المرور (8 أحرف على الأقل){% else %}Password (min 8 characters){% endif %}</label>
+              {% if form.password1.errors %}
+                <div class="invalid-feedback d-block">{{ form.password1.errors|join:" " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="password"
+                     name="password2"
+                     id="{{ form.password2.id_for_label }}"
+                     class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}تأكيد كلمة المرور{% else %}Confirm Password{% endif %}"
+                     autocomplete="new-password"
+                     required>
+              <label for="{{ form.password2.id_for_label }}">{% if IS_AR %}تأكيد كلمة المرور{% else %}Confirm Password{% endif %}</label>
+              {% if form.password2.errors %}
+                <div class="invalid-feedback d-block">{{ form.password2.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-check lf-check-touch mb-4">
+              <input type="checkbox"
+                     name="accept_privacy"
+                     id="{{ form.accept_privacy.id_for_label }}"
+                     class="form-check-input {% if form.accept_privacy.errors %}is-invalid{% endif %}"
+                     {% if form.accept_privacy.value %}checked{% endif %}
+                     required>
+              <label class="form-check-label small" for="{{ form.accept_privacy.id_for_label }}">
+                {% if IS_AR %}
+                  أوافق على <a href="{% url 'core:privacy' %}" class="fw-bold lf-text-forest" target="_blank" rel="noopener">سياسة الخصوصية</a>
+                {% else %}
+                  I agree to the <a href="{% url 'core:privacy' %}" class="fw-bold lf-text-forest" target="_blank" rel="noopener">Privacy Policy</a>
+                {% endif %}
+              </label>
+              {% if form.accept_privacy.errors %}
+                <div class="invalid-feedback d-block">{{ form.accept_privacy.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <button type="submit" class="btn lf-btn-amber lf-btn-touch w-100 py-3 js-submit-btn">
+              <span class="js-btn-label">{% if IS_AR %}إنشاء الحساب{% else %}Create Account{% endif %}</span>
+              <span class="spinner-border spinner-border-sm d-none js-btn-spinner" role="status" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <hr class="my-4 opacity-15">
+          <p class="text-center small lf-text-muted mb-0">
+            {% if IS_AR %}
+              لديك حساب بالفعل؟
+              <a href="{% url 'customers:login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="fw-bold lf-text-forest">تسجيل الدخول</a>
+            {% else %}
+              Already have an account?
+              <a href="{% url 'customers:login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="fw-bold lf-text-forest">Sign in</a>
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

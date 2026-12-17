@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}
+{% if IS_AR %}تسجيل الدخول | مزرعة ليلى{% else %}Sign In | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container py-lg-4">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="lf-surface-lg p-4 p-md-5">
+          <div class="text-center mb-4">
+            <span class="lf-eyebrow mb-2">{% if IS_AR %}بوابة العملاء{% else %}Customer Sign In{% endif %}</span>
+            <h1 class="h2 fw-bold lf-text-deep mb-1">
+              {% if IS_AR %}مرحبًا بعودتك{% else %}Welcome Back{% endif %}
+            </h1>
+            <p class="small lf-text-muted mb-0">
+              {% if IS_AR %}سجّل دخولك بالبريد الإلكتروني لإدارة طلباتك وعنوانك{% else %}Sign in with your email to view orders and saved address{% endif %}
+            </p>
+          </div>
+
+          <form method="post" class="js-loading-form" novalidate>
+            {% csrf_token %}
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger rounded-4 small mb-3" role="alert">
+                {{ form.non_field_errors }}
+              </div>
+            {% endif %}
+
+            <div class="form-floating mb-3">
+              <input type="email"
+                     name="email"
+                     id="{{ form.email.id_for_label }}"
+                     value="{{ form.email.value|default:'' }}"
+                     class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                     placeholder="name@example.com"
+                     autocomplete="email"
+                     required>
+              <label for="{{ form.email.id_for_label }}">{% if IS_AR %}البريد الإلكتروني{% else %}Email Address{% endif %}</label>
+              {% if form.email.errors %}
+                <div class="invalid-feedback d-block">{{ form.email.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-floating mb-2">
+              <input type="password"
+                     name="password"
+                     id="{{ form.password.id_for_label }}"
+                     class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                     placeholder="{% if IS_AR %}كلمة المرور{% else %}Password{% endif %}"
+                     autocomplete="current-password"
+                     required>
+              <label for="{{ form.password.id_for_label }}">{% if IS_AR %}كلمة المرور{% else %}Password{% endif %}</label>
+              {% if form.password.errors %}
+                <div class="invalid-feedback d-block">{{ form.password.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-end mb-4">
+              <a href="{% url 'customers:password_reset' %}" class="small fw-semibold lf-text-forest text-decoration-none">
+                {% if IS_AR %}هل نسيت كلمة المرور؟{% else %}Forgot your password?{% endif %}
+              </a>
+            </div>
+
+            <button type="submit" class="btn lf-btn-amber lf-btn-touch w-100 py-3 js-submit-btn">
+              <span class="js-btn-label">{% if IS_AR %}تسجيل الدخول{% else %}Sign In{% endif %}</span>
+              <span class="spinner-border spinner-border-sm d-none js-btn-spinner" role="status" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <hr class="my-4 opacity-15">
+          <p class="text-center small lf-text-muted mb-0">
+            {% if IS_AR %}
+              مستخدم جديد؟
+              <a href="{% url 'customers:register' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="fw-bold lf-text-forest">أنشئ حسابًا الآن</a>
+            {% else %}
+              New to Layla Farm?
+              <a href="{% url 'customers:register' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="fw-bold lf-text-forest">Create an account</a>
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

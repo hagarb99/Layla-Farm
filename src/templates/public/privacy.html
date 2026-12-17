@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}
+{% if IS_AR %}سياسة الخصوصية | مزرعة ليلى{% else %}Privacy Policy | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="lf-section py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="lf-surface-lg p-4 p-md-5">
+          <span class="lf-eyebrow mb-3">{% if IS_AR %}بيان مبدئي{% else %}Placeholder Policy{% endif %}</span>
+          <h1 class="lf-display-2 mb-3">
+            {% if IS_AR %}سياسة الخصوصية{% else %}Privacy Policy{% endif %}
+          </h1>
+          <p class="small lf-text-muted mb-4">
+            {% if IS_AR %}
+              تنويه: هذا نص تمهيدي مؤقت لسياسة الخصوصية لمزرعة ليلى ويجب استبداله بالصياغة القانونية المعتمدة من العميلة قبل الإطلاق الرسمي.
+            {% else %}
+              Notice: This is a temporary placeholder privacy policy for Layla Farm and should be replaced with client-approved legal wording prior to launch.
+            {% endif %}
+          </p>
+
+          <h2 class="h5 fw-bold lf-text-forest mb-2">
+            {% if IS_AR %}البيانات التي نجمعها{% else %}Information We Collect{% endif %}
+          </h2>
+          <p class="lf-text-muted mb-4">
+            {% if IS_AR %}
+              عند إنشاء حساب أو إتمام طلب من مزرعة ليلى، نجمع الاسم والبريد الإلكتروني ورقم الهاتف وعنوان التوصيل لغرض تجهيز الطلبات والتواصل معك لتأكيد التوصيل عبر واتساب.
+            {% else %}
+              When you register an account or place an order with Layla Farm, we collect your name, email address, phone number, and delivery address solely to process orders and coordinate delivery via WhatsApp.
+            {% endif %}
+          </p>
+
+          <h2 class="h5 fw-bold lf-text-forest mb-2">
+            {% if IS_AR %}حماية البيانات والتواصل{% else %}Data Protection & Contact{% endif %}
+          </h2>
+          <p class="lf-text-muted mb-4">
+            {% if IS_AR %}
+              يتم تشفير كلمات المرور ولا يطلع عليها أي شخص. للتعديل أو طلب حذف بيانات حسابك يرجى التواصل معنا عبر واتساب على الرقم {{ WHATSAPP_DISPLAY }}.
+            {% else %}
+              Passwords are stored securely using cryptographic hashing and are never visible to staff. To update or request deletion of your data, please reach us on WhatsApp at {{ WHATSAPP_DISPLAY }}.
+            {% endif %}
+          </p>
+
+          <a href="{% url 'customers:register' %}" class="btn lf-btn-outline lf-btn-touch px-4">
+            <i class="bi bi-arrow-left icon-dir"></i>
+            <span>{% if IS_AR %}العودة إلى إنشاء حساب{% else %}Back to Registration{% endif %}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
