@@ -5,6 +5,12 @@
 {% localized product 'name' %} | {% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}
 {% endblock %}
 
+{% block meta_description %}{% localized product 'name' %} — {{ product.price }} {{ CURRENCY_LABEL }} / {% localized product.unit 'symbol' %}. {% if IS_AR %}منتج عضوي من مزرعة ليلى في نويبع، جنوب سيناء.{% else %}Organic harvest from Layla Farm in Nuweiba, South Sinai.{% endif %}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{% localized product 'name' %} | {% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}{% endblock %}
+{% block og_description %}{% localized product 'name' %} — {{ product.price }} {{ CURRENCY_LABEL }} / {% localized product.unit 'symbol' %}.{% endblock %}
+{% block og_image %}{% if product.image %}{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}{% else %}{{ SEO_DEFAULT_OG_IMAGE }}{% endif %}{% endblock %}
+
 {% block content %}
 <section class="py-5">
   <div class="container">

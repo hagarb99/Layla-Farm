@@ -6,6 +6,10 @@
 — Fresh from Sinai{% endif %}
 {% endblock %}
 
+{% block meta_description %}{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء: زراعة عضوية مستدامة، منتجات طازجة من سيناء، ودعم تمكين المرأة والمجتمع المحلي.{% else %}Layla Farm in Nuweiba, South Sinai: organic sustainable farming, fresh Sinai harvests, and women's empowerment.{% endif %}{% endblock %}
+{% block og_title %}{% if IS_AR %}مزرعة ليلى | عضوية • مستدامة • محلية{% else %}Layla Farm | Organic • Sustainable • Local{% endif %}{% endblock %}
+{% block og_description %}{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء: زراعة عضوية مستدامة، منتجات طازجة من سيناء، ودعم تمكين المرأة والمجتمع المحلي.{% else %}Layla Farm in Nuweiba, South Sinai: organic sustainable farming, fresh Sinai harvests, and women's empowerment.{% endif %}{% endblock %}
+
 {% block content %}
 <!-- ========================================================================
      SECTION 1 (HERO): Big Animated Layla Farm Logo Opening

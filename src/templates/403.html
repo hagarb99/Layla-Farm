@@ -4,6 +4,10 @@
 {% if IS_AR %}403 — غير مصرح بالوصول | مزرعة ليلى{% else %}403 — Access Restricted | Layla Farm{% endif %}
 {% endblock %}
 
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block seo_links %}{% endblock %}
+{% block og_tags %}{% endblock %}
+
 {% block content %}
   {% if IS_AR %}
     {% include "components/error_card.html" with status_code="403" icon_class="bi-shield-lock" eyebrow_text="وصول مقيد" heading_text="عذرًا، لا تملك صلاحية الوصول لهذه الصفحة" message_text="قد يتطلب هذا القسم حسابًا بصلاحيات مختلفة أو تسجيل الدخول بالحساب الصحيح." %}

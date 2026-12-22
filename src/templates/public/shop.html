@@ -5,6 +5,10 @@
   {% if IS_AR %}المتجر العضوي | مزرعة ليلى{% else %}Organic Shop | Layla Farm{% endif %}
 {% endblock %}
 
+{% block meta_description %}{% if IS_AR %}تصفح واطلب محاصيل ومنتجات مزرعة ليلى العضوية من نويبع، جنوب سيناء مع الدفع عند الاستلام.{% else %}Browse and order organic crops and farm products from Layla Farm in Nuweiba with Cash on Delivery.{% endif %}{% endblock %}
+{% block og_title %}{% if IS_AR %}المتجر العضوي | مزرعة ليلى{% else %}Organic Shop | Layla Farm{% endif %}{% endblock %}
+{% block og_description %}{% if IS_AR %}تصفح واطلب محاصيل ومنتجات مزرعة ليلى العضوية من نويبع، جنوب سيناء مع الدفع عند الاستلام.{% else %}Browse and order organic crops and farm products from Layla Farm in Nuweiba with Cash on Delivery.{% endif %}{% endblock %}
+
 {% block content %}
 <section class="py-5 lf-bg-sand-light">
   <div class="container">

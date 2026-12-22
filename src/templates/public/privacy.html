@@ -5,6 +5,10 @@
 {% if IS_AR %}سياسة الخصوصية | مزرعة ليلى{% else %}Privacy Policy | Layla Farm{% endif %}
 {% endblock %}
 
+{% block meta_description %}{% if IS_AR %}سياسة الخصوصية الخاصة بموقع ومتجر مزرعة ليلى.{% else %}Privacy policy for Layla Farm storefront and customer accounts.{% endif %}{% endblock %}
+{% block og_title %}{% if IS_AR %}سياسة الخصوصية | مزرعة ليلى{% else %}Privacy Policy | Layla Farm{% endif %}{% endblock %}
+{% block og_description %}{% if IS_AR %}سياسة الخصوصية الخاصة بموقع ومتجر مزرعة ليلى.{% else %}Privacy policy for Layla Farm storefront and customer accounts.{% endif %}{% endblock %}
+
 {% block content %}
 <section class="lf-section py-5">
   <div class="container">

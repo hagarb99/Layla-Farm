@@ -1,6 +1,7 @@
 from django.db import connection
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.urls import reverse
 
 from apps.catalog.models import Category, Product
 
@@ -38,3 +39,30 @@ def health_check(request):
 def privacy_policy(request):
     """Placeholder bilingual Privacy Policy page (to be updated with client-approved copy)."""
     return render(request, "public/privacy.html")
+
+
+def robots_txt(request):
+    """
+    Serve robots.txt dynamically using the incoming request host (never hardcoding a domain),
+    excluding account, cart, checkout, order, dashboard, and admin routes from indexing.
+    """
+    sitemap_url = request.build_absolute_uri(reverse("sitemap"))
+    lines = [
+        "User-agent: *",
+        "Disallow: /en/account/",
+        "Disallow: /ar/account/",
+        "Disallow: /en/cart/",
+        "Disallow: /ar/cart/",
+        "Disallow: /en/checkout/",
+        "Disallow: /ar/checkout/",
+        "Disallow: /en/order/",
+        "Disallow: /ar/order/",
+        "Disallow: /en/dashboard/",
+        "Disallow: /ar/dashboard/",
+        "Disallow: /en/django-admin/",
+        "Disallow: /ar/django-admin/",
+        "Disallow: /i18n/",
+        "Allow: /",
+        f"Sitemap: {sitemap_url}",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")

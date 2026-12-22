@@ -7,6 +7,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}{% endblock %}</title>
+  {% block robots_meta %}
+    {% if SEO_NOINDEX %}
+      <meta name="robots" content="noindex, nofollow">
+    {% else %}
+      <meta name="robots" content="index, follow">
+    {% endif %}
+  {% endblock %}
+  <meta name="description" content="{% block meta_description %}{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء — محاصيل ومنتجات عضوية ومستدامة من المزرعة إليك.{% else %}Layla Farm in Nuweiba, South Sinai — organic, sustainable crops and farm products.{% endif %}{% endblock %}">
+  {% block seo_links %}
+    {% if not SEO_NOINDEX and SEO_CANONICAL_URL %}
+      <link rel="canonical" href="{{ SEO_CANONICAL_URL }}">
+      <link rel="alternate" hreflang="en" href="{{ SEO_HREFLANG_EN_URL }}">
+      <link rel="alternate" hreflang="ar" href="{{ SEO_HREFLANG_AR_URL }}">
+      <link rel="alternate" hreflang="x-default" href="{{ SEO_HREFLANG_EN_URL }}">
+    {% endif %}
+  {% endblock %}
+  {% block og_tags %}
+    {% if not SEO_NOINDEX %}
+      <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+      <meta property="og:site_name" content="{% if IS_AR %}مزرعة ليلى{% else %}Layla Farm{% endif %}">
+      <meta property="og:title" content="{% block og_title %}{% if IS_AR %}مزرعة ليلى | عضوية • مستدامة • محلية{% else %}Layla Farm | Organic • Sustainable • Local{% endif %}{% endblock %}">
+      <meta property="og:description" content="{% block og_description %}{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء — محاصيل ومنتجات عضوية ومستدامة من المزرعة إليك.{% else %}Layla Farm in Nuweiba, South Sinai — organic, sustainable crops and farm products.{% endif %}{% endblock %}">
+      {% if SEO_CANONICAL_URL %}<meta property="og:url" content="{{ SEO_CANONICAL_URL }}">{% endif %}
+      <meta property="og:locale" content="{% if IS_AR %}ar_EG{% else %}en_US{% endif %}">
+      {% if SEO_DEFAULT_OG_IMAGE %}<meta property="og:image" content="{% block og_image %}{{ SEO_DEFAULT_OG_IMAGE }}{% endblock %}">{% endif %}
+    {% endif %}
+  {% endblock %}
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
