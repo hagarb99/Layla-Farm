@@ -23,6 +23,12 @@
       <i class="bi bi-calendar-event"></i>
       <span>{% if IS_AR %}اليوم{% else %}Today{% endif %}</span>
     </a>
+    <a href="{% url 'dashboard:store_reports_export' %}?mode={{ period.mode }}&date={{ period.date_str }}&month={{ period.month_str }}&threshold={{ report.low_stock_threshold }}"
+       class="btn btn-sm lf-btn-primary px-3"
+       id="lfExportExcelBtn">
+      <i class="bi bi-file-earmark-excel"></i>
+      <span>{% if IS_AR %}تصدير Excel{% else %}Export Excel{% endif %}</span>
+    </a>
   </div>
 </div>
 

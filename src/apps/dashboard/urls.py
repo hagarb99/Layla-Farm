@@ -32,6 +32,7 @@ urlpatterns = [
     path("customers/<int:pk>/", customer_detail, name="customer_detail"),
     path("customers/<int:pk>/toggle-active/", customer_toggle_active, name="customer_toggle_active"),
     path("reports/", views.store_reports, name="store_reports"),
+    path("reports/export/", views.store_reports_export, name="store_reports_export"),
     path("team/", views.team_list, name="team_list"),
     path("team/create/", views.team_create, name="team_create"),
     path("team/<int:pk>/edit/", views.team_edit, name="team_edit"),

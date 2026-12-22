@@ -1441,3 +1441,304 @@ class StoreReportsPhaseR2ViewTests(TestCase):
         self.assertEqual(res_month_ar.context["top_products_chart_data"]["labels"], ["ريحان سيناء"])
         self.assertEqual(res_month_ar.context["top_products_chart_data"]["orders"], [1])
         self.assertEqual(res_month_ar.context["top_products_chart_data"]["quantities"], [3])
+
+
+class StoreReportsPhaseR3ExcelTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.super_user = User.objects.create_superuser(
+            username="r3_super", email="r3super@example.com", password="StrongPass!123"
+        )
+        self.super_profile = get_admin_profile(self.super_user)
+        self.admin_with = create_team_member(
+            actor_profile=self.super_profile,
+            username="r3_admin_yes",
+            email="r3adminyes@example.com",
+            first_name="Admin",
+            last_name="Excel",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_view_reports": True},
+        ).user
+        self.admin_without = create_team_member(
+            actor_profile=self.super_profile,
+            username="r3_admin_no",
+            email="r3adminno@example.com",
+            first_name="Admin",
+            last_name="NoExcel",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_manage_orders": True, "can_view_reports": False},
+        ).user
+        self.asst_with = create_team_member(
+            actor_profile=self.super_profile,
+            username="r3_asst_yes",
+            email="r3asstyes@example.com",
+            first_name="Asst",
+            last_name="Excel",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_view_reports": True},
+        ).user
+        self.asst_without = create_team_member(
+            actor_profile=self.super_profile,
+            username="r3_asst_no",
+            email="r3asstno@example.com",
+            first_name="Asst",
+            last_name="NoExcel",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_manage_products": True, "can_view_reports": False},
+        ).user
+        self.customer = User.objects.create_user(
+            username="r3_cust", email="r3cust@example.com", password="StrongPass!123", is_staff=False
+        )
+
+        self.cat = Category.objects.create(name_en="Honey & Herbs", name_ar="عسل وأعشاب")
+        self.unit = MeasurementUnit.objects.create(
+            name_en="Jar", name_ar="برطمان", symbol_en="jar", symbol_ar="برطمان"
+        )
+        self.prod_honey = Product.objects.create(
+            category=self.cat,
+            unit=self.unit,
+            sku="SINAI-H01",
+            name_en="Sinai Wild Honey",
+            name_ar="عسل سيناء البري",
+            price=Decimal("250.50"),
+            stock_quantity=4,
+            is_active=True,
+        )
+        self.prod_tea = Product.objects.create(
+            category=self.cat,
+            unit=self.unit,
+            sku="SINAI-T02",
+            name_en="Mountain Mint",
+            name_ar="نعناع جبلي",
+            price=Decimal("45.00"),
+            stock_quantity=0,
+            is_active=False,
+        )
+
+    def test_export_rbac_gating(self):
+        en_export = "/en/dashboard/reports/export/"
+        ar_export = "/ar/dashboard/reports/export/"
+
+        # Anonymous -> redirect
+        self.assertEqual(self.client.get(en_export, HTTP_HOST="localhost").status_code, 302)
+
+        # Customer -> 403
+        self.client.force_login(self.customer)
+        self.assertEqual(self.client.get(en_export, HTTP_HOST="localhost").status_code, 403)
+        self.assertEqual(self.client.get(ar_export, HTTP_HOST="localhost").status_code, 403)
+
+        # Staff without can_view_reports -> 403
+        for actor in (self.admin_without, self.asst_without):
+            self.client.force_login(actor)
+            self.assertEqual(self.client.get(en_export, HTTP_HOST="localhost").status_code, 403)
+            self.assertEqual(self.client.get(ar_export, HTTP_HOST="localhost").status_code, 403)
+
+        # Staff with can_view_reports -> 200 xlsx
+        xlsx_mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        for actor in (self.super_user, self.admin_with, self.asst_with):
+            self.client.force_login(actor)
+            res = self.client.get(en_export, HTTP_HOST="localhost")
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res["Content-Type"], xlsx_mime)
+            self.assertIn(".xlsx", res["Content-Disposition"])
+
+    def test_export_matches_page_totals_formula_safety_and_bilingual_rtl(self):
+        import io
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        import openpyxl
+
+        cairo = ZoneInfo("Africa/Cairo")
+        dt_created = datetime(2026, 12, 10, 14, 0, 0, tzinfo=cairo)
+        dt_delivered = datetime(2026, 12, 18, 18, 30, 0, tzinfo=cairo)
+
+        # Delivered order with formula-injection customer name
+        o1 = Order.objects.create(
+            customer_name="=CMD|' /C calc'!A0",
+            customer_phone="01012345678",
+            delivery_address="Nuweiba",
+            total_amount=Decimal("501.00"),
+            status=Order.Status.DELIVERED,
+            delivered_at=dt_delivered,
+        )
+        Order.objects.filter(pk=o1.pk).update(created_at=dt_created, delivered_at=dt_delivered)
+        OrderItem.objects.create(
+            order=o1,
+            product=self.prod_honey,
+            product_name_en=self.prod_honey.name_en,
+            product_name_ar=self.prod_honey.name_ar,
+            unit_label_en=self.unit.symbol_en,
+            unit_label_ar=self.unit.symbol_ar,
+            unit_price=Decimal("250.50"),
+            quantity=2,
+            line_total=Decimal("501.00"),
+        )
+
+        # Confirmed (not delivered) order in same month from same normalized phone
+        o2 = Order.objects.create(
+            customer_name="+SUM(1,2)",
+            customer_phone="+201012345678",
+            delivery_address="Nuweiba",
+            total_amount=Decimal("45.00"),
+            status=Order.Status.CONFIRMED,
+        )
+        Order.objects.filter(pk=o2.pk).update(created_at=dt_created)
+        OrderItem.objects.create(
+            order=o2,
+            product=self.prod_tea,
+            product_name_en=self.prod_tea.name_en,
+            product_name_ar=self.prod_tea.name_ar,
+            unit_label_en=self.unit.symbol_en,
+            unit_label_ar=self.unit.symbol_ar,
+            unit_price=Decimal("45.00"),
+            quantity=1,
+            line_total=Decimal("45.00"),
+        )
+
+        # Cancelled order (excluded from Top Products / Top Customers)
+        o3 = Order.objects.create(
+            customer_name="Cancelled User",
+            customer_phone="01299998888",
+            delivery_address="Nuweiba",
+            total_amount=Decimal("250.50"),
+            status=Order.Status.CANCELLED,
+        )
+        Order.objects.filter(pk=o3.pk).update(created_at=dt_created)
+        OrderItem.objects.create(
+            order=o3,
+            product=self.prod_honey,
+            product_name_en=self.prod_honey.name_en,
+            product_name_ar=self.prod_honey.name_ar,
+            unit_label_en=self.unit.symbol_en,
+            unit_label_ar=self.unit.symbol_ar,
+            unit_price=Decimal("250.50"),
+            quantity=1,
+            line_total=Decimal("250.50"),
+        )
+
+        self.client.force_login(self.admin_with)
+        qs = "?mode=monthly&month=2026-12&threshold=5"
+
+        # 1. Compare EN HTML page vs EN Export workbook
+        res_en_page = self.client.get(f"/en/dashboard/reports/{qs}", HTTP_HOST="localhost")
+        self.assertEqual(res_en_page.status_code, 200)
+        self.assertContains(res_en_page, "/en/dashboard/reports/export/")
+
+        res_en_xlsx = self.client.get(f"/en/dashboard/reports/export/{qs}", HTTP_HOST="localhost")
+        self.assertEqual(res_en_xlsx.status_code, 200)
+        wb_en = openpyxl.load_workbook(io.BytesIO(res_en_xlsx.content), data_only=False)
+
+        self.assertEqual(wb_en.sheetnames, ["Summary", "Top Products", "Top Customers", "Stock"])
+        for sheet_name in wb_en.sheetnames:
+            self.assertFalse(bool(wb_en[sheet_name].views.sheetView[0].rightToLeft))
+
+        page_rep = res_en_page.context["report"]
+
+        # Summary verification (period, notes, numeric KPI cells matching page)
+        ws_sum = wb_en["Summary"]
+        self.assertIn("December 2026", ws_sum["A2"].value)
+        self.assertIn("order date", ws_sum["A3"].value)
+        self.assertIn("delivery date", ws_sum["A3"].value)
+        self.assertIn("unaffected by the date filter", ws_sum["A3"].value)
+
+        self.assertEqual(ws_sum["B6"].data_type, "n")
+        self.assertAlmostEqual(float(ws_sum["B6"].value), float(page_rep["summary"]["revenue_total"]), places=2)
+        self.assertEqual(ws_sum["B7"].data_type, "n")
+        self.assertEqual(ws_sum["B7"].value, page_rep["summary"]["delivered_revenue_count"])
+        self.assertEqual(ws_sum["B8"].data_type, "n")
+        self.assertEqual(ws_sum["B8"].value, page_rep["summary"]["total_orders"])
+        self.assertEqual(ws_sum["B9"].value, page_rep["stock"]["out_of_stock_count"])
+        self.assertEqual(ws_sum["B10"].value, page_rep["stock"]["low_stock_count"])
+
+        # Status rows (rows 15..19 matching ORDER_STATUS_LABELS order)
+        status_cell_map = {ws_sum.cell(r, 2).value: ws_sum.cell(r, 3) for r in range(15, 20)}
+        for code, expected_cnt in page_rep["summary"]["status_counts"].items():
+            self.assertEqual(status_cell_map[code].data_type, "n")
+            self.assertEqual(status_cell_map[code].value, expected_cnt)
+
+        # Top Products verification (numeric cells & snapshot match)
+        ws_prod = wb_en["Top Products"]
+        self.assertEqual(ws_prod["B6"].value, "Sinai Wild Honey")
+        self.assertEqual(ws_prod["D6"].data_type, "n")
+        self.assertEqual(ws_prod["D6"].value, page_rep["top_products"][0]["order_count"])
+        self.assertEqual(ws_prod["E6"].data_type, "n")
+        self.assertEqual(ws_prod["E6"].value, page_rep["top_products"][0]["total_quantity"])
+        self.assertEqual(ws_prod["F6"].data_type, "n")
+        self.assertAlmostEqual(float(ws_prod["F6"].value), float(page_rep["top_products"][0]["total_amount"]), places=2)
+
+        # Top Customers: formula-safe string WITHOUT visible leading apostrophe, phone as text
+        ws_cust = wb_en["Top Customers"]
+        name_cell = ws_cust["B6"]
+        phone_cell = ws_cust["C6"]
+        self.assertEqual(name_cell.data_type, "s")
+        self.assertEqual(name_cell.value, "+SUM(1,2)")  # latest order display_name (+SUM(1,2))
+        self.assertFalse(name_cell.value.startswith("'"))
+        self.assertTrue(name_cell.quotePrefix)
+
+        # Also test helper directly with '=...' payload to be explicit about '=' prefix safety
+        from apps.dashboard.reports_excel import set_safe_text_cell
+
+        probe_ws = wb_en.create_sheet("Probe")
+        c_eq = set_safe_text_cell(probe_ws["A1"], "=CMD|' /C calc'!A0")
+        buf_probe = io.BytesIO()
+        wb_en.save(buf_probe)
+        buf_probe.seek(0)
+        wb_reloaded = openpyxl.load_workbook(buf_probe, data_only=False)
+        reloaded_eq = wb_reloaded["Probe"]["A1"]
+        self.assertEqual(reloaded_eq.data_type, "s")
+        self.assertEqual(reloaded_eq.value, "=CMD|' /C calc'!A0")
+        self.assertFalse(reloaded_eq.value.startswith("'"))
+        self.assertTrue(reloaded_eq.quotePrefix)
+
+        self.assertEqual(phone_cell.data_type, "s")
+        self.assertEqual(phone_cell.number_format, "@")
+        self.assertEqual(phone_cell.value, "+201012345678")
+        self.assertFalse(phone_cell.value.startswith("'"))
+        self.assertEqual(ws_cust["E6"].data_type, "n")
+        self.assertEqual(ws_cust["E6"].value, page_rep["top_customers"][0]["orders_count"])
+        self.assertEqual(ws_cust["F6"].data_type, "n")
+        self.assertAlmostEqual(float(ws_cust["F6"].value), float(page_rep["top_customers"][0]["paid_amount"]), places=2)
+
+        # Stock verification: unaffected by date note + numeric price/stock + readable widths
+        ws_stk = wb_en["Stock"]
+        self.assertIn("unaffected by the date filter", ws_stk["A3"].value)
+        self.assertEqual(ws_stk["E6"].data_type, "n")
+        self.assertEqual(ws_stk["F6"].data_type, "n")
+        for col_letter in ("A", "B", "C", "D", "E", "F", "G", "H"):
+            self.assertGreaterEqual(ws_stk.column_dimensions[col_letter].width, 12)
+
+        # 2. Arabic export verification: Arabic sheet names, headers, RTL view & totals parity
+        res_ar_page = self.client.get(f"/ar/dashboard/reports/{qs}", HTTP_HOST="localhost")
+        res_ar_xlsx = self.client.get(f"/ar/dashboard/reports/export/{qs}", HTTP_HOST="localhost")
+        self.assertEqual(res_ar_xlsx.status_code, 200)
+        wb_ar = openpyxl.load_workbook(io.BytesIO(res_ar_xlsx.content), data_only=False)
+
+        self.assertEqual(wb_ar.sheetnames, ["الملخص", "أكثر المنتجات", "أكثر العملاء", "المخزون"])
+        for sheet_name in wb_ar.sheetnames:
+            self.assertTrue(bool(wb_ar[sheet_name].views.sheetView[0].rightToLeft))
+
+        ar_rep = res_ar_page.context["report"]
+        self.assertAlmostEqual(
+            float(wb_ar["الملخص"]["B6"].value),
+            float(ar_rep["summary"]["revenue_total"]),
+            places=2,
+        )
+        self.assertEqual(wb_ar["أكثر المنتجات"]["B5"].value, "المنتج")
+        self.assertEqual(wb_ar["أكثر المنتجات"]["B6"].value, "عسل سيناء البري")
+        self.assertEqual(wb_ar["أكثر العملاء"]["C5"].value, "الهاتف الموحّد")
+        self.assertEqual(wb_ar["أكثر العملاء"]["C6"].value, "+201012345678")
+        self.assertIn("لا يتأثر بفلتر التاريخ", wb_ar["المخزون"]["A3"].value)
+
+        # 3. Empty period export reopens cleanly with friendly empty-state rows
+        res_empty = self.client.get(
+            "/en/dashboard/reports/export/?mode=daily&date=2099-01-01", HTTP_HOST="localhost"
+        )
+        self.assertEqual(res_empty.status_code, 200)
+        wb_empty = openpyxl.load_workbook(io.BytesIO(res_empty.content), data_only=False)
+        self.assertIn("No product orders", wb_empty["Top Products"]["A6"].value)
+        self.assertIn("No customer or guest orders", wb_empty["Top Customers"]["A6"].value)
+        self.assertEqual(wb_empty["Summary"]["B6"].value, 0)

@@ -6,6 +6,7 @@ from django.contrib.auth import login, logout
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import get_language
 from django.views.decorators.http import require_POST
@@ -44,6 +45,7 @@ from .forms import (
     TeamMemberCreateForm,
     TeamMemberEditForm,
 )
+from .reports_excel import build_store_report_workbook, workbook_to_bytes
 from .reports_services import build_store_report
 
 
@@ -563,6 +565,16 @@ def team_toggle_active(request, pk):
     return redirect("dashboard:team_list")
 
 
+def _build_report_from_request(request):
+    """Parse active Store Reports filters from GET query parameters."""
+    return build_store_report(
+        mode=request.GET.get("mode", "daily").strip().lower(),
+        date_str=request.GET.get("date", "").strip(),
+        month_str=request.GET.get("month", "").strip(),
+        low_stock_threshold=request.GET.get("threshold", "").strip(),
+    )
+
+
 @module_permission_required("can_view_reports")
 def store_reports(request):
     """
@@ -571,17 +583,7 @@ def store_reports(request):
     - Delivered revenue & paid amounts (delivered_at)
     - Current stock levels & low-stock alerts
     """
-    mode = request.GET.get("mode", "daily").strip().lower()
-    date_str = request.GET.get("date", "").strip()
-    month_str = request.GET.get("month", "").strip()
-    threshold_raw = request.GET.get("threshold", "").strip()
-
-    report = build_store_report(
-        mode=mode,
-        date_str=date_str,
-        month_str=month_str,
-        low_stock_threshold=threshold_raw,
-    )
+    report = _build_report_from_request(request)
     is_ar = _is_arabic()
     lang_code = "ar" if is_ar else "en"
 
@@ -619,3 +621,26 @@ def store_reports(request):
             "can_manage_products": request.admin_profile.has_module_permission("can_manage_products"),
         },
     )
+
+
+@module_permission_required("can_view_reports")
+def store_reports_export(request):
+    """
+    Export the active Store Report as a bilingual .xlsx workbook gated by `can_view_reports`.
+    Reuses the exact same build_store_report() logic and GET filters as store_reports.
+    """
+    report = _build_report_from_request(request)
+    is_ar = _is_arabic()
+    lang_code = "ar" if is_ar else "en"
+    period = report["period"]
+    period_slug = period.month_str if period.mode == "monthly" else period.date_str
+    filename = f"layla-farm-report-{period.mode}-{period_slug}-{lang_code}.xlsx"
+
+    wb = build_store_report_workbook(report, is_ar=is_ar)
+    content = workbook_to_bytes(wb)
+    response = HttpResponse(
+        content,
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
