@@ -64,12 +64,55 @@ class Order(models.Model):
     )
     stock_deducted = models.BooleanField(default=True)
     admin_notes = models.TextField(blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        """
+        Stamp `delivered_at` strictly on transition into Delivered; preserve it on later saves
+        while remaining Delivered; clear it whenever leaving Delivered.
+        """
+        update_fields = kwargs.get("update_fields")
+        delivered_changed = False
+
+        if self.pk is None:
+            if self.status == self.Status.DELIVERED:
+                if self.delivered_at is None:
+                    self.delivered_at = timezone.now()
+                    delivered_changed = True
+            else:
+                if self.delivered_at is not None:
+                    self.delivered_at = None
+                    delivered_changed = True
+        else:
+            prev_status = (
+                Order.objects.filter(pk=self.pk).values_list("status", flat=True).first()
+            )
+            if prev_status is None:
+                if self.status == self.Status.DELIVERED and self.delivered_at is None:
+                    self.delivered_at = timezone.now()
+                    delivered_changed = True
+                elif self.status != self.Status.DELIVERED and self.delivered_at is not None:
+                    self.delivered_at = None
+                    delivered_changed = True
+            elif prev_status != self.Status.DELIVERED and self.status == self.Status.DELIVERED:
+                self.delivered_at = timezone.now()
+                delivered_changed = True
+            elif self.status != self.Status.DELIVERED and self.delivered_at is not None:
+                self.delivered_at = None
+                delivered_changed = True
+
+        if update_fields is not None and delivered_changed:
+            fields_set = set(update_fields)
+            fields_set.add("delivered_at")
+            kwargs["update_fields"] = list(fields_set)
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.order_number} - {self.customer_name} ({self.get_status_display()})"

@@ -11,7 +11,8 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("order_number", "customer_name", "customer_phone", "total_amount", "status", "stock_deducted", "created_at")
+    list_display = ("order_number", "customer_name", "customer_phone", "total_amount", "status", "stock_deducted", "delivered_at", "created_at")
     list_filter = ("status", "payment_method", "stock_deducted")
     search_fields = ("order_number", "customer_name", "customer_phone")
+    readonly_fields = ("order_number", "delivered_at", "created_at", "updated_at")
     inlines = [OrderItemInline]

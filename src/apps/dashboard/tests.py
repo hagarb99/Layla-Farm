@@ -994,3 +994,282 @@ class LocalizationPhase5A2Tests(TestCase):
         self.assertEqual(len(mail.outbox), 2)
         self.assertIn("Password Reset", mail.outbox[1].subject)
         self.assertIn("Layla Farm Team", mail.outbox[1].body)
+
+
+class StoreReportsPhaseR1Tests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.super_user = User.objects.create_superuser(
+            username="r1_super", email="r1super@example.com", password="StrongPass!123"
+        )
+        self.super_profile = get_admin_profile(self.super_user)
+        self.admin_no_rep = create_team_member(
+            actor_profile=self.super_profile,
+            username="r1_admin_no",
+            email="r1adminno@example.com",
+            first_name="Admin",
+            last_name="NoRep",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_manage_products": True, "can_view_reports": False},
+        ).user
+        self.admin_with_rep = create_team_member(
+            actor_profile=self.super_profile,
+            username="r1_admin_yes",
+            email="r1adminyes@example.com",
+            first_name="Admin",
+            last_name="WithRep",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_view_reports": True},
+        ).user
+
+        self.cat = Category.objects.create(name_en="Harvest", name_ar="محاصيل")
+        self.unit = MeasurementUnit.objects.create(
+            name_en="Kilogram", name_ar="كيلو", symbol_en="kg", symbol_ar="كجم"
+        )
+        self.prod_mint = Product.objects.create(
+            category=self.cat,
+            unit=self.unit,
+            sku="LF-R1-1",
+            name_en="Mint",
+            name_ar="نعناع",
+            price=Decimal("30.00"),
+            stock_quantity=0,  # out of stock
+            is_active=True,
+        )
+        self.prod_honey = Product.objects.create(
+            category=self.cat,
+            unit=self.unit,
+            sku="LF-R1-2",
+            name_en="Honey",
+            name_ar="عسل",
+            price=Decimal("200.00"),
+            stock_quantity=5,  # low stock at default threshold=5
+            is_active=True,
+        )
+        self.prod_dates = Product.objects.create(
+            category=self.cat,
+            unit=self.unit,
+            sku="LF-R1-3",
+            name_en="Dates",
+            name_ar="تمر",
+            price=Decimal("80.00"),
+            stock_quantity=12,  # healthy at 5, low stock at 12
+            is_active=True,
+        )
+
+    def test_team_form_can_view_reports_toggle_and_crafted_post_guard(self):
+        create_url = "/en/dashboard/team/create/"
+
+        # Super Admin sees toggle and can grant it
+        self.client.force_login(self.super_user)
+        res_sa = self.client.get(create_url, HTTP_HOST="localhost")
+        self.assertContains(res_sa, 'name="can_view_reports"')
+
+        # Admin without flag: toggle hidden & crafted POST rejected
+        self.client.force_login(self.admin_no_rep)
+        res_no = self.client.get(create_url, HTTP_HOST="localhost")
+        self.assertNotContains(res_no, 'name="can_view_reports"')
+        self.assertIn("can_view_reports", res_no.context["form"].disabled_perm_fields)
+
+        res_crafted = self.client.post(
+            create_url,
+            {
+                "username": "r1_crafted_asst",
+                "password": "StrongPass!123",
+                "role": AdminProfile.Role.ASSISTANT,
+                "is_active": "on",
+                "can_view_reports": "on",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_crafted.status_code, 200)
+        self.assertFalse(res_crafted.context["form"].is_valid())
+        self.assertFalse(get_user_model().objects.filter(username="r1_crafted_asst").exists())
+
+        # Admin WITH flag sees toggle and can grant it to an Assistant
+        self.client.force_login(self.admin_with_rep)
+        res_yes = self.client.get(create_url, HTTP_HOST="localhost")
+        self.assertContains(res_yes, 'name="can_view_reports"')
+        res_grant = self.client.post(
+            create_url,
+            {
+                "username": "r1_granted_asst",
+                "password": "StrongPass!123",
+                "role": AdminProfile.Role.ASSISTANT,
+                "is_active": "on",
+                "can_view_reports": "on",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_grant.status_code, 302)
+        self.assertTrue(AdminProfile.objects.get(user__username="r1_granted_asst").can_view_reports)
+
+    def test_store_reports_aggregation_timezone_revenue_snapshots_customers_and_stock(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from apps.customers.services import register_customer
+        from apps.dashboard.reports_services import build_store_report
+
+        cairo = ZoneInfo("Africa/Cairo")
+        reg_cust = register_customer(
+            email="r1_cust@example.com",
+            password="StrongPass!123",
+            full_name="Salma Registered",
+            phone="01126316210",
+        )
+
+        # Helper to set exact created_at & delivered_at without modifying production paths
+        def make_order(*, customer=None, name, phone, status, total, created_cairo, delivered_cairo=None, items=()):
+            o = Order.objects.create(
+                customer=customer,
+                customer_name=name,
+                customer_phone=phone,
+                delivery_address="Nuweiba",
+                total_amount=total,
+                status=status,
+                delivered_at=delivered_cairo,
+            )
+            Order.objects.filter(pk=o.pk).update(created_at=created_cairo, delivered_at=delivered_cairo)
+            for prod, qty, unit_price in items:
+                OrderItem.objects.create(
+                    order=o,
+                    product=prod,
+                    product_name_en=prod.name_en,
+                    product_name_ar=prod.name_ar,
+                    unit_label_en=self.unit.symbol_en,
+                    unit_label_ar=self.unit.symbol_ar,
+                    unit_price=unit_price,
+                    quantity=qty,
+                    line_total=unit_price * qty,
+                )
+            return o
+
+        # 2026-12-22 23:55 Cairo (is 21:55 UTC) -> MUST fall in 2026-12-22 Cairo!
+        # Same customer across guest (01126316210) and registered (+201126316210) -> groups to +201126316210
+        make_order(
+            customer=None,
+            name="Salma Guest",
+            phone="01126316210",
+            status=Order.Status.DELIVERED,
+            total=Decimal("60.00"),
+            created_cairo=datetime(2026, 12, 22, 23, 55, 0, tzinfo=cairo),
+            delivered_cairo=datetime(2026, 12, 22, 23, 58, 0, tzinfo=cairo),
+            items=[(self.prod_mint, 2, Decimal("30.00"))],
+        )
+        make_order(
+            customer=reg_cust.user,
+            name="Salma Registered",
+            phone="+201126316210",
+            status=Order.Status.CONFIRMED,
+            total=Decimal("200.00"),
+            created_cairo=datetime(2026, 12, 22, 14, 0, 0, tzinfo=cairo),
+            delivered_cairo=None,
+            items=[(self.prod_honey, 1, Decimal("200.00"))],
+        )
+        # Guest order created Dec 22, delivered Dec 23 -> Dec 22 counts order & top customer/product, revenue in Dec 23!
+        make_order(
+            customer=None,
+            name="Omar Guest",
+            phone="01099998888",
+            status=Order.Status.DELIVERED,
+            total=Decimal("30.00"),
+            created_cairo=datetime(2026, 12, 22, 18, 0, 0, tzinfo=cairo),
+            delivered_cairo=datetime(2026, 12, 23, 10, 0, 0, tzinfo=cairo),
+            items=[(self.prod_mint, 1, Decimal("30.00"))],
+        )
+        # Cancelled order on Dec 22 -> counted under cancelled status ONLY, excluded from top products/customers/revenue
+        make_order(
+            customer=None,
+            name="Cancelled Buyer",
+            phone="01200001111",
+            status=Order.Status.CANCELLED,
+            total=Decimal("500.00"),
+            created_cairo=datetime(2026, 12, 22, 12, 0, 0, tzinfo=cairo),
+            delivered_cairo=None,
+            items=[(self.prod_honey, 2, Decimal("250.00"))],
+        )
+        # Legacy Delivered order with delivered_at=None -> excluded from dated revenue (no invented date)
+        make_order(
+            customer=None,
+            name="Undated Legacy",
+            phone="01511112222",
+            status=Order.Status.DELIVERED,
+            total=Decimal("999.00"),
+            created_cairo=datetime(2026, 12, 22, 10, 0, 0, tzinfo=cairo),
+            delivered_cairo=None,
+            items=[(self.prod_dates, 1, Decimal("999.00"))],
+        )
+        # 2026-12-23 00:05 Cairo (still 2026-12-22 22:05 UTC!) -> MUST fall in 2026-12-23, NOT Dec 22!
+        make_order(
+            customer=None,
+            name="Early Dec 23",
+            phone="01033334444",
+            status=Order.Status.DELIVERED,
+            total=Decimal("80.00"),
+            created_cairo=datetime(2026, 12, 23, 0, 5, 0, tzinfo=cairo),
+            delivered_cairo=datetime(2026, 12, 23, 0, 10, 0, tzinfo=cairo),
+            items=[(self.prod_dates, 1, Decimal("80.00"))],
+        )
+
+        # Mutate product name & price AFTER orders -> Top Products MUST still report snapshot ("Mint" @ 30.00)!
+        self.prod_mint.name_en = "Renamed Mint"
+        self.prod_mint.price = Decimal("99.00")
+        self.prod_mint.save()
+
+        rep_22 = build_store_report(mode="daily", date_str="2026-12-22")
+        self.assertEqual(rep_22["summary"]["total_orders"], 5)
+        self.assertEqual(rep_22["summary"]["status_counts"][Order.Status.DELIVERED], 3)
+        self.assertEqual(rep_22["summary"]["status_counts"][Order.Status.CONFIRMED], 1)
+        self.assertEqual(rep_22["summary"]["status_counts"][Order.Status.CANCELLED], 1)
+        # Revenue Dec 22 = ONLY 60.00 (Omar delivered Dec 23; Undated Legacy has delivered_at=None)
+        self.assertEqual(rep_22["summary"]["revenue_total"], Decimal("60.00"))
+        self.assertEqual(rep_22["summary"]["delivered_revenue_count"], 1)
+
+        # Top Products Dec 22: Mint (2 orders, qty 3, 90.00) ranks #1 ahead of Dates (1 order, 999.00) and Honey (1 order, 200.00 - Cancelled excluded)
+        tp_22 = rep_22["top_products"]
+        self.assertEqual(tp_22[0]["name_en"], "Mint")
+        self.assertEqual(tp_22[0]["order_count"], 2)
+        self.assertEqual(tp_22[0]["total_quantity"], 3)
+        self.assertEqual(tp_22[0]["total_amount"], Decimal("90.00"))
+        self.assertEqual(tp_22[1]["name_en"], "Dates")
+        self.assertEqual(tp_22[1]["order_count"], 1)
+        self.assertEqual(tp_22[1]["total_amount"], Decimal("999.00"))
+        self.assertEqual(tp_22[2]["name_en"], "Honey")
+        self.assertEqual(tp_22[2]["order_count"], 1)
+        self.assertEqual(tp_22[2]["total_amount"], Decimal("200.00"))
+
+        # Top Customers Dec 22: +201126316210 grouped guest + registered -> 2 orders, 60.00 paid
+        tc_22 = rep_22["top_customers"]
+        self.assertEqual(tc_22[0]["normalized_phone"], "+201126316210")
+        self.assertEqual(tc_22[0]["orders_count"], 2)
+        self.assertEqual(tc_22[0]["paid_amount"], Decimal("60.00"))
+        self.assertTrue(tc_22[0]["is_registered"])
+        # Omar Guest created Dec 22, delivered Dec 23 -> 1 order on Dec 22, 0.00 paid on Dec 22
+        omar_row = next(r for r in tc_22 if r["normalized_phone"] == "+201099998888")
+        self.assertEqual(omar_row["orders_count"], 1)
+        self.assertEqual(omar_row["paid_amount"], Decimal("0.00"))
+        # Cancelled buyer excluded
+        self.assertFalse(any(r["normalized_phone"] == "+201200001111" for r in tc_22))
+
+        # Daily report Dec 23 includes Omar's Dec 23 delivery (30.00) + Early Dec 23 (80.00) = 110.00
+        rep_23 = build_store_report(mode="daily", date_str="2026-12-23")
+        self.assertEqual(rep_23["summary"]["total_orders"], 1)
+        self.assertEqual(rep_23["summary"]["revenue_total"], Decimal("110.00"))
+
+        # Monthly report 2026-12 combines all Dec orders + Dec delivered revenue (60 + 30 + 80 = 170.00)
+        rep_dec = build_store_report(mode="monthly", month_str="2026-12")
+        self.assertEqual(rep_dec["summary"]["total_orders"], 6)
+        self.assertEqual(rep_dec["summary"]["revenue_total"], Decimal("170.00"))
+
+        # Stock levels at default threshold=5 vs threshold=12
+        self.assertEqual(rep_22["low_stock_threshold"], 5)
+        self.assertEqual(rep_22["stock"]["out_of_stock_count"], 1)
+        self.assertEqual(rep_22["stock"]["low_stock_count"], 1)
+        self.assertEqual(rep_22["stock"]["healthy_stock_count"], 1)
+
+        rep_th12 = build_store_report(mode="daily", date_str="2026-12-22", low_stock_threshold="12")
+        self.assertEqual(rep_th12["low_stock_threshold"], 12)
+        self.assertEqual(rep_th12["stock"]["low_stock_count"], 2)
+        self.assertEqual(rep_th12["stock"]["healthy_stock_count"], 0)

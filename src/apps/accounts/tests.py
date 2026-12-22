@@ -185,3 +185,54 @@ class ThreeTierRBACServiceTests(TestCase):
                 role=AdminProfile.Role.ASSISTANT,
                 permissions={"can_view_customers": True, "can_manage_orders": True},
             )
+
+    def test_can_view_reports_permission_and_subset_delegation(self):
+        # Super Admin automatically has can_view_reports
+        self.assertTrue(self.super_profile.has_module_permission("can_view_reports"))
+
+        admin_no_rep = create_team_member(
+            actor_profile=self.super_profile,
+            username="admin_no_reports",
+            email="",
+            first_name="",
+            last_name="",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_manage_products": True},
+        )
+        self.assertFalse(admin_no_rep.can_view_reports)
+        self.assertFalse(admin_no_rep.has_module_permission("can_view_reports"))
+
+        with self.assertRaises(ValidationError):
+            create_team_member(
+                actor_profile=admin_no_rep,
+                username="asst_rep_blocked",
+                email="",
+                first_name="",
+                last_name="",
+                password="StrongPass!123",
+                role=AdminProfile.Role.ASSISTANT,
+                permissions={"can_view_reports": True},
+            )
+
+        admin_with_rep = create_team_member(
+            actor_profile=self.super_profile,
+            username="admin_with_reports",
+            email="",
+            first_name="",
+            last_name="",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_view_reports": True},
+        )
+        asst_with_rep = create_team_member(
+            actor_profile=admin_with_rep,
+            username="asst_with_reports",
+            email="",
+            first_name="",
+            last_name="",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_view_reports": True},
+        )
+        self.assertTrue(asst_with_rep.has_module_permission("can_view_reports"))

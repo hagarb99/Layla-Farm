@@ -148,5 +148,7 @@ def update_order_status(*, order_id, new_status, admin_notes=None):
     order.status = new_status
     if admin_notes is not None:
         order.admin_notes = admin_notes.strip()
-    order.save(update_fields=["status", "stock_deducted", "admin_notes", "updated_at"])
+    order.save(
+        update_fields=["status", "stock_deducted", "admin_notes", "delivered_at", "updated_at"]
+    )
     return order

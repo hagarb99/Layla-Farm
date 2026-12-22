@@ -105,7 +105,7 @@
             </label>
           </div>
           {% if "can_view_customers" not in form.disabled_perm_fields %}
-          <div class="form-check form-switch pt-2 border-top">
+          <div class="form-check form-switch pt-2 border-top {% if 'can_view_reports' not in form.disabled_perm_fields %}mb-3{% endif %}">
             {{ form.can_view_customers }}
             <label class="form-check-label small fw-semibold" for="{{ form.can_view_customers.id_for_label }}">
               {% if IS_AR %}عرض العملاء (Can view customers){% else %}Can view customers{% endif %}
@@ -115,6 +115,21 @@
                 يسمح بعرض قائمة العملاء وبياناتهم وسجل طلباتهم. تفعيل أو تعطيل حساب العميل متاح للمدير العام فقط.
               {% else %}
                 Allows viewing the Customers directory, full contact details, and order history. Only Super Admins can activate or deactivate customers.
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+          {% if "can_view_reports" not in form.disabled_perm_fields %}
+          <div class="form-check form-switch pt-2 border-top">
+            {{ form.can_view_reports }}
+            <label class="form-check-label small fw-semibold" for="{{ form.can_view_reports.id_for_label }}">
+              {% if IS_AR %}عرض التقارير وتصديرها (Can view reports){% else %}Can view reports{% endif %}
+            </label>
+            <div class="small lf-text-muted mt-1">
+              {% if IS_AR %}
+                يسمح بعرض تقارير المتجر اليومية والشهرية وتنبيهات المخزون وتصدير ملف إكسل.
+              {% else %}
+                Allows viewing daily and monthly store reports, stock alerts, and exporting Excel files.
               {% endif %}
             </div>
           </div>

@@ -210,3 +210,74 @@ class OrderAndStockFlowTests(TestCase):
         c_sup = self.client_class(HTTP_HOST="localhost")
         c_sup.force_login(super_user)
         self.assertEqual(c_sup.get(owned_conf_url).status_code, 200)
+
+    def test_delivered_at_stamps_preserves_and_clears_on_status_transitions(self):
+        from datetime import datetime, timezone as dt_tz
+        from unittest import mock
+
+        order = Order.objects.create(
+            customer_name="Transition Buyer",
+            customer_phone="01061015541",
+            delivery_address="Nuweiba",
+            total_amount=Decimal("100.00"),
+            status=Order.Status.PENDING,
+        )
+        self.assertIsNone(order.delivered_at)
+
+        # Transitioning to CONFIRMED leaves delivered_at None
+        update_order_status(order_id=order.pk, new_status=Order.Status.CONFIRMED)
+        order.refresh_from_db()
+        self.assertIsNone(order.delivered_at)
+
+        # Transition into DELIVERED stamps delivered_at
+        t1 = datetime(2026, 12, 20, 12, 0, 0, tzinfo=dt_tz.utc)
+        t2 = datetime(2026, 12, 21, 15, 30, 0, tzinfo=dt_tz.utc)
+        with mock.patch("django.utils.timezone.now", return_value=t1):
+            update_order_status(order_id=order.pk, new_status=Order.Status.DELIVERED)
+        order.refresh_from_db()
+        self.assertEqual(order.delivered_at, t1)
+
+        # Subsequent saves while remaining DELIVERED must NOT overwrite delivered_at
+        with mock.patch("django.utils.timezone.now", return_value=t2):
+            update_order_status(
+                order_id=order.pk,
+                new_status=Order.Status.DELIVERED,
+                admin_notes="Note edited later",
+            )
+            order.refresh_from_db()
+            self.assertEqual(order.delivered_at, t1)
+
+            order.admin_notes = "Direct save"
+            order.save()
+            order.refresh_from_db()
+            self.assertEqual(order.delivered_at, t1)
+
+        # Leaving DELIVERED via service clears delivered_at
+        update_order_status(order_id=order.pk, new_status=Order.Status.CANCELLED)
+        order.refresh_from_db()
+        self.assertIsNone(order.delivered_at)
+
+        # Direct save into DELIVERED stamps delivered_at, and direct save leaving DELIVERED clears it
+        with mock.patch("django.utils.timezone.now", return_value=t2):
+            order.status = Order.Status.DELIVERED
+            order.save()
+        order.refresh_from_db()
+        self.assertEqual(order.delivered_at, t2)
+
+        order.status = Order.Status.OUT_FOR_DELIVERY
+        order.save()
+        order.refresh_from_db()
+        self.assertIsNone(order.delivered_at)
+
+        # Explicit delivered_at on creation is preserved
+        custom_dt = datetime(2026, 11, 1, 10, 0, 0, tzinfo=dt_tz.utc)
+        preset = Order.objects.create(
+            customer_name="Preset",
+            customer_phone="01061015541",
+            delivery_address="Nuweiba",
+            total_amount=Decimal("50.00"),
+            status=Order.Status.DELIVERED,
+            delivered_at=custom_dt,
+        )
+        preset.refresh_from_db()
+        self.assertEqual(preset.delivered_at, custom_dt)

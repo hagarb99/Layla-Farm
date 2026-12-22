@@ -123,6 +123,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 # Brand / Storefront Defaults
 LAYLA_WHATSAPP_NUMBER = os.environ.get("LAYLA_WHATSAPP_NUMBER", "201061015541")
 LAYLA_WHATSAPP_DISPLAY = "+20 106 101 5541"
+LOW_STOCK_THRESHOLD = int(os.environ.get("LOW_STOCK_THRESHOLD", "5"))
 LOGIN_URL = "dashboard:login"
 CUSTOMER_LOGIN_URL = "customers:login"
 LOGIN_REDIRECT_URL = "dashboard:overview"
