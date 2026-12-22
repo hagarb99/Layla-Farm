@@ -1,0 +1,42 @@
+<section class="py-5">
+  <div class="container py-lg-4">
+    <div class="row justify-content-center">
+      <div class="col-md-9 col-lg-7 col-xl-6">
+        <div class="lf-surface-lg p-4 p-md-5 text-center">
+          <div class="lf-bento-icon mx-auto mb-3" aria-hidden="true">
+            <i class="bi {{ icon_class }}"></i>
+          </div>
+
+          <span class="lf-eyebrow mb-2">{{ eyebrow_text }}</span>
+          <div class="display-5 fw-bold lf-text-forest mb-2" dir="ltr">{{ status_code }}</div>
+          <h1 class="h2 fw-bold lf-text-deep mb-3">{{ heading_text }}</h1>
+          <p class="lf-text-muted mb-4">{{ message_text }}</p>
+
+          <div class="d-flex flex-wrap justify-content-center gap-3">
+            {% if show_refresh %}
+              <button type="button" onclick="window.location.reload();" class="btn lf-btn-amber lf-btn-touch px-4">
+                <i class="bi bi-arrow-clockwise"></i>
+                <span>{% if IS_AR %}تحديث الصفحة{% else %}Refresh Page{% endif %}</span>
+              </button>
+            {% else %}
+              <a href="{% url 'core:home' %}" class="btn lf-btn-amber lf-btn-touch px-4">
+                <i class="bi bi-house-door"></i>
+                <span>{% if IS_AR %}العودة للرئيسية{% else %}Back to Home{% endif %}</span>
+              </a>
+            {% endif %}
+
+            <a href="{% url 'catalog:product_list' %}" class="btn lf-btn-outline lf-btn-touch px-4">
+              <i class="bi bi-basket2"></i>
+              <span>{% if IS_AR %}تصفح المتجر{% else %}Browse Shop{% endif %}</span>
+            </a>
+
+            <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="btn lf-btn-outline lf-btn-touch px-4">
+              <i class="bi bi-whatsapp text-success"></i>
+              <span>{% if IS_AR %}تواصل معنا{% else %}WhatsApp Help{% endif %}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

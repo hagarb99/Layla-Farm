@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if IS_AR %}404 — الصفحة غير موجودة | مزرعة ليلى{% else %}404 — Page Not Found | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if IS_AR %}
+    {% include "components/error_card.html" with status_code="404" icon_class="bi-compass" eyebrow_text="مسار غير موجود" heading_text="عذرًا، لم نتمكن من العثور على هذه الصفحة" message_text="ربما تم نقل الرابط أو حذفه. يمكنك العودة إلى الصفحة الرئيسية أو استكشاف منتجات سيناء العضوية." %}
+  {% else %}
+    {% include "components/error_card.html" with status_code="404" icon_class="bi-compass" eyebrow_text="Off the Garden Path" heading_text="We couldn't find that page" message_text="The link may have moved or no longer exists. Head back home or explore our fresh organic harvests from Nuweiba." %}
+  {% endif %}
+{% endblock %}

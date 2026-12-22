@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if IS_AR %}403 — انتهت صلاحية الجلسة | مزرعة ليلى{% else %}403 — Session Verification Failed | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if IS_AR %}
+    {% include "components/error_card.html" with status_code="403" icon_class="bi-shield-exclamation" eyebrow_text="حماية النموذج" heading_text="تعذر التحقق من أمان الطلب" message_text="انتهت صلاحية جلسة الأمان أو تم تعطيل ملفات تعريف الارتباط (Cookies). يرجى تحديث الصفحة والمحاولة مرة أخرى." show_refresh=True %}
+  {% else %}
+    {% include "components/error_card.html" with status_code="403" icon_class="bi-shield-exclamation" eyebrow_text="Security Check" heading_text="Form security verification expired" message_text="Your browser session check timed out or cookies are disabled. Please refresh the page and submit again." show_refresh=True %}
+  {% endif %}
+{% endblock %}

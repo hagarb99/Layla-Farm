@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if IS_AR %}403 — غير مصرح بالوصول | مزرعة ليلى{% else %}403 — Access Restricted | Layla Farm{% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if IS_AR %}
+    {% include "components/error_card.html" with status_code="403" icon_class="bi-shield-lock" eyebrow_text="وصول مقيد" heading_text="عذرًا، لا تملك صلاحية الوصول لهذه الصفحة" message_text="قد يتطلب هذا القسم حسابًا بصلاحيات مختلفة أو تسجيل الدخول بالحساب الصحيح." %}
+  {% else %}
+    {% include "components/error_card.html" with status_code="403" icon_class="bi-shield-lock" eyebrow_text="Access Restricted" heading_text="You don't have permission to view this page" message_text="This area requires a different account role or permission level. Let's guide you back to the farm." %}
+  {% endif %}
+{% endblock %}

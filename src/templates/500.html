@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>500 — Layla Farm | مزرعة ليلى</title>
+  <style>
+    :root {
+      --lf-forest: #245B1B;
+      --lf-leaf: #6B9D19;
+      --lf-deep: #174416;
+      --lf-amber: #E6A01B;
+      --lf-sand: #F3E6C7;
+      --lf-ivory: #FAF7F2;
+      --lf-white: #FFFFFF;
+      --lf-ink: #1B2A17;
+      --lf-muted: #5E6B58;
+      --lf-line: rgba(36, 91, 27, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(230, 160, 27, 0.12), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(107, 157, 25, 0.12), transparent 45%),
+        var(--lf-ivory);
+      color: var(--lf-ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, sans-serif;
+      line-height: 1.65;
+    }
+    .lf-err-card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--lf-white);
+      border: 1px solid var(--lf-line);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(23, 68, 22, 0.12);
+      padding: 2.25rem 1.75rem;
+      text-align: center;
+    }
+    .lf-err-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(107, 157, 25, 0.14);
+      color: var(--lf-forest);
+      margin-block-end: 1rem;
+    }
+    .lf-err-code {
+      display: inline-block;
+      padding: 0.25rem 0.9rem;
+      border-radius: 999px;
+      background: var(--lf-sand);
+      color: var(--lf-deep);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-block-end: 1.25rem;
+    }
+    .lf-err-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      text-align: start;
+      margin-block-end: 1.75rem;
+    }
+    @media (min-width: 680px) {
+      .lf-err-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1.75rem;
+      }
+      .lf-err-card {
+        padding: 2.75rem;
+      }
+    }
+    .lf-err-pane {
+      padding: 1.25rem;
+      border-radius: 16px;
+      background: var(--lf-ivory);
+      border: 1px solid var(--lf-line);
+    }
+    .lf-err-pane h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.22rem;
+      line-height: 1.4;
+      color: var(--lf-deep);
+    }
+    .lf-err-pane p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--lf-muted);
+    }
+    .lf-err-pane[dir="rtl"] {
+      line-height: 1.85;
+      letter-spacing: 0;
+    }
+    .lf-err-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .lf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.68rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: transform 180ms ease, opacity 180ms ease;
+    }
+    .lf-btn:hover { transform: translateY(-2px); opacity: 0.94; }
+    .lf-btn-amber {
+      background: var(--lf-amber);
+      color: var(--lf-deep);
+    }
+    .lf-btn-outline {
+      background: transparent;
+      color: var(--lf-forest);
+      border: 1.5px solid var(--lf-forest);
+    }
+  </style>
+</head>
+<body>
+  <main class="lf-err-card" role="main">
+    <div class="lf-err-mark" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+      </svg>
+    </div>
+    <div><span class="lf-err-code">500 · Layla Farm / مزرعة ليلى</span></div>
+
+    <div class="lf-err-grid">
+      <section class="lf-err-pane" lang="en" dir="ltr">
+        <h1>Something went wrong on our side</h1>
+        <p>We encountered a temporary issue while loading this page. Please try again in a moment or reach us on WhatsApp.</p>
+      </section>
+      <section class="lf-err-pane" lang="ar" dir="rtl">
+        <h1>حدث خطأ مؤقت من جانبنا</h1>
+        <p>نعتذر عن هذا العطل المؤقت أثناء تحميل الصفحة. يرجى المحاولة بعد قليل أو التواصل معنا عبر واتساب.</p>
+      </section>
+    </div>
+
+    <div class="lf-err-actions">
+      <a href="/en/" class="lf-btn lf-btn-amber">Back to Home</a>
+      <a href="/ar/" class="lf-btn lf-btn-amber" lang="ar" dir="rtl">العودة للرئيسية</a>
+      <a href="https://wa.me/201061015541" target="_blank" rel="noopener" class="lf-btn lf-btn-outline">WhatsApp: +20 106 101 5541</a>
+    </div>
+  </main>
+</body>
+</html>
