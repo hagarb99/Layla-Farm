@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.services import get_admin_profile
 from apps.catalog.models import Product
+from apps.core.labels import get_payment_method_label
 from apps.customers.services import format_profile_address, get_customer_profile
 
 from .cart import SessionCart
@@ -208,15 +209,16 @@ def order_confirmation(request, order_number):
 
     is_ar = _is_arabic()
     whatsapp_number = getattr(settings, "LAYLA_WHATSAPP_NUMBER", "201061015541")
+    payment_label = get_payment_method_label(order.payment_method, lang="ar" if is_ar else "en")
 
     if is_ar:
         wa_text = (
             f"مرحبًا مزرعة ليلى، قمت بتقديم طلب جديد رقم {order.order_number} "
-            f"بقيمة {order.total_amount} ج.م (الدفع عند الاستلام)."
+            f"بقيمة {order.total_amount} ج.م ({payment_label})."
         )
     else:
         wa_text = (
-            f"Hello Layla Farm, I placed a Cash on Delivery order #{order.order_number} "
+            f"Hello Layla Farm, I placed a {payment_label} order #{order.order_number} "
             f"for {order.total_amount} EGP."
         )
 

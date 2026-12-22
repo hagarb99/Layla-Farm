@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static layla_tags %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 <!doctype html>
@@ -106,13 +106,9 @@
                 </span>
                 <span class="d-none d-sm-inline small fw-semibold">{{ request.user.username }}</span>
                 {% if ADMIN_PROFILE %}
-                  {% if ADMIN_PROFILE.is_super_admin %}
-                    <span class="lf-role-badge lf-role-super d-none d-md-inline-flex">Super Admin</span>
-                  {% elif ADMIN_PROFILE.is_admin %}
-                    <span class="lf-role-badge lf-role-admin d-none d-md-inline-flex">Admin</span>
-                  {% else %}
-                    <span class="lf-role-badge lf-role-assistant d-none d-md-inline-flex">Assistant</span>
-                  {% endif %}
+                  <span class="lf-role-badge {{ ADMIN_PROFILE.role|staff_role_badge_class }} d-none d-md-inline-flex">
+                    {{ ADMIN_PROFILE.role|staff_role_label }}
+                  </span>
                 {% endif %}
                 <i class="bi bi-chevron-down small"></i>
               </button>
@@ -120,7 +116,7 @@
                 <div class="px-3 py-2 border-bottom mb-1">
                   <div class="small fw-bold lf-text-deep">{{ request.user.username }}</div>
                   {% if ADMIN_PROFILE %}
-                    <div class="small lf-text-muted">{{ ADMIN_PROFILE.get_role_display }}</div>
+                    <div class="small lf-text-muted">{{ ADMIN_PROFILE.role|staff_role_label }}</div>
                   {% endif %}
                 </div>
                 <a class="dropdown-item rounded-3 small py-2" href="{% url 'catalog:product_list' %}">

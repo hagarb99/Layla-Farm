@@ -801,3 +801,196 @@ class DashboardSecurityPhase5Tests(TestCase):
             if not had_prod:
                 sys.modules.pop("config.settings.production", None)
             base_settings.MIDDLEWARE[:] = orig_middleware
+
+
+class LocalizationPhase5A2Tests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.super_user = User.objects.create_superuser(
+            username="i18n_super", email="i18nsuper@example.com", password="StrongPass!123"
+        )
+        self.super_profile = get_admin_profile(self.super_user)
+        create_team_member(
+            actor_profile=self.super_profile,
+            username="i18n_admin",
+            email="i18nadmin@example.com",
+            first_name="Admin",
+            last_name="I18n",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_manage_orders": True},
+        )
+        create_team_member(
+            actor_profile=self.super_profile,
+            username="i18n_asst",
+            email="i18nasst@example.com",
+            first_name="Asst",
+            last_name="I18n",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_manage_products": True},
+        )
+
+        from apps.customers.services import register_customer
+
+        self.customer = register_customer(
+            email="i18n_buyer@example.com",
+            password="StrongPass!123",
+            full_name="Salma Sinai",
+            phone="01061015541",
+            default_address="Nuweiba Beach",
+        )
+        self.category = Category.objects.create(name_en="Herbs", name_ar="أعشاب")
+        self.unit = MeasurementUnit.objects.create(
+            name_en="Bunch", name_ar="حزمة", symbol_en="bunch", symbol_ar="حزمة"
+        )
+        self.product = Product.objects.create(
+            category=self.category,
+            unit=self.unit,
+            sku="LF-I18N-1",
+            name_en="Sinai Sage",
+            name_ar="مريمية سيناء",
+            price=Decimal("45.00"),
+            stock_quantity=10,
+            is_active=True,
+        )
+        self.order = Order.objects.create(
+            customer=self.customer.user,
+            customer_name="Salma Sinai",
+            customer_phone="+201061015541",
+            delivery_address="Nuweiba Beach",
+            total_amount=Decimal("90.00"),
+            status=Order.Status.OUT_FOR_DELIVERY,
+            payment_method=Order.PaymentMethod.COD,
+        )
+        OrderItem.objects.create(
+            order=self.order,
+            product=self.product,
+            product_name_en=self.product.name_en,
+            product_name_ar=self.product.name_ar,
+            unit_label_en=self.unit.symbol_en,
+            unit_label_ar=self.unit.symbol_ar,
+            unit_price=Decimal("45.00"),
+            quantity=2,
+            line_total=Decimal("90.00"),
+        )
+
+    def test_shared_label_helper_preserves_codes_and_localizes_en_ar(self):
+        from apps.core.labels import (
+            get_order_status_choices,
+            get_order_status_label,
+            get_payment_method_label,
+            get_staff_role_choices,
+            get_staff_role_label,
+        )
+
+        self.assertEqual(get_order_status_label("pending", lang="en"), "Pending Confirmation")
+        self.assertEqual(get_order_status_label("pending", lang="ar"), "قيد التأكيد")
+        self.assertEqual(get_order_status_label("out_for_delivery", lang="ar"), "جاري التوصيل")
+        self.assertEqual(get_payment_method_label("cod", lang="en"), "Cash on Delivery")
+        self.assertEqual(get_payment_method_label("cod", lang="ar"), "الدفع عند الاستلام")
+        self.assertEqual(get_staff_role_label("super_admin", lang="en"), "Super Admin")
+        self.assertEqual(get_staff_role_label("super_admin", lang="ar"), "مدير عام")
+        self.assertEqual(get_staff_role_label("admin", lang="ar"), "مشرف")
+        self.assertEqual(get_staff_role_label("assistant", lang="ar"), "مساعد")
+
+        ar_statuses = get_order_status_choices(lang="ar")
+        self.assertEqual([code for code, _ in ar_statuses], ["pending", "confirmed", "out_for_delivery", "delivered", "cancelled"])
+        ar_roles = get_staff_role_choices(lang="ar")
+        self.assertEqual([code for code, _ in ar_roles], ["super_admin", "admin", "assistant"])
+
+    def test_dashboard_labels_forms_filters_and_whatsapp_in_ar_and_en(self):
+        from urllib.parse import quote
+
+        self.client.force_login(self.super_user)
+
+        # Arabic dashboard overview, orders list (+ status filter param), order detail (+ WhatsApp), customer detail, team list & form
+        ar_over = self.client.get("/ar/dashboard/", HTTP_HOST="localhost")
+        self.assertContains(ar_over, "مدير عام")
+        self.assertContains(ar_over, "جاري التوصيل")
+        self.assertNotContains(ar_over, "Out for Delivery")
+
+        ar_orders = self.client.get("/ar/dashboard/orders/?status=out_for_delivery", HTTP_HOST="localhost")
+        self.assertEqual(ar_orders.status_code, 200)
+        self.assertContains(ar_orders, "قيد التأكيد")
+        self.assertContains(ar_orders, "جاري التوصيل")
+        self.assertContains(ar_orders, "الدفع عند الاستلام")
+        self.assertNotContains(ar_orders, "Cash on Delivery")
+        self.assertNotContains(ar_orders, "Pending Confirmation")
+
+        ar_od = self.client.get(f"/ar/dashboard/orders/{self.order.pk}/", HTTP_HOST="localhost")
+        self.assertContains(ar_od, "جاري التوصيل")
+        self.assertContains(ar_od, "الدفع عند الاستلام")
+        self.assertIn(quote("جاري التوصيل"), ar_od.context["customer_whatsapp_url"])
+        self.assertIn(quote("الدفع عند الاستلام"), ar_od.context["customer_whatsapp_url"])
+
+        ar_cust = self.client.get(f"/ar/dashboard/customers/{self.customer.pk}/", HTTP_HOST="localhost")
+        self.assertContains(ar_cust, "جاري التوصيل")
+        self.assertNotContains(ar_cust, "Out for Delivery")
+
+        ar_team = self.client.get("/ar/dashboard/team/?role=assistant", HTTP_HOST="localhost")
+        self.assertContains(ar_team, "مدير عام")
+        self.assertContains(ar_team, "مشرف")
+        self.assertContains(ar_team, "مساعد")
+        self.assertNotContains(ar_team, "Assistant")
+
+        ar_team_form = self.client.get("/ar/dashboard/team/create/", HTTP_HOST="localhost")
+        self.assertContains(ar_team_form, '<option value="super_admin">مدير عام</option>')
+        self.assertContains(ar_team_form, '<option value="assistant">مساعد</option>')
+
+        # English dashboard keeps English labels intact
+        en_orders = self.client.get("/en/dashboard/orders/?status=out_for_delivery", HTTP_HOST="localhost")
+        self.assertContains(en_orders, "Super Admin")
+        self.assertContains(en_orders, "Pending Confirmation")
+        self.assertContains(en_orders, "Out for Delivery")
+        self.assertContains(en_orders, "Cash on Delivery")
+
+        en_team = self.client.get("/en/dashboard/team/?role=assistant", HTTP_HOST="localhost")
+        self.assertContains(en_team, "Assistant")
+        self.assertNotContains(en_team, "مساعد")
+
+    def test_storefront_account_whatsapp_and_emails_in_ar_and_en(self):
+        from urllib.parse import quote
+        from django.core import mail
+        from django.core.cache import cache
+
+        cache.clear()
+        self.client.force_login(self.customer.user)
+
+        # Arabic customer account + order detail + WhatsApp + order confirmation + checkout
+        ar_acc = self.client.get("/ar/account/", HTTP_HOST="localhost")
+        self.assertContains(ar_acc, "جاري التوصيل")
+
+        ar_ord = self.client.get(f"/ar/account/orders/{self.order.order_number}/", HTTP_HOST="localhost")
+        self.assertContains(ar_ord, "جاري التوصيل")
+        self.assertContains(ar_ord, "الدفع عند الاستلام")
+        self.assertIn(quote("جاري التوصيل"), ar_ord.context["whatsapp_url"])
+
+        ar_conf = self.client.get(f"/ar/order/{self.order.order_number}/", HTTP_HOST="localhost")
+        self.assertContains(ar_conf, "الدفع عند الاستلام")
+        self.assertIn(quote("الدفع عند الاستلام"), ar_conf.context["whatsapp_url"])
+
+        self.client.post(f"/ar/cart/add/{self.product.pk}/", {"quantity": 1}, HTTP_HOST="localhost")
+        ar_chk = self.client.get("/ar/checkout/", HTTP_HOST="localhost")
+        self.assertContains(ar_chk, "الدفع عند الاستلام")
+        self.assertNotContains(ar_chk, "(Cash on Delivery)")
+
+        # English counterparts remain English
+        en_ord = self.client.get(f"/en/account/orders/{self.order.order_number}/", HTTP_HOST="localhost")
+        self.assertContains(en_ord, "Out for Delivery")
+        self.assertContains(en_ord, "Cash on Delivery")
+        self.assertIn(quote("Out for Delivery"), en_ord.context["whatsapp_url"])
+
+        # Bilingual password reset emails
+        mail.outbox.clear()
+        self.client.logout()
+        self.client.post("/ar/account/password-reset/", {"email": "i18n_buyer@example.com"}, HTTP_HOST="localhost")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("إعادة تعيين كلمة المرور", mail.outbox[0].subject)
+        self.assertIn("فريق مزرعة ليلى", mail.outbox[0].body)
+
+        cache.clear()
+        self.client.post("/en/account/password-reset/", {"email": "i18n_buyer@example.com"}, HTTP_HOST="localhost")
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn("Password Reset", mail.outbox[1].subject)
+        self.assertIn("Layla Farm Team", mail.outbox[1].body)

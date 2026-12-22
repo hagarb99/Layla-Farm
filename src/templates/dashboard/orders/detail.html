@@ -6,7 +6,7 @@
   <div>
     <div class="d-flex align-items-center gap-2 mb-1">
       <h1 class="h3 fw-bold lf-text-deep mb-0">{{ order.order_number }}</h1>
-      <span class="lf-status-pill lf-status-{{ order.status }}">{{ order.get_status_display }}</span>
+      {% include "components/order_status_pill.html" with order=order %}
     </div>
     <small class="lf-text-muted">{{ order.created_at }}</small>
   </div>
@@ -93,7 +93,7 @@
           </tbody>
           <tfoot>
             <tr class="lf-bg-sand-light fw-bold">
-              <td colspan="3" class="p-3">{% if IS_AR %}الإجمالي الكلي (الدفع عند الاستلام){% else %}Total (Cash on Delivery){% endif %}</td>
+              <td colspan="3" class="p-3">{% if IS_AR %}الإجمالي الكلي ({{ order.payment_method|payment_method_label }}){% else %}Total ({{ order.payment_method|payment_method_label }}){% endif %}</td>
               <td class="p-3 lf-text-forest fs-5">{{ order.total_amount|currency }}</td>
             </tr>
           </tfoot>
@@ -112,7 +112,7 @@
           {{ form.status }}
           <small class="lf-text-muted d-block mt-2">
             {% if IS_AR %}
-              تغيير الحالة إلى "Cancelled" يُعيد الكمية للمخزون تلقائيًا.
+              تغيير الحالة إلى "ملغي" يُعيد الكمية للمخزون تلقائيًا.
             {% else %}
               Setting status to Cancelled automatically restores product stock.
             {% endif %}

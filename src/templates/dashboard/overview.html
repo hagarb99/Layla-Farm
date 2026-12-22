@@ -127,7 +127,7 @@
             <td data-label="{% if IS_AR %}الهاتف{% else %}Phone{% endif %}" class="lf-text-muted">{{ order.customer_phone }}</td>
             <td data-label="{% if IS_AR %}الإجمالي{% else %}Total{% endif %}" class="fw-bold">{{ order.total_amount|currency }}</td>
             <td data-label="{% if IS_AR %}الحالة{% else %}Status{% endif %}">
-              <span class="lf-status-pill lf-status-{{ order.status }}">{{ order.get_status_display }}</span>
+              {% include "components/order_status_pill.html" with order=order %}
             </td>
             <td data-label="{% if IS_AR %}إجراء{% else %}Action{% endif %}" class="text-end">
               <a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm lf-btn-outline px-3">

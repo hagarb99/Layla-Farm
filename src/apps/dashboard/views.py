@@ -22,6 +22,12 @@ from apps.accounts.services import (
     update_team_member,
 )
 from apps.catalog.models import Category, MeasurementUnit, Product
+from apps.core.labels import (
+    get_order_status_choices,
+    get_order_status_label,
+    get_payment_method_label,
+    get_staff_role_choices,
+)
 from apps.core.pagination import paginate_queryset
 from apps.orders.models import Order
 from apps.orders.services import OrderDomainError, update_order_status
@@ -359,7 +365,7 @@ def order_list(request):
             "page_range": page_range,
             "status_filter": status_filter,
             "search_query": search_query,
-            "status_choices": Order.Status.choices,
+            "status_choices": get_order_status_choices(),
         },
     )
 
@@ -388,15 +394,19 @@ def order_detail(request, pk):
             messages.error(request, str(exc))
 
     wa_phone = _clean_whatsapp_phone(order.customer_phone)
-    if _is_arabic():
+    is_ar = _is_arabic()
+    lang_code = "ar" if is_ar else "en"
+    status_label = get_order_status_label(order.status, lang=lang_code)
+    payment_label = get_payment_method_label(order.payment_method, lang=lang_code)
+    if is_ar:
         wa_msg = (
             f"مرحبًا {order.customer_name}، نتواصل معك من مزرعة ليلى لتأكيد طلبك "
-            f"رقم {order.order_number} بقيمة {order.total_amount} ج.م."
+            f"رقم {order.order_number} ({status_label} · {payment_label}) بقيمة {order.total_amount} ج.م."
         )
     else:
         wa_msg = (
             f"Hello {order.customer_name}, contacting you from Layla Farm to confirm your order "
-            f"#{order.order_number} ({order.total_amount} EGP)."
+            f"#{order.order_number} ({status_label} · {payment_label}, {order.total_amount} EGP)."
         )
     customer_whatsapp_url = f"https://wa.me/{wa_phone}?text={quote(wa_msg)}" if wa_phone else ""
 
@@ -434,6 +444,7 @@ def team_list(request):
             "page_obj": page_obj,
             "page_range": page_range,
             "role_filter": role_filter,
+            "role_choices": get_staff_role_choices(),
         },
     )
 

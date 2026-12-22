@@ -11,6 +11,7 @@ from django.utils.translation import get_language
 
 from apps.accounts.models import MODULE_PERMISSION_FIELDS, AdminProfile
 from apps.catalog.models import Category, MeasurementUnit, Product
+from apps.core.labels import get_order_status_choices, get_staff_role_choices
 from apps.orders.models import Order
 
 User = get_user_model()
@@ -150,6 +151,10 @@ class OrderStatusForm(forms.Form):
         widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["status"].choices = get_order_status_choices()
+
 
 class _BaseTeamMemberForm(forms.Form):
     """Shared role and module-permission fields constrained by actor's RBAC tier."""
@@ -191,9 +196,7 @@ class _BaseTeamMemberForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.actor_profile = actor_profile
         allowed_roles = set(actor_profile.manageable_roles())
-        self.fields["role"].choices = [
-            (val, label) for val, label in AdminProfile.Role.choices if val in allowed_roles
-        ]
+        self.fields["role"].choices = get_staff_role_choices(allowed_roles=allowed_roles)
 
         actor_perms = actor_profile.granted_module_permissions()
         self.disabled_perm_fields = set()

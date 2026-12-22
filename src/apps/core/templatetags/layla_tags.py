@@ -1,6 +1,14 @@
 from django import template
 from django.utils.translation import get_language
 
+from apps.core.labels import (
+    get_order_status_icon,
+    get_order_status_label,
+    get_payment_method_label,
+    get_staff_role_badge_class,
+    get_staff_role_label,
+)
+
 register = template.Library()
 
 
@@ -26,3 +34,33 @@ def currency(amount):
     lang = get_language() or "en"
     label = "ج.م" if lang.startswith("ar") else "EGP"
     return f"{amount:.2f} {label}"
+
+
+@register.filter
+def order_status_label(status_code):
+    """Return localized display label for an Order.Status value."""
+    return get_order_status_label(status_code)
+
+
+@register.filter
+def order_status_icon(status_code):
+    """Return Bootstrap Icon class for an Order.Status value."""
+    return get_order_status_icon(status_code)
+
+
+@register.filter
+def payment_method_label(method_code):
+    """Return localized display label for an Order.PaymentMethod value."""
+    return get_payment_method_label(method_code)
+
+
+@register.filter
+def staff_role_label(role_code):
+    """Return localized display label for an AdminProfile.Role value."""
+    return get_staff_role_label(role_code)
+
+
+@register.filter
+def staff_role_badge_class(role_code):
+    """Return CSS badge modifier class for an AdminProfile.Role value."""
+    return get_staff_role_badge_class(role_code)

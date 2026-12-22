@@ -73,7 +73,7 @@
               </tbody>
               <tfoot>
                 <tr class="fw-bold lf-bg-sand-light">
-                  <td colspan="2" class="p-3">{% if IS_AR %}الإجمالي (الدفع عند الاستلام){% else %}Total (Cash on Delivery){% endif %}</td>
+                  <td colspan="2" class="p-3">{% if IS_AR %}الإجمالي ({{ order.payment_method|payment_method_label }}){% else %}Total ({{ order.payment_method|payment_method_label }}){% endif %}</td>
                   <td class="p-3 lf-text-forest fs-5">{{ order.total_amount|currency }}</td>
                 </tr>
               </tfoot>

@@ -23,6 +23,7 @@ from apps.accounts.security import (
     login_preserving_cart,
     record_failed_login,
 )
+from apps.core.labels import get_order_status_label, get_payment_method_label
 from apps.core.pagination import paginate_queryset
 from apps.orders.models import Order
 
@@ -361,16 +362,19 @@ def account_order_detail(request, order_number):
         customer=request.user,
     )
     is_ar = _is_arabic()
+    lang_code = "ar" if is_ar else "en"
+    status_label = get_order_status_label(order.status, lang=lang_code)
+    payment_label = get_payment_method_label(order.payment_method, lang=lang_code)
     whatsapp_number = getattr(settings, "LAYLA_WHATSAPP_NUMBER", "201061015541")
     if is_ar:
         wa_text = (
             f"مرحبًا مزرعة ليلى، أستفسر بخصوص طلبي رقم {order.order_number} "
-            f"بقيمة {order.total_amount} ج.م."
+            f"({status_label} · {payment_label}) بقيمة {order.total_amount} ج.م."
         )
     else:
         wa_text = (
             f"Hello Layla Farm, regarding my order #{order.order_number} "
-            f"for {order.total_amount} EGP."
+            f"({status_label} · {payment_label}) for {order.total_amount} EGP."
         )
     whatsapp_url = f"https://wa.me/{whatsapp_number}?text={quote(wa_text)}"
 

@@ -55,10 +55,10 @@
             <td data-label="{% if IS_AR %}رقم الطلب{% else %}Order #{% endif %}" class="fw-bold lf-text-forest">{{ order.order_number }}</td>
             <td data-label="{% if IS_AR %}العميل{% else %}Customer{% endif %}">{{ order.customer_name }}</td>
             <td data-label="{% if IS_AR %}الهاتف{% else %}Phone{% endif %}" class="lf-text-muted">{{ order.customer_phone }}</td>
-            <td data-label="{% if IS_AR %}الدفع{% else %}Payment{% endif %}"><span class="badge lf-bg-sand-light lf-text-deep rounded-pill px-3 py-1">{{ order.get_payment_method_display }}</span></td>
+            <td data-label="{% if IS_AR %}الدفع{% else %}Payment{% endif %}"><span class="badge lf-bg-sand-light lf-text-deep rounded-pill px-3 py-1">{{ order.payment_method|payment_method_label }}</span></td>
             <td data-label="{% if IS_AR %}الإجمالي{% else %}Total{% endif %}" class="fw-bold">{{ order.total_amount|currency }}</td>
             <td data-label="{% if IS_AR %}الحالة{% else %}Status{% endif %}">
-              <span class="lf-status-pill lf-status-{{ order.status }}">{{ order.get_status_display }}</span>
+              {% include "components/order_status_pill.html" with order=order %}
             </td>
             <td data-label="{% if IS_AR %}إدارة{% else %}Manage{% endif %}" class="text-end">
               <a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm lf-btn-outline px-3">

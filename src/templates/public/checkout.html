@@ -107,7 +107,7 @@
                   <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="fw-bold lf-text-deep">
                       <i class="bi bi-cash-coin me-1"></i>
-                      {% if IS_AR %}الدفع نقدًا عند الاستلام (Cash on Delivery){% else %}Cash on Delivery{% endif %}
+                      {{ "cod"|payment_method_label }}
                     </span>
                     <span class="badge lf-badge-leaf">{% if IS_AR %}متاح{% else %}Selected{% endif %}</span>
                   </div>
