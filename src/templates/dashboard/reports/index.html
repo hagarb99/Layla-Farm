@@ -1,0 +1,481 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block title %}
+{% if IS_AR %}تقارير المتجر | لوحة التحكم{% else %}Store Reports | Admin Dashboard{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold lf-text-deep mb-1">{% if IS_AR %}تقارير المتجر{% else %}Store Reports{% endif %}</h1>
+    <p class="small lf-text-muted mb-0">
+      {% if IS_AR %}
+        الفترة النشطة: <strong class="lf-text-deep">{{ period.label_ar }}</strong> (توقيت القاهرة · Africa/Cairo)
+      {% else %}
+        Active period: <strong class="lf-text-deep">{{ period.label_en }}</strong> (Africa/Cairo timezone)
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a href="?mode=daily&threshold={{ report.low_stock_threshold }}" class="btn btn-sm lf-btn-outline px-3">
+      <i class="bi bi-calendar-event"></i>
+      <span>{% if IS_AR %}اليوم{% else %}Today{% endif %}</span>
+    </a>
+  </div>
+</div>
+
+<!-- Filter Toolbar (Daily / Monthly + Date / Month + Low-Stock Threshold) -->
+<div class="lf-surface p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end" id="lfReportFilterForm">
+    <div class="col-12 col-md-auto">
+      <label class="form-label small fw-semibold lf-text-muted mb-1 d-block">
+        {% if IS_AR %}نوع التقرير{% else %}Report View{% endif %}
+      </label>
+      <div class="btn-group w-100 lf-report-mode-toggle" role="group" aria-label="{% if IS_AR %}نوع التقرير{% else %}Report view mode{% endif %}">
+        <input type="radio" class="btn-check" name="mode" id="lfModeDaily" value="daily" {% if period.mode == 'daily' %}checked{% endif %}>
+        <label class="btn btn-sm {% if period.mode == 'daily' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3" for="lfModeDaily">
+          {% if IS_AR %}يومي{% else %}Daily{% endif %}
+        </label>
+
+        <input type="radio" class="btn-check" name="mode" id="lfModeMonthly" value="monthly" {% if period.mode == 'monthly' %}checked{% endif %}>
+        <label class="btn btn-sm {% if period.mode == 'monthly' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3" for="lfModeMonthly">
+          {% if IS_AR %}شهري{% else %}Monthly{% endif %}
+        </label>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-3 {% if period.mode != 'daily' %}d-none{% endif %}" id="lfDailyDateWrap">
+      <label class="form-label small fw-semibold lf-text-muted mb-1" for="lfReportDate">
+        {% if IS_AR %}التاريخ{% else %}Date{% endif %}
+      </label>
+      <input type="date" name="date" id="lfReportDate" value="{{ period.date_str }}" class="form-control form-control-sm" style="min-height: 38px;">
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-3 {% if period.mode != 'monthly' %}d-none{% endif %}" id="lfMonthlyDateWrap">
+      <label class="form-label small fw-semibold lf-text-muted mb-1" for="lfReportMonth">
+        {% if IS_AR %}الشهر{% else %}Month{% endif %}
+      </label>
+      <input type="month" name="month" id="lfReportMonth" value="{{ period.month_str }}" class="form-control form-control-sm" style="min-height: 38px;">
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-2">
+      <label class="form-label small fw-semibold lf-text-muted mb-1" for="lfStockThreshold">
+        {% if IS_AR %}تنبيه المخزون (≤){% else %}Low-Stock Alert (≤){% endif %}
+      </label>
+      <input type="number" name="threshold" id="lfStockThreshold" value="{{ report.low_stock_threshold }}" min="0" class="form-control form-control-sm" style="min-height: 38px;">
+    </div>
+
+    <div class="col-12 col-md-auto d-flex gap-2">
+      <button type="submit" class="btn btn-sm lf-btn-primary px-4 flex-grow-1" style="min-height: 38px;">
+        <i class="bi bi-funnel"></i>
+        <span>{% if IS_AR %}عرض التقرير{% else %}Apply{% endif %}</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Summary Cards -->
+<div class="lf-admin-bento mb-4">
+  <div class="lf-stat-tile is-amber p-3" style="grid-column: span 12;">
+    <div class="row g-3 align-items-center">
+      <!-- Delivered Revenue (by delivery date) -->
+      <div class="col-12 col-md-4">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="small lf-text-muted fw-semibold">
+              {% if IS_AR %}الإيرادات (الطلبات المسلمة فقط){% else %}Delivered Revenue{% endif %}
+            </div>
+            <div class="fs-2 fw-bold lf-text-forest">{{ report.summary.revenue_total|currency }}</div>
+            <div class="small lf-text-muted mt-1">
+              <i class="bi bi-calendar-check me-1"></i>
+              {% if IS_AR %}
+                محسوبة <strong>حسب تاريخ التسليم</strong> ({{ report.summary.delivered_revenue_count }} طلب مسلم)
+              {% else %}
+                Calculated <strong>by delivery date</strong> ({{ report.summary.delivered_revenue_count }} delivered order(s))
+              {% endif %}
+            </div>
+          </div>
+          <div class="lf-icon-chip is-amber flex-shrink-0"><i class="bi bi-cash-coin"></i></div>
+        </div>
+      </div>
+
+      <!-- Order Counts by Status (by order creation date) -->
+      <div class="col-12 col-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="small lf-text-muted fw-semibold">
+            {% if IS_AR %}
+              الطلبات حسب الحالة — <strong>حسب تاريخ إنشاء الطلب</strong>
+            {% else %}
+              Orders by Status — <strong>by order date</strong>
+            {% endif %}
+          </div>
+          <span class="badge lf-bg-sand lf-text-deep rounded-pill px-3 py-1 fw-bold">
+            {% if IS_AR %}الإجمالي: {{ report.summary.total_orders }}{% else %}Total: {{ report.summary.total_orders }}{% endif %}
+          </span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for st in status_rows %}
+            <span class="lf-status-pill is-{{ st.code }} lf-status-{{ st.code }}">
+              <i class="bi {{ st.icon }}" aria-hidden="true"></i>
+              <span>{{ st.label }}: <strong>{{ st.count }}</strong></span>
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Current Stock Alert Summary -->
+      <div class="col-12 col-md-3">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="small lf-text-muted fw-semibold">
+              {% if IS_AR %}تنبيهات المخزون الحالي{% else %}Current Stock Alerts{% endif %}
+            </div>
+            <div class="d-flex align-items-baseline gap-3 mt-1">
+              <div>
+                <span class="fs-3 fw-bold text-danger">{{ report.stock.out_of_stock_count }}</span>
+                <span class="small lf-text-muted">{% if IS_AR %}نافذ{% else %}Out{% endif %}</span>
+              </div>
+              <div>
+                <span class="fs-3 fw-bold text-warning">{{ report.stock.low_stock_count }}</span>
+                <span class="small lf-text-muted">{% if IS_AR %}منخفض{% else %}Low{% endif %}</span>
+              </div>
+            </div>
+            <div class="small lf-text-muted mt-1">
+              {% if IS_AR %}حالة حالية (لا تتأثر بالتاريخ){% else %}Live snapshot (ignores date){% endif %}
+            </div>
+          </div>
+          <div class="lf-icon-chip is-danger flex-shrink-0"><i class="bi bi-exclamation-triangle"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Top Products: Chart.js + Ranked Table -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-5">
+    <div class="lf-surface p-4 h-100">
+      <div class="mb-3">
+        <h2 class="h6 fw-bold lf-text-deep mb-1">
+          {% if IS_AR %}الرسم البياني لأكثر المنتجات طلبًا{% else %}Top Products Chart{% endif %}
+        </h2>
+        <div class="small lf-text-muted">
+          {% if IS_AR %}
+            مرتب حسب عدد الطلبات (بتاريخ الطلب · يستثني الطلبات الملغاة)
+          {% else %}
+            Ranked by order count (by order date · excludes Cancelled)
+          {% endif %}
+        </div>
+      </div>
+
+      {% if report.top_products %}
+        <div style="position: relative; height: 290px;">
+          <canvas id="lfTopProductsChart" aria-label="{% if IS_AR %}أكثر المنتجات طلبًا{% else %}Top products chart{% endif %}"></canvas>
+        </div>
+      {% else %}
+        <div class="text-center py-5">
+          <div class="lf-icon-chip mx-auto mb-3"><i class="bi bi-bar-chart"></i></div>
+          <div class="fw-semibold lf-text-deep mb-1">
+            {% if IS_AR %}لا توجد مبيعات منتجات في هذه الفترة{% else %}No product orders in this period{% endif %}
+          </div>
+          <p class="small lf-text-muted mb-0">
+            {% if IS_AR %}جرّب اختيار تاريخ أو شهر آخر لعرض الرسم البياني.{% else %}Try selecting a different date or month to inspect product trends.{% endif %}
+          </p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-7">
+    <div class="lf-table-card h-100">
+      <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h2 class="h6 fw-bold lf-text-deep mb-0">
+            {% if IS_AR %}أكثر المنتجات طلبًا{% else %}Top Products{% endif %}
+          </h2>
+          <div class="small lf-text-muted">
+            {% if IS_AR %}
+              مرتبة بعدد الطلبات (بتاريخ الطلب · بدون الملغاة)
+            {% else %}
+              Ranked by orders (by order date · excludes Cancelled)
+            {% endif %}
+          </div>
+        </div>
+        <span class="badge lf-bg-sand-light lf-text-deep rounded-pill px-3 py-1">
+          {{ report.top_products|length }}
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table lf-admin-table align-middle">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>{% if IS_AR %}المنتج{% else %}Product{% endif %}</th>
+              <th>{% if IS_AR %}الطلبات{% else %}Orders{% endif %}</th>
+              <th>{% if IS_AR %}الكمية{% else %}Qty{% endif %}</th>
+              <th>{% if IS_AR %}القيمة{% else %}Amount{% endif %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in report.top_products %}
+              <tr>
+                <td data-label="#" class="small lf-text-muted fw-bold">{{ forloop.counter }}</td>
+                <td data-label="{% if IS_AR %}المنتج{% else %}Product{% endif %}" class="fw-semibold lf-text-deep">
+                  {% if IS_AR %}{{ item.name_ar|default:item.name_en }}{% else %}{{ item.name_en }}{% endif %}
+                </td>
+                <td data-label="{% if IS_AR %}الطلبات{% else %}Orders{% endif %}" class="fw-bold lf-text-forest">{{ item.order_count }}</td>
+                <td data-label="{% if IS_AR %}الكمية{% else %}Qty{% endif %}">
+                  {{ item.total_quantity }}
+                  <span class="small lf-text-muted">{% if IS_AR %}{{ item.unit_ar }}{% else %}{{ item.unit_en }}{% endif %}</span>
+                </td>
+                <td data-label="{% if IS_AR %}القيمة{% else %}Amount{% endif %}" class="fw-bold">{{ item.total_amount|currency }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center py-5 lf-text-muted">
+                  <i class="bi bi-basket2 d-block fs-3 mb-2 opacity-50"></i>
+                  {% if IS_AR %}لا توجد منتجات مطلوبة في هذه الفترة.{% else %}No products ordered during the selected period.{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Top Customers (including guests, grouped by normalized phone) -->
+<div class="lf-table-card mb-4">
+  <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="h6 fw-bold lf-text-deep mb-0">
+        {% if IS_AR %}أكثر العملاء طلبًا (شامل الضيوف){% else %}Top Customers (Including Guests){% endif %}
+      </h2>
+      <div class="small lf-text-muted">
+        {% if IS_AR %}
+          مجمعة حسب رقم الهاتف الموحّد · عدد الطلبات بتاريخ الإنشاء (بدون الملغاة) · المبلغ المدفوع من الطلبات المسلمة حسب تاريخ التسليم
+        {% else %}
+          Grouped by normalized phone · Order count by order date (excludes Cancelled) · Paid amount from Delivered orders by delivery date
+        {% endif %}
+      </div>
+    </div>
+    <span class="badge lf-bg-sand-light lf-text-deep rounded-pill px-3 py-1">
+      {{ report.top_customers|length }}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{% if IS_AR %}العميل{% else %}Customer{% endif %}</th>
+          <th>{% if IS_AR %}الهاتف الموحّد{% else %}Normalized Phone{% endif %}</th>
+          <th>{% if IS_AR %}النوع{% else %}Type{% endif %}</th>
+          <th>{% if IS_AR %}عدد الطلبات{% else %}Orders{% endif %}</th>
+          <th>{% if IS_AR %}المدفوع (المسلمة){% else %}Paid (Delivered){% endif %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cust in report.top_customers %}
+          <tr>
+            <td data-label="#" class="small lf-text-muted fw-bold">{{ forloop.counter }}</td>
+            <td data-label="{% if IS_AR %}العميل{% else %}Customer{% endif %}" class="fw-semibold lf-text-deep">
+              {% if cust.is_registered and cust.customer_profile_id and can_view_customers %}
+                <a href="{% url 'dashboard:customer_detail' cust.customer_profile_id %}" class="text-decoration-none lf-text-deep">
+                  {{ cust.display_name }}
+                </a>
+              {% else %}
+                {{ cust.display_name }}
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}الهاتف الموحّد{% else %}Normalized Phone{% endif %}" class="small lf-text-muted" dir="ltr">
+              {{ cust.normalized_phone }}
+            </td>
+            <td data-label="{% if IS_AR %}النوع{% else %}Type{% endif %}">
+              {% if cust.is_registered %}
+                <span class="badge lf-bg-sand lf-text-deep rounded-pill px-3 py-1">
+                  {% if IS_AR %}عميل مسجل{% else %}Registered{% endif %}
+                </span>
+              {% else %}
+                <span class="badge bg-light text-secondary border rounded-pill px-3 py-1">
+                  {% if IS_AR %}ضيف{% else %}Guest{% endif %}
+                </span>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}عدد الطلبات{% else %}Orders{% endif %}" class="fw-bold lf-text-forest">{{ cust.orders_count }}</td>
+            <td data-label="{% if IS_AR %}المدفوع (المسلمة){% else %}Paid (Delivered){% endif %}" class="fw-bold">{{ cust.paid_amount|currency }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 lf-text-muted">
+              <i class="bi bi-people d-block fs-3 mb-2 opacity-50"></i>
+              {% if IS_AR %}لا توجد طلبات عملاء في هذه الفترة.{% else %}No customer or guest orders in this period.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Current Stock Levels & Low-Stock Alerts (unaffected by date filter) -->
+<div class="lf-table-card">
+  <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="h6 fw-bold lf-text-deep mb-0">
+        {% if IS_AR %}مستويات المخزون وتنبيهات النفاد{% else %}Current Stock Levels & Low-Stock Alerts{% endif %}
+      </h2>
+      <div class="small lf-text-muted">
+        <i class="bi bi-info-circle me-1"></i>
+        {% if IS_AR %}
+          يعرض هذا الجدول <strong>المخزون الحالي الآن ولا يتأثر بفلتر التاريخ</strong> (حد التنبيه الحالي: ≤ {{ report.low_stock_threshold }})
+        {% else %}
+          Displays <strong>current live inventory — unaffected by the date filter</strong> (low-stock threshold: ≤ {{ report.low_stock_threshold }})
+        {% endif %}
+      </div>
+    </div>
+    <span class="badge lf-bg-sand-light lf-text-deep rounded-pill px-3 py-1">
+      {{ report.stock.total_products }}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% if IS_AR %}المنتج{% else %}Product{% endif %}</th>
+          <th>{% if IS_AR %}القسم{% else %}Category{% endif %}</th>
+          <th>{% if IS_AR %}السعر{% else %}Price{% endif %}</th>
+          <th>{% if IS_AR %}المخزون الحالي{% else %}Current Stock{% endif %}</th>
+          <th>{% if IS_AR %}حالة التنبيه{% else %}Alert Status{% endif %}</th>
+          {% if can_manage_products %}<th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in report.stock.all_products %}
+          <tr>
+            <td data-label="{% if IS_AR %}المنتج{% else %}Product{% endif %}" class="fw-semibold lf-text-deep">
+              {% if IS_AR %}{{ prod.name_ar|default:prod.name_en }}{% else %}{{ prod.name_en }}{% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}القسم{% else %}Category{% endif %}" class="small lf-text-muted">
+              {% if IS_AR %}{{ prod.category_ar }}{% else %}{{ prod.category_en }}{% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}السعر{% else %}Price{% endif %}" class="small">{{ prod.price|currency }}</td>
+            <td data-label="{% if IS_AR %}المخزون الحالي{% else %}Current Stock{% endif %}" class="fw-bold">
+              {{ prod.stock_quantity }}
+              <span class="small lf-text-muted fw-normal">{% if IS_AR %}{{ prod.unit_ar }}{% else %}{{ prod.unit_en }}{% endif %}</span>
+            </td>
+            <td data-label="{% if IS_AR %}حالة التنبيه{% else %}Alert Status{% endif %}">
+              {% if prod.alert_level == "out_of_stock" %}
+                <span class="lf-status-pill lf-status-cancelled">
+                  <i class="bi bi-x-circle"></i>
+                  <span>{% if IS_AR %}نفذت الكمية{% else %}Out of Stock{% endif %}</span>
+                </span>
+              {% elif prod.alert_level == "low_stock" %}
+                <span class="lf-status-pill lf-status-pending">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  <span>{% if IS_AR %}مخزون منخفض{% else %}Low Stock{% endif %}</span>
+                </span>
+              {% else %}
+                <span class="lf-status-pill lf-status-confirmed">
+                  <i class="bi bi-check2-circle"></i>
+                  <span>{% if IS_AR %}متوفر{% else %}In Stock{% endif %}</span>
+                </span>
+              {% endif %}
+            </td>
+            {% if can_manage_products %}
+            <td data-label="{% if IS_AR %}تعديل{% else %}Edit{% endif %}" class="text-end">
+              <a href="{% url 'dashboard:product_edit' prod.id %}" class="btn btn-sm lf-btn-outline px-3">
+                {% if IS_AR %}تحديث{% else %}Update{% endif %}
+              </a>
+            </td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{% if can_manage_products %}6{% else %}5{% endif %}" class="text-center py-5 lf-text-muted">
+              <i class="bi bi-box-seam d-block fs-3 mb-2 opacity-50"></i>
+              {% if IS_AR %}لا توجد منتجات مسجلة في الكتالوج بعد.{% else %}No catalog products available yet.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ top_products_chart_data|json_script:"lfTopProductsChartData" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer crossorigin="anonymous"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Toggle date vs month picker when switching Daily / Monthly radio
+  const dailyRadio = document.getElementById("lfModeDaily");
+  const monthlyRadio = document.getElementById("lfModeMonthly");
+  const dailyWrap = document.getElementById("lfDailyDateWrap");
+  const monthlyWrap = document.getElementById("lfMonthlyDateWrap");
+  const syncModeInputs = () => {
+    if (!dailyRadio || !monthlyRadio) return;
+    const isMonthly = monthlyRadio.checked;
+    dailyWrap?.classList.toggle("d-none", isMonthly);
+    monthlyWrap?.classList.toggle("d-none", !isMonthly);
+  };
+  dailyRadio?.addEventListener("change", syncModeInputs);
+  monthlyRadio?.addEventListener("change", syncModeInputs);
+
+  // Render Top Products Chart.js bar chart
+  const canvas = document.getElementById("lfTopProductsChart");
+  const dataEl = document.getElementById("lfTopProductsChartData");
+  if (canvas && dataEl && window.Chart) {
+    const payload = JSON.parse(dataEl.textContent || "{}");
+    if (Array.isArray(payload.labels) && payload.labels.length > 0) {
+      const isRtl = document.documentElement.dir === "rtl";
+      new window.Chart(canvas.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: payload.labels,
+          datasets: [
+            {
+              label: payload.ordersLabel || "Orders",
+              data: payload.orders,
+              backgroundColor: "#245B1B",
+              borderRadius: 6,
+            },
+            {
+              label: payload.quantityLabel || "Quantity",
+              data: payload.quantities,
+              backgroundColor: "#E6A01B",
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "top",
+              rtl: isRtl,
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 },
+              position: isRtl ? "right" : "left",
+            },
+          },
+        },
+      });
+    }
+  }
+});
+</script>
+{% endblock %}

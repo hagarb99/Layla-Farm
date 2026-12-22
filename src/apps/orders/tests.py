@@ -281,3 +281,39 @@ class OrderAndStockFlowTests(TestCase):
         )
         preset.refresh_from_db()
         self.assertEqual(preset.delivered_at, custom_dt)
+
+    def test_delivered_at_persists_when_save_called_with_update_fields(self):
+        from datetime import datetime, timezone as dt_tz
+        from unittest import mock
+
+        order = Order.objects.create(
+            customer_name="UpdateFields Buyer",
+            customer_phone="01061015541",
+            delivery_address="Nuweiba",
+            total_amount=Decimal("75.00"),
+            status=Order.Status.PENDING,
+        )
+        self.assertIsNone(order.delivered_at)
+
+        t1 = datetime(2026, 12, 22, 10, 0, 0, tzinfo=dt_tz.utc)
+        t2 = datetime(2026, 12, 23, 14, 0, 0, tzinfo=dt_tz.utc)
+
+        # Save passing ONLY update_fields=["status"] (without "delivered_at") -> must persist delivered_at
+        with mock.patch("django.utils.timezone.now", return_value=t1):
+            order.status = Order.Status.DELIVERED
+            order.save(update_fields=["status"])
+        order.refresh_from_db()
+        self.assertEqual(order.delivered_at, t1)
+
+        # Save passing update_fields=["admin_notes"] while still DELIVERED -> must NOT overwrite delivered_at
+        with mock.patch("django.utils.timezone.now", return_value=t2):
+            order.admin_notes = "Partial update_fields check"
+            order.save(update_fields=["admin_notes"])
+        order.refresh_from_db()
+        self.assertEqual(order.delivered_at, t1)
+
+        # Save passing ONLY update_fields=["status"] leaving DELIVERED -> must clear delivered_at
+        order.status = Order.Status.CONFIRMED
+        order.save(update_fields=["status"])
+        order.refresh_from_db()
+        self.assertIsNone(order.delivered_at)

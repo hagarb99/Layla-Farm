@@ -1273,3 +1273,171 @@ class StoreReportsPhaseR1Tests(TestCase):
         self.assertEqual(rep_th12["low_stock_threshold"], 12)
         self.assertEqual(rep_th12["stock"]["low_stock_count"], 2)
         self.assertEqual(rep_th12["stock"]["healthy_stock_count"], 0)
+
+
+class StoreReportsPhaseR2ViewTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.super_user = User.objects.create_superuser(
+            username="r2_super", email="r2super@example.com", password="StrongPass!123"
+        )
+        self.super_profile = get_admin_profile(self.super_user)
+        self.admin_with = create_team_member(
+            actor_profile=self.super_profile,
+            username="r2_admin_yes",
+            email="r2adminyes@example.com",
+            first_name="Admin",
+            last_name="Reports",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_view_reports": True, "can_view_customers": False},
+        ).user
+        self.admin_without = create_team_member(
+            actor_profile=self.super_profile,
+            username="r2_admin_no",
+            email="r2adminno@example.com",
+            first_name="Admin",
+            last_name="NoRep",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_manage_products": True, "can_view_reports": False},
+        ).user
+        self.asst_with = create_team_member(
+            actor_profile=self.super_profile,
+            username="r2_asst_yes",
+            email="r2asstyes@example.com",
+            first_name="Asst",
+            last_name="Reports",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_view_reports": True},
+        ).user
+        self.asst_without = create_team_member(
+            actor_profile=self.super_profile,
+            username="r2_asst_no",
+            email="r2asstno@example.com",
+            first_name="Asst",
+            last_name="NoRep",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_manage_orders": True, "can_view_reports": False},
+        ).user
+        self.customer = User.objects.create_user(
+            username="r2_cust", email="r2cust@example.com", password="StrongPass!123", is_staff=False
+        )
+
+        self.cat = Category.objects.create(name_en="Greens", name_ar="خضروات")
+        self.unit = MeasurementUnit.objects.create(
+            name_en="Bunch", name_ar="حزمة", symbol_en="bunch", symbol_ar="حزمة"
+        )
+        self.product = Product.objects.create(
+            category=self.cat,
+            unit=self.unit,
+            name_en="Sinai Basil",
+            name_ar="ريحان سيناء",
+            price=Decimal("40.00"),
+            stock_quantity=3,
+            is_active=True,
+        )
+
+    def test_reports_rbac_and_sidebar_visibility(self):
+        en_url = "/en/dashboard/reports/"
+        ar_url = "/ar/dashboard/reports/"
+
+        # Anonymous -> 302 login
+        self.assertEqual(self.client.get(en_url, HTTP_HOST="localhost").status_code, 302)
+
+        # Customer -> 403
+        self.client.force_login(self.customer)
+        self.assertEqual(self.client.get(en_url, HTTP_HOST="localhost").status_code, 403)
+        self.assertEqual(self.client.get(ar_url, HTTP_HOST="localhost").status_code, 403)
+
+        # Admin & Assistant WITHOUT flag -> 403 & no sidebar link
+        for actor in (self.admin_without, self.asst_without):
+            self.client.force_login(actor)
+            over = self.client.get("/en/dashboard/", HTTP_HOST="localhost")
+            self.assertEqual(over.status_code, 200)
+            self.assertNotContains(over, en_url)
+            self.assertEqual(self.client.get(en_url, HTTP_HOST="localhost").status_code, 403)
+            self.assertEqual(self.client.get(ar_url, HTTP_HOST="localhost").status_code, 403)
+
+        # Super Admin, Admin WITH flag, Assistant WITH flag -> 200 & sidebar link visible
+        for actor in (self.super_user, self.admin_with, self.asst_with):
+            self.client.force_login(actor)
+            over = self.client.get("/en/dashboard/", HTTP_HOST="localhost")
+            self.assertContains(over, en_url)
+            self.assertEqual(self.client.get(en_url, HTTP_HOST="localhost").status_code, 200)
+            self.assertEqual(self.client.get(ar_url, HTTP_HOST="localhost").status_code, 200)
+
+    def test_reports_default_cairo_today_invalid_params_empty_states_and_bilingual_content(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from django.utils import timezone
+
+        cairo_today = timezone.now().astimezone(ZoneInfo("Africa/Cairo")).date().isoformat()
+        self.client.force_login(self.super_user)
+
+        # Default renders today in Africa/Cairo with friendly empty states & clarity notices
+        res_en = self.client.get("/en/dashboard/reports/", HTTP_HOST="localhost")
+        self.assertEqual(res_en.status_code, 200)
+        self.assertEqual(res_en.context["period"].mode, "daily")
+        self.assertEqual(res_en.context["period"].date_str, cairo_today)
+        self.assertContains(res_en, "by delivery date")
+        self.assertContains(res_en, "by order date")
+        self.assertContains(res_en, "unaffected by the date filter")
+        self.assertContains(res_en, "No product orders in this period")
+        self.assertContains(res_en, "No customer or guest orders in this period")
+        self.assertContains(res_en, "Low Stock")
+
+        res_ar = self.client.get("/ar/dashboard/reports/", HTTP_HOST="localhost")
+        self.assertEqual(res_ar.status_code, 200)
+        self.assertContains(res_ar, 'dir="rtl"')
+        self.assertContains(res_ar, "حسب تاريخ التسليم")
+        self.assertContains(res_ar, "حسب تاريخ إنشاء الطلب")
+        self.assertContains(res_ar, "لا يتأثر بفلتر التاريخ")
+        self.assertContains(res_ar, "لا توجد مبيعات منتجات في هذه الفترة")
+        self.assertContains(res_ar, "مخزون منخفض")
+
+        # Invalid filter query strings must NEVER cause a 500
+        for bad_qs in (
+            "?mode=bogus&date=not-a-date&month=2026-99&threshold=-5",
+            "?mode=daily&date=2026-02-31&threshold=abc",
+            "?mode=monthly&month=invalid",
+        ):
+            r_bad = self.client.get(f"/en/dashboard/reports/{bad_qs}", HTTP_HOST="localhost")
+            self.assertEqual(r_bad.status_code, 200, bad_qs)
+
+        # Seed a Delivered order in a specific Cairo month and verify chart data + table rows
+        dt_cairo = datetime(2026, 12, 15, 16, 0, 0, tzinfo=ZoneInfo("Africa/Cairo"))
+        o = Order.objects.create(
+            customer_name="Guest Reports",
+            customer_phone="01012345678",
+            delivery_address="Nuweiba",
+            total_amount=Decimal("120.00"),
+            status=Order.Status.DELIVERED,
+            delivered_at=dt_cairo,
+        )
+        Order.objects.filter(pk=o.pk).update(created_at=dt_cairo, delivered_at=dt_cairo)
+        OrderItem.objects.create(
+            order=o,
+            product=self.product,
+            product_name_en=self.product.name_en,
+            product_name_ar=self.product.name_ar,
+            unit_label_en=self.unit.symbol_en,
+            unit_label_ar=self.unit.symbol_ar,
+            unit_price=Decimal("40.00"),
+            quantity=3,
+            line_total=Decimal("120.00"),
+        )
+
+        res_month_ar = self.client.get(
+            "/ar/dashboard/reports/?mode=monthly&month=2026-12", HTTP_HOST="localhost"
+        )
+        self.assertEqual(res_month_ar.status_code, 200)
+        self.assertContains(res_month_ar, "120.00 ج.م")
+        self.assertContains(res_month_ar, "ريحان سيناء")
+        self.assertContains(res_month_ar, "Guest Reports")
+        self.assertContains(res_month_ar, "+201012345678")
+        self.assertEqual(res_month_ar.context["top_products_chart_data"]["labels"], ["ريحان سيناء"])
+        self.assertEqual(res_month_ar.context["top_products_chart_data"]["orders"], [1])
+        self.assertEqual(res_month_ar.context["top_products_chart_data"]["quantities"], [3])

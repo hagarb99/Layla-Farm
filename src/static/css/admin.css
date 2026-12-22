@@ -444,3 +444,9 @@
 .modal.show .modal-dialog {
   transform: scale(1);
 }
+
+.lf-report-mode-toggle .btn-check:checked + .btn {
+  background-color: var(--lf-forest);
+  border-color: var(--lf-forest);
+  color: var(--lf-white);
+}

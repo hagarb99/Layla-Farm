@@ -23,7 +23,9 @@ from apps.accounts.services import (
 )
 from apps.catalog.models import Category, MeasurementUnit, Product
 from apps.core.labels import (
+    ORDER_STATUS_LABELS,
     get_order_status_choices,
+    get_order_status_icon,
     get_order_status_label,
     get_payment_method_label,
     get_staff_role_choices,
@@ -42,6 +44,7 @@ from .forms import (
     TeamMemberCreateForm,
     TeamMemberEditForm,
 )
+from .reports_services import build_store_report
 
 
 def _is_arabic():
@@ -558,3 +561,61 @@ def team_toggle_active(request, pk):
     except ValidationError as exc:
         messages.error(request, exc.message if hasattr(exc, "message") else str(exc))
     return redirect("dashboard:team_list")
+
+
+@module_permission_required("can_view_reports")
+def store_reports(request):
+    """
+    Daily and monthly Store Reports (Africa/Cairo) gated by `can_view_reports`:
+    - Orders by status & top products/customers (created_at)
+    - Delivered revenue & paid amounts (delivered_at)
+    - Current stock levels & low-stock alerts
+    """
+    mode = request.GET.get("mode", "daily").strip().lower()
+    date_str = request.GET.get("date", "").strip()
+    month_str = request.GET.get("month", "").strip()
+    threshold_raw = request.GET.get("threshold", "").strip()
+
+    report = build_store_report(
+        mode=mode,
+        date_str=date_str,
+        month_str=month_str,
+        low_stock_threshold=threshold_raw,
+    )
+    is_ar = _is_arabic()
+    lang_code = "ar" if is_ar else "en"
+
+    status_rows = [
+        {
+            "code": code,
+            "label": get_order_status_label(code, lang=lang_code),
+            "icon": get_order_status_icon(code),
+            "count": report["summary"]["status_counts"].get(code, 0),
+        }
+        for code in ORDER_STATUS_LABELS
+    ]
+
+    chart_products = report["top_products"][:10]
+    top_products_chart_data = {
+        "labels": [
+            (item["name_ar"] if is_ar else item["name_en"]) or item["name_en"]
+            for item in chart_products
+        ],
+        "orders": [item["order_count"] for item in chart_products],
+        "quantities": [item["total_quantity"] for item in chart_products],
+        "ordersLabel": "عدد الطلبات" if is_ar else "Orders",
+        "quantityLabel": "الكمية" if is_ar else "Quantity",
+    }
+
+    return render(
+        request,
+        "dashboard/reports/index.html",
+        {
+            "report": report,
+            "period": report["period"],
+            "status_rows": status_rows,
+            "top_products_chart_data": top_products_chart_data,
+            "can_view_customers": request.admin_profile.has_module_permission("can_view_customers"),
+            "can_manage_products": request.admin_profile.has_module_permission("can_manage_products"),
+        },
+    )
