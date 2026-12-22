@@ -173,12 +173,12 @@ def build_store_report_workbook(report, *, is_ar=False):
         else f"View: {mode_label} | Period: {period_label} | Timezone: Africa/Cairo"
     )
     full_note = (
-        "ملاحظة: أعداد الطلبات وترتيب أكثر المنتجات والعملاء تُحسب حسب تاريخ إنشاء الطلب (created_at)، "
-        "وتُستثنى الطلبات الملغاة من قوائم الأكثر طلبًا. الإيرادات والمبالغ المدفوعة تُحسب حسب تاريخ التسليم الفعلي (delivered_at) للطلبات المسلمة فقط. "
+        "ملاحظة: أعداد الطلبات وترتيب أكثر المنتجات والعملاء تُحسب حسب تاريخ الطلب، "
+        "وتُستثنى الطلبات الملغاة من قوائم الأكثر طلبًا. الإيرادات والمبالغ المدفوعة تُحسب حسب تاريخ التسليم (للطلبات المسلمة فقط). "
         "ورقة المخزون تعرض المخزون الحالي الآن ولا تتأثر بفلتر التاريخ."
         if is_ar
-        else "Note: Order counts and Top Products / Top Customers order counts are calculated by order date (created_at); "
-        "top rankings exclude Cancelled orders. Delivered Revenue and Customer Paid amounts are calculated by delivery date (delivered_at, Delivered orders only). "
+        else "Note: Order counts and Top Products / Top Customers order counts are calculated by order date; "
+        "top rankings exclude Cancelled orders. Delivered Revenue and Customer Paid amounts are calculated by delivery date (Delivered orders only). "
         "The Stock sheet shows current live inventory and is unaffected by the date filter."
     )
 
@@ -252,10 +252,10 @@ def build_store_report_workbook(report, *, is_ar=False):
         r_idx += 1
 
     r_idx += 1
-    ws_summary.merge_cells(start_row=r_idx, start_column=1, end_row=r_idx, end_column=3)
+    ws_summary.merge_cells(start_row=r_idx, start_column=1, end_row=r_idx, end_column=2)
     set_safe_text_cell(
         ws_summary.cell(r_idx, 1),
-        "توزيع الطلبات حسب الحالة (حسب تاريخ إنشاء الطلب)"
+        "توزيع الطلبات حسب الحالة (حسب تاريخ الطلب)"
         if is_ar
         else "Orders by Status (calculated by order date)",
         is_ar=is_ar,
@@ -265,7 +265,7 @@ def build_store_report_workbook(report, *, is_ar=False):
     _write_table_headers(
         ws_summary,
         r_idx,
-        ["الحالة", "الرمز", "عدد الطلبات (بتاريخ الطلب)"] if is_ar else ["Status", "Code", "Orders Count (by order date)"],
+        ["الحالة", "عدد الطلبات (بتاريخ الطلب)"] if is_ar else ["Status", "Orders Count (by order date)"],
         is_ar=is_ar,
     )
     r_idx += 1
@@ -277,9 +277,8 @@ def build_store_report_workbook(report, *, is_ar=False):
             font=_BOLD_BODY_FONT,
             border=_CELL_BORDER,
         )
-        set_safe_text_cell(ws_summary.cell(r_idx, 2), code, is_ar=is_ar, border=_CELL_BORDER)
         set_numeric_cell(
-            ws_summary.cell(r_idx, 3),
+            ws_summary.cell(r_idx, 2),
             summary["status_counts"].get(code, 0),
             is_ar=is_ar,
             border=_CELL_BORDER,
@@ -297,9 +296,9 @@ def build_store_report_workbook(report, *, is_ar=False):
         title="أكثر المنتجات طلبًا" if is_ar else "Top Products",
         period_line=period_line,
         note_line=(
-            "مرتبة حسب عدد الطلبات (حسب تاريخ إنشاء الطلب · تُستثنى الطلبات الملغاة)."
+            "مرتبة حسب عدد الطلبات (حسب تاريخ الطلب · تُستثنى الطلبات الملغاة)."
             if is_ar
-            else "Ranked by order count (by order date / created_at · excludes Cancelled orders)."
+            else "Ranked by order count (by order date · excludes Cancelled orders)."
         ),
         col_span=6,
         is_ar=is_ar,
@@ -344,7 +343,7 @@ def build_store_report_workbook(report, *, is_ar=False):
         title="أكثر العملاء طلبًا (شامل الضيوف)" if is_ar else "Top Customers (Including Guests)",
         period_line=period_line,
         note_line=(
-            "مجمعة حسب رقم الهاتف الموحّد · عدد الطلبات بتاريخ الإنشاء (بدون الملغاة) · المبلغ المدفوع من الطلبات المسلمة حسب تاريخ التسليم."
+            "مجمعة حسب رقم الهاتف الموحّد · عدد الطلبات بتاريخ الطلب (بدون الملغاة) · المبلغ المدفوع من الطلبات المسلمة حسب تاريخ التسليم."
             if is_ar
             else "Grouped by normalized phone · Order count by order date (excludes Cancelled) · Paid amount from Delivered orders by delivery date."
         ),

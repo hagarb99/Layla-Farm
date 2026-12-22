@@ -1638,12 +1638,14 @@ class StoreReportsPhaseR3ExcelTests(TestCase):
 
         page_rep = res_en_page.context["report"]
 
-        # Summary verification (period, notes, numeric KPI cells matching page)
+        # Summary verification (period, plain notes without model field names, numeric KPI cells matching page)
         ws_sum = wb_en["Summary"]
         self.assertIn("December 2026", ws_sum["A2"].value)
         self.assertIn("order date", ws_sum["A3"].value)
         self.assertIn("delivery date", ws_sum["A3"].value)
         self.assertIn("unaffected by the date filter", ws_sum["A3"].value)
+        self.assertNotIn("created_at", ws_sum["A3"].value)
+        self.assertNotIn("delivered_at", ws_sum["A3"].value)
 
         self.assertEqual(ws_sum["B6"].data_type, "n")
         self.assertAlmostEqual(float(ws_sum["B6"].value), float(page_rep["summary"]["revenue_total"]), places=2)
@@ -1654,14 +1656,22 @@ class StoreReportsPhaseR3ExcelTests(TestCase):
         self.assertEqual(ws_sum["B9"].value, page_rep["stock"]["out_of_stock_count"])
         self.assertEqual(ws_sum["B10"].value, page_rep["stock"]["low_stock_count"])
 
-        # Status rows (rows 15..19 matching ORDER_STATUS_LABELS order)
-        status_cell_map = {ws_sum.cell(r, 2).value: ws_sum.cell(r, 3) for r in range(15, 20)}
-        for code, expected_cnt in page_rep["summary"]["status_counts"].items():
-            self.assertEqual(status_cell_map[code].data_type, "n")
-            self.assertEqual(status_cell_map[code].value, expected_cnt)
+        # Status rows (rows 15..19, NO "Code" column: col 1 = Status label, col 2 = count)
+        from apps.core.labels import get_order_status_label
 
-        # Top Products verification (numeric cells & snapshot match)
+        self.assertEqual(ws_sum.cell(14, 1).value, "Status")
+        self.assertEqual(ws_sum.cell(14, 2).value, "Orders Count (by order date)")
+        self.assertIsNone(ws_sum.cell(14, 3).value)
+        status_cell_map = {ws_sum.cell(r, 1).value: ws_sum.cell(r, 2) for r in range(15, 20)}
+        for code, expected_cnt in page_rep["summary"]["status_counts"].items():
+            label = get_order_status_label(code, lang="en")
+            self.assertEqual(status_cell_map[label].data_type, "n")
+            self.assertEqual(status_cell_map[label].value, expected_cnt)
+
+        # Top Products verification (numeric cells, plain notes & snapshot match)
         ws_prod = wb_en["Top Products"]
+        self.assertNotIn("created_at", ws_prod["A3"].value)
+        self.assertNotIn("delivered_at", ws_prod["A3"].value)
         self.assertEqual(ws_prod["B6"].value, "Sinai Wild Honey")
         self.assertEqual(ws_prod["D6"].data_type, "n")
         self.assertEqual(ws_prod["D6"].value, page_rep["top_products"][0]["order_count"])
@@ -1722,11 +1732,18 @@ class StoreReportsPhaseR3ExcelTests(TestCase):
             self.assertTrue(bool(wb_ar[sheet_name].views.sheetView[0].rightToLeft))
 
         ar_rep = res_ar_page.context["report"]
+        ws_ar_sum = wb_ar["الملخص"]
+        self.assertNotIn("created_at", ws_ar_sum["A3"].value)
+        self.assertNotIn("delivered_at", ws_ar_sum["A3"].value)
+        self.assertEqual(ws_ar_sum.cell(14, 1).value, "الحالة")
+        self.assertEqual(ws_ar_sum.cell(14, 2).value, "عدد الطلبات (بتاريخ الطلب)")
+        self.assertIsNone(ws_ar_sum.cell(14, 3).value)
         self.assertAlmostEqual(
-            float(wb_ar["الملخص"]["B6"].value),
+            float(ws_ar_sum["B6"].value),
             float(ar_rep["summary"]["revenue_total"]),
             places=2,
         )
+        self.assertNotIn("created_at", wb_ar["أكثر المنتجات"]["A3"].value)
         self.assertEqual(wb_ar["أكثر المنتجات"]["B5"].value, "المنتج")
         self.assertEqual(wb_ar["أكثر المنتجات"]["B6"].value, "عسل سيناء البري")
         self.assertEqual(wb_ar["أكثر العملاء"]["C5"].value, "الهاتف الموحّد")

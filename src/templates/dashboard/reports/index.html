@@ -82,78 +82,80 @@
   </form>
 </div>
 
-<!-- Summary Cards -->
-<div class="lf-admin-bento mb-4">
-  <div class="lf-stat-tile is-amber p-3" style="grid-column: span 12;">
-    <div class="row g-3 align-items-center">
-      <!-- Delivered Revenue (by delivery date) -->
-      <div class="col-12 col-md-4">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-          <div>
-            <div class="small lf-text-muted fw-semibold">
-              {% if IS_AR %}الإيرادات (الطلبات المسلمة فقط){% else %}Delivered Revenue{% endif %}
-            </div>
-            <div class="fs-2 fw-bold lf-text-forest">{{ report.summary.revenue_total|currency }}</div>
-            <div class="small lf-text-muted mt-1">
-              <i class="bi bi-calendar-check me-1"></i>
-              {% if IS_AR %}
-                محسوبة <strong>حسب تاريخ التسليم</strong> ({{ report.summary.delivered_revenue_count }} طلب مسلم)
-              {% else %}
-                Calculated <strong>by delivery date</strong> ({{ report.summary.delivered_revenue_count }} delivered order(s))
-              {% endif %}
-            </div>
-          </div>
-          <div class="lf-icon-chip is-amber flex-shrink-0"><i class="bi bi-cash-coin"></i></div>
-        </div>
-      </div>
-
-      <!-- Order Counts by Status (by order creation date) -->
-      <div class="col-12 col-md-5">
-        <div class="d-flex justify-content-between align-items-center mb-2">
+<!-- Summary Cards (3 separate cards; stacked vertically on mobile) -->
+<div class="row g-3 mb-4">
+  <!-- Card 1: Delivered Revenue (by delivery date) -->
+  <div class="col-12 col-lg-4">
+    <div class="lf-stat-tile is-amber p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
           <div class="small lf-text-muted fw-semibold">
+            {% if IS_AR %}الإيرادات (الطلبات المسلمة فقط){% else %}Delivered Revenue{% endif %}
+          </div>
+          <div class="fs-2 fw-bold lf-text-forest mt-1">{{ report.summary.revenue_total|currency }}</div>
+          <div class="small lf-text-muted mt-1">
+            <i class="bi bi-calendar-check me-1"></i>
             {% if IS_AR %}
-              الطلبات حسب الحالة — <strong>حسب تاريخ إنشاء الطلب</strong>
+              محسوبة <strong>حسب تاريخ التسليم</strong> ({{ report.summary.delivered_revenue_count }} طلب مسلم)
             {% else %}
-              Orders by Status — <strong>by order date</strong>
+              Calculated <strong>by delivery date</strong> ({{ report.summary.delivered_revenue_count }} delivered order(s))
             {% endif %}
           </div>
-          <span class="badge lf-bg-sand lf-text-deep rounded-pill px-3 py-1 fw-bold">
-            {% if IS_AR %}الإجمالي: {{ report.summary.total_orders }}{% else %}Total: {{ report.summary.total_orders }}{% endif %}
-          </span>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-          {% for st in status_rows %}
-            <span class="lf-status-pill is-{{ st.code }} lf-status-{{ st.code }}">
-              <i class="bi {{ st.icon }}" aria-hidden="true"></i>
-              <span>{{ st.label }}: <strong>{{ st.count }}</strong></span>
-            </span>
-          {% endfor %}
-        </div>
+        <div class="lf-icon-chip is-amber flex-shrink-0"><i class="bi bi-cash-coin"></i></div>
       </div>
+    </div>
+  </div>
 
-      <!-- Current Stock Alert Summary -->
-      <div class="col-12 col-md-3">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-          <div>
-            <div class="small lf-text-muted fw-semibold">
-              {% if IS_AR %}تنبيهات المخزون الحالي{% else %}Current Stock Alerts{% endif %}
+  <!-- Card 2: Order Counts by Status (by order date) -->
+  <div class="col-12 col-lg-5">
+    <div class="lf-stat-tile p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+        <div class="small lf-text-muted fw-semibold">
+          {% if IS_AR %}
+            الطلبات حسب الحالة — <strong>حسب تاريخ إنشاء الطلب</strong>
+          {% else %}
+            Orders by Status — <strong>by order date</strong>
+          {% endif %}
+        </div>
+        <span class="badge lf-bg-sand lf-text-deep rounded-pill px-3 py-1 fw-bold flex-shrink-0">
+          {% if IS_AR %}الإجمالي: {{ report.summary.total_orders }}{% else %}Total: {{ report.summary.total_orders }}{% endif %}
+        </span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for st in status_rows %}
+          <span class="lf-status-pill is-{{ st.code }} lf-status-{{ st.code }}">
+            <i class="bi {{ st.icon }}" aria-hidden="true"></i>
+            <span>{{ st.label }}: <strong>{{ st.count }}</strong></span>
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 3: Current Stock Alert Summary -->
+  <div class="col-12 col-lg-3">
+    <div class="lf-stat-tile is-danger p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <div class="small lf-text-muted fw-semibold">
+            {% if IS_AR %}تنبيهات المخزون الحالي{% else %}Current Stock Alerts{% endif %}
+          </div>
+          <div class="d-flex align-items-baseline gap-3 mt-1">
+            <div>
+              <span class="fs-3 fw-bold text-danger">{{ report.stock.out_of_stock_count }}</span>
+              <span class="small lf-text-muted">{% if IS_AR %}نافذ{% else %}Out{% endif %}</span>
             </div>
-            <div class="d-flex align-items-baseline gap-3 mt-1">
-              <div>
-                <span class="fs-3 fw-bold text-danger">{{ report.stock.out_of_stock_count }}</span>
-                <span class="small lf-text-muted">{% if IS_AR %}نافذ{% else %}Out{% endif %}</span>
-              </div>
-              <div>
-                <span class="fs-3 fw-bold text-warning">{{ report.stock.low_stock_count }}</span>
-                <span class="small lf-text-muted">{% if IS_AR %}منخفض{% else %}Low{% endif %}</span>
-              </div>
-            </div>
-            <div class="small lf-text-muted mt-1">
-              {% if IS_AR %}حالة حالية (لا تتأثر بالتاريخ){% else %}Live snapshot (ignores date){% endif %}
+            <div>
+              <span class="fs-3 fw-bold text-warning">{{ report.stock.low_stock_count }}</span>
+              <span class="small lf-text-muted">{% if IS_AR %}منخفض{% else %}Low{% endif %}</span>
             </div>
           </div>
-          <div class="lf-icon-chip is-danger flex-shrink-0"><i class="bi bi-exclamation-triangle"></i></div>
+          <div class="small lf-text-muted mt-1">
+            {% if IS_AR %}حالة حالية (لا تتأثر بالتاريخ){% else %}Live snapshot (ignores date){% endif %}
+          </div>
         </div>
+        <div class="lf-icon-chip is-danger flex-shrink-0"><i class="bi bi-exclamation-triangle"></i></div>
       </div>
     </div>
   </div>
