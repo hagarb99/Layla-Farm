@@ -14,7 +14,8 @@ DATABASES = {
     "default": build_postgresql_config(),
 }
 
-# Insert WhiteNoise right after SecurityMiddleware for static files serving
+# Insert WhiteNoise right after SecurityMiddleware for static files serving (copy list to avoid mutating base.MIDDLEWARE)
+MIDDLEWARE = list(MIDDLEWARE)
 if "whitenoise.middleware.WhiteNoiseMiddleware" not in MIDDLEWARE:
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
@@ -33,6 +34,25 @@ CSRF_COOKIE_SECURE = True
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+# HSTS & reverse-proxy TLS header (off by default unless explicitly configured)
+SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get(
+    "SECURE_HSTS_INCLUDE_SUBDOMAINS", "False"
+).lower() in ("true", "1", "yes")
+SECURE_HSTS_PRELOAD = os.environ.get("SECURE_HSTS_PRELOAD", "False").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+BEHIND_TRUSTED_PROXY = os.environ.get("BEHIND_TRUSTED_PROXY", "False").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https") if BEHIND_TRUSTED_PROXY else None
+)
 
 # Production SMTP settings (read strictly from environment variables)
 EMAIL_BACKEND = os.environ.get(

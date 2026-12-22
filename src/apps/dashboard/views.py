@@ -497,6 +497,7 @@ def team_edit(request, pk):
         request.POST or None,
         initial=initial_data,
         actor_profile=actor_profile,
+        target_user=target_profile.user,
     )
 
     if request.method == "POST" and form.is_valid():

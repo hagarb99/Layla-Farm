@@ -1,13 +1,71 @@
+import os
+
+from PIL import Image, UnidentifiedImageError
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
+from django.utils.translation import get_language
 
 from apps.accounts.models import MODULE_PERMISSION_FIELDS, AdminProfile
 from apps.catalog.models import Category, MeasurementUnit, Product
 from apps.orders.models import Order
 
 User = get_user_model()
+
+MAX_UPLOAD_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+ALLOWED_PIL_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
+
+
+def _is_arabic():
+    return (get_language() or "en").startswith("ar")
+
+
+def _validate_uploaded_image(image):
+    """Validate uploaded catalog image size, extension, and actual decoded image format."""
+    if not image or not isinstance(image, UploadedFile):
+        return image
+
+    is_ar = _is_arabic()
+    if image.size > MAX_UPLOAD_IMAGE_BYTES:
+        raise ValidationError(
+            "حجم الصورة يتجاوز الحد الأقصى المسموح به (5 ميجابايت)."
+            if is_ar
+            else "Image file size must not exceed 5 MB."
+        )
+
+    ext = os.path.splitext(image.name or "")[1].lower()
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        raise ValidationError(
+            "صيغة الصورة غير مدعومة. الصيغ المسموحة: JPG، PNG، WEBP."
+            if is_ar
+            else "Unsupported image format. Allowed formats: JPG, PNG, WEBP."
+        )
+
+    try:
+        image.seek(0)
+        with Image.open(image) as img:
+            fmt = (img.format or "").upper()
+            img.verify()
+        image.seek(0)
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
+        raise ValidationError(
+            "الملف المرفوع ليس صورة صالحة."
+            if is_ar
+            else "Uploaded file is not a valid image."
+        )
+
+    if fmt not in ALLOWED_PIL_IMAGE_FORMATS:
+        raise ValidationError(
+            "نوع الصورة غير مدعوم. الصيغ المسموحة: JPG، PNG، WEBP."
+            if is_ar
+            else "Unsupported image file type. Allowed types: JPG, PNG, WEBP."
+        )
+
+    return image
 
 
 class DashboardLoginForm(AuthenticationForm):
@@ -30,6 +88,9 @@ class CategoryForm(forms.ModelForm):
             "image": forms.ClearableFileInput(attrs={"class": "form-control"}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
+
+    def clean_image(self):
+        return _validate_uploaded_image(self.cleaned_data.get("image"))
 
 
 class MeasurementUnitForm(forms.ModelForm):
@@ -74,6 +135,9 @@ class ProductForm(forms.ModelForm):
             "image": forms.ClearableFileInput(attrs={"class": "form-control"}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
+
+    def clean_image(self):
+        return _validate_uploaded_image(self.cleaned_data.get("image"))
 
 
 class OrderStatusForm(forms.Form):
@@ -167,6 +231,17 @@ class TeamMemberCreateForm(_BaseTeamMemberForm):
             raise ValidationError("A user with this username already exists.")
         return username
 
+    def clean_password(self):
+        password = self.cleaned_data.get("password") or ""
+        candidate = User(
+            username=(self.cleaned_data.get("username") or "").strip(),
+            email=(self.cleaned_data.get("email") or "").strip(),
+            first_name=(self.cleaned_data.get("first_name") or "").strip(),
+            last_name=(self.cleaned_data.get("last_name") or "").strip(),
+        )
+        validate_password(password, user=candidate)
+        return password
+
 
 class TeamMemberEditForm(_BaseTeamMemberForm):
     new_password = forms.CharField(
@@ -174,3 +249,19 @@ class TeamMemberEditForm(_BaseTeamMemberForm):
         min_length=8,
         widget=forms.PasswordInput(attrs={"class": "form-control"}),
     )
+
+    def __init__(self, *args, target_user=None, **kwargs):
+        self.target_user = target_user
+        super().__init__(*args, **kwargs)
+
+    def clean_new_password(self):
+        new_password = self.cleaned_data.get("new_password") or ""
+        if not new_password:
+            return ""
+        candidate = self.target_user or User(
+            email=(self.cleaned_data.get("email") or self.initial.get("email") or "").strip(),
+            first_name=(self.cleaned_data.get("first_name") or self.initial.get("first_name") or "").strip(),
+            last_name=(self.cleaned_data.get("last_name") or self.initial.get("last_name") or "").strip(),
+        )
+        validate_password(new_password, user=candidate)
+        return new_password

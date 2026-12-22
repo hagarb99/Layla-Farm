@@ -18,6 +18,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.security import (
     clear_login_failures,
+    consume_action_rate_limit,
     is_login_rate_limited,
     login_preserving_cart,
     record_failed_login,
@@ -65,6 +66,27 @@ def customer_register(request):
     is_ar = _is_arabic()
     next_url = request.POST.get("next") or request.GET.get("next") or ""
     form = CustomerRegisterForm(request.POST or None)
+
+    if request.method == "POST":
+        throttled, _ = consume_action_rate_limit(
+            request,
+            scope="customer_register",
+            max_attempts=getattr(settings, "AUTH_REGISTER_RATE_LIMIT_MAX_ATTEMPTS", 10),
+            window=getattr(settings, "AUTH_RATE_LIMIT_WINDOW_SECONDS", 900),
+        )
+        if throttled:
+            form.add_error(
+                None,
+                "تم تجاوز عدد المحاولات المسموح بها. يرجى المحاولة بعد عدة دقائق."
+                if is_ar
+                else "Too many attempts. Please wait a few minutes and try again.",
+            )
+            return render(
+                request,
+                "customers/register.html",
+                {"form": form, "next_url": next_url},
+                status=429,
+            )
 
     if request.method == "POST" and form.is_valid():
         try:
@@ -179,6 +201,24 @@ class CustomerPasswordResetView(PasswordResetView):
     email_template_name = "customers/emails/password_reset_email.txt"
     subject_template_name = "customers/emails/password_reset_subject.txt"
     success_url = reverse_lazy("customers:password_reset_done")
+
+    def post(self, request, *args, **kwargs):
+        throttled, _ = consume_action_rate_limit(
+            request,
+            scope="customer_password_reset",
+            max_attempts=getattr(settings, "AUTH_PASSWORD_RESET_RATE_LIMIT_MAX_ATTEMPTS", 5),
+            window=getattr(settings, "AUTH_RATE_LIMIT_WINDOW_SECONDS", 900),
+        )
+        if throttled:
+            form = self.get_form()
+            form.add_error(
+                None,
+                "تم تجاوز عدد المحاولات المسموح بها. يرجى المحاولة بعد عدة دقائق."
+                if _is_arabic()
+                else "Too many attempts. Please wait a few minutes and try again.",
+            )
+            return self.render_to_response(self.get_context_data(form=form), status=429)
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         self.extra_email_context = {"IS_AR": _is_arabic()}

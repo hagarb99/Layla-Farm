@@ -39,15 +39,28 @@ def _rate_limit_keys(scope, client_ip, identifier):
     return f"lf:rl:count:{digest}", f"lf:rl:lock:{digest}"
 
 
-def is_login_rate_limited(request, *, scope, identifier):
-    """Return (is_locked, retry_after_seconds) for (client_ip + normalized identifier)."""
-    client_ip = get_client_ip(request)
+def _is_scope_locked(scope, client_ip, identifier):
     _, lock_key = _rate_limit_keys(scope, client_ip, identifier)
     lock_until = cache.get(lock_key)
     if not lock_until:
         return False, 0
-    remaining = max(1, int(lock_until - time.time()))
-    return True, remaining
+    return True, max(1, int(lock_until - time.time()))
+
+
+def _increment_scope_counter(scope, client_ip, identifier, *, window):
+    count_key, lock_key = _rate_limit_keys(scope, client_ip, identifier)
+    cache.add(count_key, 0, timeout=window)
+    try:
+        attempts = cache.incr(count_key)
+    except ValueError:
+        cache.set(count_key, 1, timeout=window)
+        attempts = 1
+    return attempts, count_key, lock_key
+
+
+def is_login_rate_limited(request, *, scope, identifier):
+    """Return (is_locked, retry_after_seconds) for (client_ip + normalized identifier)."""
+    return _is_scope_locked(scope, get_client_ip(request), identifier)
 
 
 def record_failed_login(request, *, scope, identifier):
@@ -58,19 +71,40 @@ def record_failed_login(request, *, scope, identifier):
     max_attempts = int(getattr(settings, "AUTH_RATE_LIMIT_MAX_ATTEMPTS", 5))
     window = int(getattr(settings, "AUTH_RATE_LIMIT_WINDOW_SECONDS", 900))
     client_ip = get_client_ip(request)
-    count_key, lock_key = _rate_limit_keys(scope, client_ip, identifier)
-
-    cache.add(count_key, 0, timeout=window)
-    try:
-        attempts = cache.incr(count_key)
-    except ValueError:
-        cache.set(count_key, 1, timeout=window)
-        attempts = 1
+    attempts, _, lock_key = _increment_scope_counter(scope, client_ip, identifier, window=window)
 
     locked = attempts >= max_attempts
     if locked:
         cache.set(lock_key, time.time() + window, timeout=window)
     return attempts, locked
+
+
+def consume_action_rate_limit(
+    request,
+    *,
+    scope,
+    identifier="",
+    max_attempts=None,
+    window=None,
+):
+    """
+    Enforce a per-(IP + optional identifier) request budget for public auth actions
+    such as registration and password reset. Allows up to `max_attempts` requests in `window`,
+    then locks further attempts until the window expires. Returns (is_throttled, retry_after).
+    """
+    limit = int(max_attempts or getattr(settings, "AUTH_RATE_LIMIT_MAX_ATTEMPTS", 5))
+    win = int(window or getattr(settings, "AUTH_RATE_LIMIT_WINDOW_SECONDS", 900))
+    client_ip = get_client_ip(request)
+
+    locked, retry_after = _is_scope_locked(scope, client_ip, identifier)
+    if locked:
+        return True, retry_after
+
+    attempts, _, lock_key = _increment_scope_counter(scope, client_ip, identifier, window=win)
+    if attempts > limit:
+        cache.set(lock_key, time.time() + win, timeout=win)
+        return True, win
+    return False, 0
 
 
 def clear_login_failures(request, *, scope, identifier):

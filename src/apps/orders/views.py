@@ -4,9 +4,11 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import get_language
 from django.views.decorators.http import require_POST
 
+from apps.accounts.services import get_admin_profile
 from apps.catalog.models import Product
 from apps.customers.services import format_profile_address, get_customer_profile
 
@@ -22,6 +24,17 @@ def _is_ajax(request):
 
 def _is_arabic():
     return (get_language() or "en").startswith("ar")
+
+
+def _safe_next_url(request, default_viewname):
+    candidate = (request.POST.get("next") or request.GET.get("next") or "").strip()
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return candidate
+    return default_viewname
 
 
 def cart_detail(request):
@@ -59,7 +72,7 @@ def cart_add(request, product_id):
         if _is_ajax(request):
             return JsonResponse({"ok": False, "message": msg, "cart_count": cart.total_quantity()}, status=400)
         messages.error(request, msg)
-        return redirect(request.POST.get("next") or "catalog:product_list")
+        return redirect(_safe_next_url(request, "catalog:product_list"))
 
     msg = (
         f"تمت إضافة {product.name_ar} إلى السلة."
@@ -77,7 +90,7 @@ def cart_add(request, product_id):
         )
 
     messages.success(request, msg)
-    return redirect(request.POST.get("next") or "orders:cart_detail")
+    return redirect(_safe_next_url(request, "orders:cart_detail"))
 
 
 @require_POST
@@ -167,7 +180,7 @@ def order_confirmation(request, order_number):
     Order confirmation page accessible only to:
     - the session that placed the order (supports guest checkout seamlessly),
     - the owning logged-in customer, or
-    - an authenticated staff user.
+    - an active Super Admin or staff member with `can_manage_orders`.
     """
     order = get_object_or_404(Order.objects.prefetch_related("items"), order_number=order_number)
     recent_orders = request.session.get("recent_orders", [])
@@ -178,8 +191,19 @@ def order_confirmation(request, order_number):
         and not user.is_staff
         and order.customer_id == user.pk
     )
-    is_staff = bool(user and user.is_authenticated and user.is_staff)
-    if order.order_number not in recent_orders and not is_owner and not is_staff:
+    admin_profile = (
+        get_admin_profile(user)
+        if (user and user.is_authenticated and user.is_staff and user.is_active)
+        else None
+    )
+    is_authorized_staff = bool(
+        admin_profile
+        and (
+            admin_profile.is_super_admin
+            or admin_profile.has_module_permission("can_manage_orders")
+        )
+    )
+    if order.order_number not in recent_orders and not is_owner and not is_authorized_staff:
         raise Http404("Order not found.")
 
     is_ar = _is_arabic()

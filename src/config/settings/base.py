@@ -129,6 +129,12 @@ LOGOUT_REDIRECT_URL = "core:home"
 
 # Login rate limiting (IP + normalized email/username) and reverse-proxy IP handling
 AUTH_RATE_LIMIT_MAX_ATTEMPTS = int(os.environ.get("AUTH_RATE_LIMIT_MAX_ATTEMPTS", "5"))
+AUTH_REGISTER_RATE_LIMIT_MAX_ATTEMPTS = int(
+    os.environ.get("AUTH_REGISTER_RATE_LIMIT_MAX_ATTEMPTS", "10")
+)
+AUTH_PASSWORD_RESET_RATE_LIMIT_MAX_ATTEMPTS = int(
+    os.environ.get("AUTH_PASSWORD_RESET_RATE_LIMIT_MAX_ATTEMPTS", "5")
+)
 AUTH_RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get("AUTH_RATE_LIMIT_WINDOW_SECONDS", "900"))
 AUTH_TRUST_X_FORWARDED_FOR = os.environ.get("AUTH_TRUST_X_FORWARDED_FOR", "False").lower() in (
     "true",

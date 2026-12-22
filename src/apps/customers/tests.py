@@ -785,3 +785,100 @@ class CustomerAccountAndCheckoutPhase3Tests(TestCase):
         self.assertIsNone(staff_order.customer)
 
 
+class CustomerAuthThrottlingPhase5Tests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = Client()
+        self.cust = register_customer(
+            email="throttle_cust@example.com",
+            password="StrongPass!99",
+            full_name="Throttle Target",
+            phone="01055556666",
+        )
+
+    def tearDown(self):
+        cache.clear()
+
+    def test_register_is_throttled_per_ip_with_generic_message(self):
+        with self.settings(AUTH_REGISTER_RATE_LIMIT_MAX_ATTEMPTS=2, AUTH_RATE_LIMIT_WINDOW_SECONDS=60):
+            for idx in range(2):
+                resp = self.client.post(
+                    "/en/account/register/",
+                    {
+                        "full_name": f"User {idx}",
+                        "email": f"ok_{idx}@example.com",
+                        "phone": "01012345678",
+                        "password1": "123",
+                        "password2": "123",
+                        "accept_privacy": "on",
+                    },
+                    REMOTE_ADDR="198.51.100.10",
+                )
+                self.assertEqual(resp.status_code, 200)
+
+            blocked = self.client.post(
+                "/en/account/register/",
+                {
+                    "full_name": "Blocked User",
+                    "email": "blocked_reg@example.com",
+                    "phone": "01012345678",
+                    "password1": "StrongPass!99",
+                    "password2": "StrongPass!99",
+                    "accept_privacy": "on",
+                },
+                REMOTE_ADDR="198.51.100.10",
+            )
+            self.assertEqual(blocked.status_code, 429)
+            self.assertContains(blocked, "Too many attempts", status_code=429)
+            self.assertFalse(User.objects.filter(email="blocked_reg@example.com").exists())
+
+            # Different IP is unaffected
+            other_ip = self.client.post(
+                "/en/account/register/",
+                {
+                    "full_name": "Allowed User",
+                    "email": "allowed_reg@example.com",
+                    "phone": "01012345678",
+                    "password1": "StrongPass!99",
+                    "password2": "StrongPass!99",
+                    "accept_privacy": "on",
+                },
+                REMOTE_ADDR="198.51.100.20",
+            )
+            self.assertEqual(other_ip.status_code, 302)
+
+    def test_password_reset_is_throttled_with_generic_message_and_no_mail_leak(self):
+        mail.outbox.clear()
+        with self.settings(AUTH_PASSWORD_RESET_RATE_LIMIT_MAX_ATTEMPTS=2, AUTH_RATE_LIMIT_WINDOW_SECONDS=60):
+            r1 = self.client.post(
+                "/en/account/password-reset/",
+                {"email": "noone@example.com"},
+                REMOTE_ADDR="198.51.100.30",
+            )
+            r2 = self.client.post(
+                "/en/account/password-reset/",
+                {"email": "throttle_cust@example.com"},
+                REMOTE_ADDR="198.51.100.30",
+            )
+            self.assertEqual(r1.status_code, 302)
+            self.assertEqual(r2.status_code, 302)
+            self.assertEqual(len(mail.outbox), 1)
+
+            # 3rd request from same IP -> 429 for both existing and non-existing email, 0 extra emails
+            t_existing = self.client.post(
+                "/en/account/password-reset/",
+                {"email": "throttle_cust@example.com"},
+                REMOTE_ADDR="198.51.100.30",
+            )
+            t_missing = self.client.post(
+                "/en/account/password-reset/",
+                {"email": "still_missing@example.com"},
+                REMOTE_ADDR="198.51.100.30",
+            )
+            self.assertEqual(t_existing.status_code, 429)
+            self.assertEqual(t_missing.status_code, 429)
+            self.assertContains(t_existing, "Too many attempts", status_code=429)
+            self.assertContains(t_missing, "Too many attempts", status_code=429)
+            self.assertEqual(len(mail.outbox), 1)
+
+

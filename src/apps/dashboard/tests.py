@@ -644,3 +644,160 @@ class DashboardCustomersPhase4Tests(TestCase):
 
         self.assertEqual(len(ctx_small), len(ctx_large))
         self.assertLessEqual(len(ctx_large), 8)
+
+
+class DashboardSecurityPhase5Tests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.super_user = User.objects.create_superuser(
+            username="p5_super", email="p5_super@example.com", password="StrongPass!123"
+        )
+        self.super_profile = get_admin_profile(self.super_user)
+        self.category = Category.objects.create(name_en="Honey", name_ar="عسل")
+        self.unit = MeasurementUnit.objects.create(
+            name_en="Jar", name_ar="برطمان", symbol_en="jar", symbol_ar="برطمان"
+        )
+
+    def test_team_password_forms_enforce_django_password_validators(self):
+        self.client.force_login(self.super_user)
+
+        # Reject numeric-only & common passwords on create
+        for weak_pw in ("12345678", "password"):
+            res = self.client.post(
+                reverse("dashboard:team_create"),
+                {
+                    "username": "weak_staff",
+                    "email": "weak@example.com",
+                    "first_name": "Weak",
+                    "last_name": "Staff",
+                    "password": weak_pw,
+                    "role": AdminProfile.Role.ASSISTANT,
+                    "is_active": "on",
+                },
+                HTTP_HOST="localhost",
+            )
+            self.assertEqual(res.status_code, 200)
+            self.assertFalse(res.context["form"].is_valid())
+            self.assertIn("password", res.context["form"].errors)
+            self.assertFalse(get_user_model().objects.filter(username="weak_staff").exists())
+
+        # Create valid staff then reject weak password on edit
+        staff_profile = create_team_member(
+            actor_profile=self.super_profile,
+            username="valid_staff_p5",
+            email="validp5@example.com",
+            first_name="Valid",
+            last_name="Staff",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_manage_products": True},
+        )
+        res_edit = self.client.post(
+            reverse("dashboard:team_edit", args=[staff_profile.pk]),
+            {
+                "email": "validp5@example.com",
+                "first_name": "Valid",
+                "last_name": "Staff",
+                "new_password": "12345678",
+                "role": AdminProfile.Role.ASSISTANT,
+                "is_active": "on",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_edit.status_code, 200)
+        self.assertFalse(res_edit.context["form"].is_valid())
+        self.assertIn("new_password", res_edit.context["form"].errors)
+
+    def test_catalog_forms_validate_image_type_and_size(self):
+        import io
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from apps.dashboard.forms import CategoryForm, ProductForm
+
+        base_prod_data = {
+            "category": self.category.pk,
+            "unit": self.unit.pk,
+            "sku": "LF-IMG-1",
+            "name_en": "Sinai Honey",
+            "name_ar": "عسل سيناء",
+            "description_en": "Pure honey",
+            "description_ar": "عسل صافي",
+            "price": "250.00",
+            "stock_quantity": 5,
+            "is_active": "on",
+        }
+
+        # 1) Forged non-image bytes with .jpg extension -> rejected
+        forged_jpg = SimpleUploadedFile("evil.jpg", b"<svg onload=alert(1)></svg>", content_type="image/jpeg")
+        form_forged = ProductForm(data=base_prod_data, files={"image": forged_jpg})
+        self.assertFalse(form_forged.is_valid())
+        self.assertIn("image", form_forged.errors)
+
+        # 2) Valid GIF (disallowed extension / image format) -> rejected on CategoryForm too
+        gif_buf = io.BytesIO()
+        Image.new("RGB", (10, 10), "green").save(gif_buf, format="GIF")
+        gif_file = SimpleUploadedFile("cat.gif", gif_buf.getvalue(), content_type="image/gif")
+        form_gif = CategoryForm(
+            data={"name_en": "CatX", "name_ar": "قسم", "display_order": 1, "is_active": "on"},
+            files={"image": gif_file},
+        )
+        self.assertFalse(form_gif.is_valid())
+        self.assertIn("image", form_gif.errors)
+
+        # 3) Oversized file (> 5 MB) -> rejected
+        png_buf = io.BytesIO()
+        Image.new("RGB", (10, 10), "green").save(png_buf, format="PNG")
+        valid_png_bytes = png_buf.getvalue()
+        oversized = SimpleUploadedFile("huge.png", valid_png_bytes, content_type="image/png")
+        oversized.size = (5 * 1024 * 1024) + 1
+        form_huge = ProductForm(data=base_prod_data, files={"image": oversized})
+        self.assertFalse(form_huge.is_valid())
+        self.assertIn("image", form_huge.errors)
+
+        # 4) Valid PNG -> accepted cleanly
+        ok_png = SimpleUploadedFile("valid.png", valid_png_bytes, content_type="image/png")
+        form_ok = ProductForm(data=base_prod_data, files={"image": ok_png})
+        self.assertTrue(form_ok.is_valid(), form_ok.errors)
+
+    def test_production_hsts_and_proxy_ssl_header_are_env_driven(self):
+        import importlib
+        import os
+        import sys
+        from unittest import mock
+        from config.settings import base as base_settings
+
+        orig_middleware = list(base_settings.MIDDLEWARE)
+        had_prod = "config.settings.production" in sys.modules
+        try:
+            with mock.patch.dict(
+                os.environ,
+                {"DJANGO_SECRET_KEY": "dummy-test-key"},
+                clear=False,
+            ):
+                os.environ.pop("SECURE_HSTS_SECONDS", None)
+                os.environ.pop("BEHIND_TRUSTED_PROXY", None)
+                sys.modules.pop("config.settings.production", None)
+                production = importlib.import_module("config.settings.production")
+                self.assertEqual(production.SECURE_HSTS_SECONDS, 0)
+                self.assertIsNone(production.SECURE_PROXY_SSL_HEADER)
+
+            with mock.patch.dict(
+                os.environ,
+                {
+                    "DJANGO_SECRET_KEY": "dummy-test-key",
+                    "SECURE_HSTS_SECONDS": "31536000",
+                    "BEHIND_TRUSTED_PROXY": "True",
+                },
+                clear=False,
+            ):
+                sys.modules.pop("config.settings.production", None)
+                production = importlib.import_module("config.settings.production")
+                self.assertEqual(production.SECURE_HSTS_SECONDS, 31536000)
+                self.assertEqual(
+                    production.SECURE_PROXY_SSL_HEADER,
+                    ("HTTP_X_FORWARDED_PROTO", "https"),
+                )
+        finally:
+            if not had_prod:
+                sys.modules.pop("config.settings.production", None)
+            base_settings.MIDDLEWARE[:] = orig_middleware
