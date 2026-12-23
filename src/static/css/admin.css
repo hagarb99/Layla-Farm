@@ -465,6 +465,14 @@
     print-color-adjust: exact !important;
   }
 
+  /* Disable main.css fixed SVG feTurbulence grain overlay in print (~3.4MB raster per page) */
+  body.lf-report-print-page::before,
+  body.lf-report-print-page::after {
+    content: none !important;
+    display: none !important;
+    background: none !important;
+  }
+
   body.lf-report-print-page .lf-admin-sidebar,
   body.lf-report-print-page #lfAdminMobileNav,
   body.lf-report-print-page .lf-admin-topbar,

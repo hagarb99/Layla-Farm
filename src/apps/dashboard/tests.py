@@ -1500,6 +1500,7 @@ class StoreReportsPhaseR2ViewTests(TestCase):
 
         admin_css = (Path(settings.BASE_DIR) / "static" / "css" / "admin.css").read_text(encoding="utf-8")
         self.assertIn("@media print", admin_css)
+        self.assertIn("body.lf-report-print-page::before", admin_css)
         self.assertIn("body.lf-report-print-page .lf-admin-sidebar", admin_css)
         self.assertIn("body.lf-report-print-page .lf-admin-table thead", admin_css)
         self.assertIn("display: table-header-group !important;", admin_css)
