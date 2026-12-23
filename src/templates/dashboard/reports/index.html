@@ -234,7 +234,7 @@
         <div class="d-print-none" style="position: relative; height: 290px;">
           <canvas id="lfTopProductsChart" aria-label="{% if IS_AR %}أكثر المنتجات طلبًا{% else %}Top products chart{% endif %}"></canvas>
         </div>
-        <img id="lfTopProductsChartPrintImg" class="d-none d-print-block lf-report-chart-print-img" alt="{% if IS_AR %}الرسم البياني لأكثر المنتجات طلبًا{% else %}Top Products Chart{% endif %}">
+        <img id="lfTopProductsChartPrintImg" class="d-none d-print-block img-fluid w-100 lf-report-chart-print-img" style="max-height: 230px; object-fit: contain;" alt="{% if IS_AR %}الرسم البياني لأكثر المنتجات طلبًا{% else %}Top Products Chart{% endif %}">
       {% else %}
         <div class="text-center py-5">
           <div class="lf-icon-chip mx-auto mb-3"><i class="bi bi-bar-chart"></i></div>

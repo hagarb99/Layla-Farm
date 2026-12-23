@@ -515,8 +515,8 @@
 
   body.lf-report-print-page .lf-report-summary-row {
     display: grid !important;
-    grid-template-columns: 1fr 1.25fr 0.9fr !important;
-    gap: 10px !important;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+    gap: 8px !important;
     margin-block-end: 14px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
@@ -525,6 +525,7 @@
   body.lf-report-print-page .lf-report-summary-row > [class*="col-"] {
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
     padding: 0 !important;
   }
 
@@ -537,13 +538,23 @@
   }
 
   body.lf-report-print-page .lf-stat-tile .fs-2 {
-    font-size: 1.35rem !important;
+    font-size: 1.25rem !important;
     white-space: nowrap !important;
   }
 
-  body.lf-report-print-page .lf-status-pill {
+  body.lf-report-print-page .lf-status-pill,
+  body.lf-report-print-page .badge {
+    background-color: #faf7f2 !important;
+    color: #1b2a17 !important;
+    border: 1px solid #8c9c84 !important;
+    padding: 2px 7px !important;
+    font-size: 9px !important;
     white-space: nowrap !important;
   }
+
+  body.lf-report-print-page .lf-status-delivered { border-color: #245b1b !important; }
+  body.lf-report-print-page .lf-status-pending { border-color: #e6a01b !important; }
+  body.lf-report-print-page .lf-status-cancelled { border-color: #b02a37 !important; }
 
   body.lf-report-print-page .lf-report-grid-row {
     display: block !important;
@@ -566,7 +577,9 @@
   body.lf-report-print-page .lf-report-chart-print-img {
     display: block !important;
     width: 100% !important;
-    max-height: 240px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 230px !important;
     object-fit: contain !important;
     margin-inline: auto !important;
   }
@@ -589,10 +602,11 @@
     overflow: visible !important;
   }
 
-  /* Override mobile (<768px) card transform so A4 print preserves real tables with repeating thead */
+  /* Override mobile (<768px) card transform so A4/Letter/narrow print preserves real tables with repeating thead */
   body.lf-report-print-page .lf-admin-table {
     display: table !important;
     width: 100% !important;
+    max-width: 100% !important;
     border-collapse: collapse !important;
     table-layout: auto !important;
   }
@@ -617,9 +631,10 @@
     display: table-cell !important;
     width: auto !important;
     position: static !important;
-    padding: 5px 7px !important;
-    font-size: 10px !important;
+    padding: 4px 5px !important;
+    font-size: 9.5px !important;
     vertical-align: middle !important;
+    overflow-wrap: anywhere !important;
     word-break: break-word !important;
   }
 

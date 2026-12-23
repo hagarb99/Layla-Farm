@@ -1486,6 +1486,7 @@ class StoreReportsPhaseR2ViewTests(TestCase):
                 HTTP_HOST="localhost",
             )
             self.assertEqual(res.status_code, 200)
+            self.assertContains(res, "admin.css?v=")
             self.assertContains(res, "lf-report-print-page")
             self.assertContains(res, "size: A4 portrait;")
             self.assertContains(res, 'id="lfPrintPdfBtn"')
