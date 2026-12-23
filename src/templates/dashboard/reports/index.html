@@ -5,8 +5,56 @@
 {% if IS_AR %}تقارير المتجر | لوحة التحكم{% else %}Store Reports | Admin Dashboard{% endif %}
 {% endblock %}
 
+{% block body_class %}lf-report-print-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<!-- Print-Only Header & Period / Date-Basis Summary -->
+<div class="d-none d-print-block lf-report-print-header">
+  <div class="d-flex justify-content-between align-items-start gap-3">
+    <div>
+      <div class="h5 fw-bold lf-text-deep mb-1">
+        {% if IS_AR %}مزرعة ليلى — تقرير المتجر{% else %}Layla Farm — Store Report{% endif %}
+      </div>
+      <div class="small lf-text-deep">
+        {% if IS_AR %}
+          نوع العرض: <strong>{% if period.mode == 'monthly' %}شهري{% else %}يومي{% endif %}</strong> |
+          الفترة النشطة: <strong>{{ period.label_ar }}</strong> |
+          توقيت القاهرة (Africa/Cairo) |
+          حد تنبيه المخزون: ≤ <strong>{{ report.low_stock_threshold }}</strong>
+        {% else %}
+          View: <strong>{% if period.mode == 'monthly' %}Monthly{% else %}Daily{% endif %}</strong> |
+          Period: <strong>{{ period.label_en }}</strong> |
+          Timezone: Africa/Cairo |
+          Low-Stock Threshold: ≤ <strong>{{ report.low_stock_threshold }}</strong>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="lf-report-print-note">
+    {% if IS_AR %}
+      ملاحظة: أعداد الطلبات وترتيب أكثر المنتجات والعملاء تُحسب <strong>حسب تاريخ الطلب</strong> (وتُستثنى الطلبات الملغاة من قوائم الأكثر طلبًا).
+      الإيرادات والمبالغ المدفوعة تُحسب <strong>حسب تاريخ التسليم</strong> (للطلبات المسلمة فقط).
+      جدول المخزون يعرض <strong>المخزون الحالي الآن ولا يتأثر بفلتر التاريخ</strong>.
+    {% else %}
+      Note: Order counts and Top Products / Top Customers rankings are calculated <strong>by order date</strong> (top rankings exclude Cancelled orders).
+      Delivered Revenue and Customer Paid amounts are calculated <strong>by delivery date</strong> (Delivered orders only).
+      The Stock table displays <strong>current live inventory and is unaffected by the date filter</strong>.
+    {% endif %}
+  </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 d-print-none">
   <div>
     <h1 class="h3 fw-bold lf-text-deep mb-1">{% if IS_AR %}تقارير المتجر{% else %}Store Reports{% endif %}</h1>
     <p class="small lf-text-muted mb-0">
@@ -29,11 +77,15 @@
       <i class="bi bi-file-earmark-excel"></i>
       <span>{% if IS_AR %}تصدير Excel{% else %}Export Excel{% endif %}</span>
     </a>
+    <button type="button" class="btn btn-sm lf-btn-outline px-3" id="lfPrintPdfBtn">
+      <i class="bi bi-printer"></i>
+      <span>{% if IS_AR %}طباعة / حفظ PDF{% else %}Print / Save PDF{% endif %}</span>
+    </button>
   </div>
 </div>
 
 <!-- Filter Toolbar (Daily / Monthly + Date / Month + Low-Stock Threshold) -->
-<div class="lf-surface p-3 mb-4">
+<div class="lf-surface p-3 mb-4 d-print-none">
   <form method="get" class="row g-2 align-items-end" id="lfReportFilterForm">
     <div class="col-12 col-md-auto">
       <label class="form-label small fw-semibold lf-text-muted mb-1 d-block">
@@ -83,7 +135,7 @@
 </div>
 
 <!-- Summary Cards (3 separate cards; stacked vertically on mobile) -->
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 lf-report-summary-row">
   <!-- Card 1: Delivered Revenue (by delivery date) -->
   <div class="col-12 col-lg-4">
     <div class="lf-stat-tile is-amber p-3 h-100">
@@ -162,9 +214,9 @@
 </div>
 
 <!-- Top Products: Chart.js + Ranked Table -->
-<div class="row g-4 mb-4">
+<div class="row g-4 mb-4 lf-report-grid-row">
   <div class="col-12 col-xl-5">
-    <div class="lf-surface p-4 h-100">
+    <div class="lf-surface p-4 h-100 lf-report-chart-card">
       <div class="mb-3">
         <h2 class="h6 fw-bold lf-text-deep mb-1">
           {% if IS_AR %}الرسم البياني لأكثر المنتجات طلبًا{% else %}Top Products Chart{% endif %}
@@ -179,9 +231,10 @@
       </div>
 
       {% if report.top_products %}
-        <div style="position: relative; height: 290px;">
+        <div class="d-print-none" style="position: relative; height: 290px;">
           <canvas id="lfTopProductsChart" aria-label="{% if IS_AR %}أكثر المنتجات طلبًا{% else %}Top products chart{% endif %}"></canvas>
         </div>
+        <img id="lfTopProductsChartPrintImg" class="d-none d-print-block lf-report-chart-print-img" alt="{% if IS_AR %}الرسم البياني لأكثر المنتجات طلبًا{% else %}Top Products Chart{% endif %}">
       {% else %}
         <div class="text-center py-5">
           <div class="lf-icon-chip mx-auto mb-3"><i class="bi bi-bar-chart"></i></div>
@@ -361,7 +414,7 @@
           <th>{% if IS_AR %}السعر{% else %}Price{% endif %}</th>
           <th>{% if IS_AR %}المخزون الحالي{% else %}Current Stock{% endif %}</th>
           <th>{% if IS_AR %}حالة التنبيه{% else %}Alert Status{% endif %}</th>
-          {% if can_manage_products %}<th></th>{% endif %}
+          {% if can_manage_products %}<th class="d-print-none"></th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -397,7 +450,7 @@
               {% endif %}
             </td>
             {% if can_manage_products %}
-            <td data-label="{% if IS_AR %}تعديل{% else %}Edit{% endif %}" class="text-end">
+            <td data-label="{% if IS_AR %}تعديل{% else %}Edit{% endif %}" class="text-end d-print-none">
               <a href="{% url 'dashboard:product_edit' prod.id %}" class="btn btn-sm lf-btn-outline px-3">
                 {% if IS_AR %}تحديث{% else %}Update{% endif %}
               </a>
@@ -438,32 +491,77 @@ document.addEventListener("DOMContentLoaded", () => {
   dailyRadio?.addEventListener("change", syncModeInputs);
   monthlyRadio?.addEventListener("change", syncModeInputs);
 
-  // Render Top Products Chart.js bar chart
+  // Render Top Products Chart.js bar chart & keep crisp wide A4 print snapshot ready
   const canvas = document.getElementById("lfTopProductsChart");
   const dataEl = document.getElementById("lfTopProductsChartData");
+  const printImg = document.getElementById("lfTopProductsChartPrintImg");
+  let chartInstance = null;
+  let printSnapshotUrl = "";
+
+  const buildPrintChartSnapshot = (chartData, isRtl) => {
+    if (!printImg || !window.Chart) return;
+    const offscreen = document.createElement("canvas");
+    offscreen.width = 960;
+    offscreen.height = 310;
+    const tempChart = new window.Chart(offscreen.getContext("2d"), {
+      type: "bar",
+      data: chartData,
+      options: {
+        responsive: false,
+        animation: false,
+        devicePixelRatio: 2,
+        plugins: { legend: { position: "top", rtl: isRtl } },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 }, position: isRtl ? "right" : "left" },
+        },
+      },
+    });
+    printSnapshotUrl = tempChart.toBase64Image("image/png", 1);
+    printImg.src = printSnapshotUrl;
+    tempChart.destroy();
+  };
+
+  const syncChartPrintImg = () => {
+    if (!printImg) return;
+    if (printSnapshotUrl) {
+      printImg.src = printSnapshotUrl;
+      return;
+    }
+    if (chartInstance) {
+      try {
+        chartInstance.stop();
+        chartInstance.update("none");
+        printImg.src = chartInstance.toBase64Image("image/png", 1);
+      } catch (_err) {
+        if (canvas) printImg.src = canvas.toDataURL("image/png");
+      }
+    }
+  };
+
   if (canvas && dataEl && window.Chart) {
     const payload = JSON.parse(dataEl.textContent || "{}");
     if (Array.isArray(payload.labels) && payload.labels.length > 0) {
       const isRtl = document.documentElement.dir === "rtl";
-      new window.Chart(canvas.getContext("2d"), {
+      const chartData = {
+        labels: payload.labels,
+        datasets: [
+          {
+            label: payload.ordersLabel || "Orders",
+            data: payload.orders,
+            backgroundColor: "#245B1B",
+            borderRadius: 6,
+          },
+          {
+            label: payload.quantityLabel || "Quantity",
+            data: payload.quantities,
+            backgroundColor: "#E6A01B",
+            borderRadius: 6,
+          },
+        ],
+      };
+      chartInstance = new window.Chart(canvas.getContext("2d"), {
         type: "bar",
-        data: {
-          labels: payload.labels,
-          datasets: [
-            {
-              label: payload.ordersLabel || "Orders",
-              data: payload.orders,
-              backgroundColor: "#245B1B",
-              borderRadius: 6,
-            },
-            {
-              label: payload.quantityLabel || "Quantity",
-              data: payload.quantities,
-              backgroundColor: "#E6A01B",
-              borderRadius: 6,
-            },
-          ],
-        },
+        data: chartData,
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -482,8 +580,16 @@ document.addEventListener("DOMContentLoaded", () => {
           },
         },
       });
+      buildPrintChartSnapshot(chartData, isRtl);
     }
   }
+
+  window.addEventListener("beforeprint", syncChartPrintImg);
+  const printBtn = document.getElementById("lfPrintPdfBtn");
+  printBtn?.addEventListener("click", () => {
+    syncChartPrintImg();
+    window.print();
+  });
 });
 </script>
 {% endblock %}

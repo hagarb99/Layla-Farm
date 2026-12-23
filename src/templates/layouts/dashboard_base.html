@@ -26,9 +26,10 @@
     crossorigin="anonymous">
   <link href="{% static 'css/main.css' %}" rel="stylesheet">
   <link href="{% static 'css/admin.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
 </head>
 
-<body class="lf-admin-body">
+<body class="lf-admin-body {% block body_class %}{% endblock %}">
   <a href="#lfAdminMain" class="lf-skip-link">{% if IS_AR %}تخطي إلى المحتوى{% else %}Skip to content{% endif %}</a>
 
   <!-- Mobile Off-Canvas Sidebar (inline-start) -->

@@ -1442,6 +1442,69 @@ class StoreReportsPhaseR2ViewTests(TestCase):
         self.assertEqual(res_month_ar.context["top_products_chart_data"]["orders"], [1])
         self.assertEqual(res_month_ar.context["top_products_chart_data"]["quantities"], [3])
 
+    def test_print_pdf_view_markup_scoping_and_a4_print_css(self):
+        self.client.force_login(self.super_user)
+
+        # Other dashboard pages must NOT get the scoped print body class or A4 print styles
+        over = self.client.get("/en/dashboard/", HTTP_HOST="localhost")
+        self.assertEqual(over.status_code, 200)
+        self.assertNotContains(over, "lf-report-print-page")
+        self.assertNotContains(over, "size: A4 portrait")
+
+        # Reports page EN & AR have scoped body class, A4 rule, Print button, print header, and chart print img
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        dt_cairo = datetime(2026, 12, 16, 15, 0, 0, tzinfo=ZoneInfo("Africa/Cairo"))
+        o = Order.objects.create(
+            customer_name="Print Buyer",
+            customer_phone="01055556666",
+            delivery_address="Nuweiba",
+            total_amount=Decimal("80.00"),
+            status=Order.Status.DELIVERED,
+            delivered_at=dt_cairo,
+        )
+        Order.objects.filter(pk=o.pk).update(created_at=dt_cairo, delivered_at=dt_cairo)
+        OrderItem.objects.create(
+            order=o,
+            product=self.product,
+            product_name_en=self.product.name_en,
+            product_name_ar=self.product.name_ar,
+            unit_label_en=self.unit.symbol_en,
+            unit_label_ar=self.unit.symbol_ar,
+            unit_price=Decimal("40.00"),
+            quantity=2,
+            line_total=Decimal("80.00"),
+        )
+
+        for lang_prefix, expected_text in (
+            ("en", "Print / Save PDF"),
+            ("ar", "طباعة / حفظ PDF"),
+        ):
+            res = self.client.get(
+                f"/{lang_prefix}/dashboard/reports/?mode=monthly&month=2026-12",
+                HTTP_HOST="localhost",
+            )
+            self.assertEqual(res.status_code, 200)
+            self.assertContains(res, "lf-report-print-page")
+            self.assertContains(res, "size: A4 portrait;")
+            self.assertContains(res, 'id="lfPrintPdfBtn"')
+            self.assertContains(res, expected_text)
+            self.assertContains(res, "lf-report-print-header")
+            self.assertContains(res, 'id="lfTopProductsChartPrintImg"')
+            self.assertContains(res, "d-print-none")
+
+        # Verify scoped print rules in admin.css
+        from pathlib import Path
+        from django.conf import settings
+
+        admin_css = (Path(settings.BASE_DIR) / "static" / "css" / "admin.css").read_text(encoding="utf-8")
+        self.assertIn("@media print", admin_css)
+        self.assertIn("body.lf-report-print-page .lf-admin-sidebar", admin_css)
+        self.assertIn("body.lf-report-print-page .lf-admin-table thead", admin_css)
+        self.assertIn("display: table-header-group !important;", admin_css)
+        self.assertIn("overflow: visible !important;", admin_css)
+
 
 class StoreReportsPhaseR3ExcelTests(TestCase):
     def setUp(self):

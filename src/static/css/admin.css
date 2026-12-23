@@ -450,3 +450,188 @@
   border-color: var(--lf-forest);
   color: var(--lf-white);
 }
+
+/* ==========================================================================
+   Store Reports Print / Save as PDF (strictly scoped to body.lf-report-print-page)
+   ========================================================================== */
+@media print {
+  body.lf-report-print-page {
+    background: #ffffff !important;
+    color: #1b2a17 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 11px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.lf-report-print-page .lf-admin-sidebar,
+  body.lf-report-print-page #lfAdminMobileNav,
+  body.lf-report-print-page .lf-admin-topbar,
+  body.lf-report-print-page .lf-toast-stack,
+  body.lf-report-print-page .modal,
+  body.lf-report-print-page .lf-skip-link {
+    display: none !important;
+  }
+
+  body.lf-report-print-page .lf-admin-shell,
+  body.lf-report-print-page .lf-admin-main-col,
+  body.lf-report-print-page .lf-admin-content {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: none !important;
+  }
+
+  body.lf-report-print-page .lf-report-print-header {
+    border: 1px solid #d5dec9 !important;
+    border-block-start: 4px solid #245b1b !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    margin-block-end: 12px !important;
+    background-color: #faf7f2 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.lf-report-print-page .lf-report-print-note {
+    background-color: #f3e6c7 !important;
+    border-radius: 6px !important;
+    padding: 6px 10px !important;
+    margin-block-start: 6px !important;
+    font-size: 10px !important;
+    line-height: 1.5 !important;
+  }
+
+  body.lf-report-print-page .lf-report-summary-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1.25fr 0.9fr !important;
+    gap: 10px !important;
+    margin-block-end: 14px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.lf-report-print-page .lf-report-summary-row > [class*="col-"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  body.lf-report-print-page .lf-stat-tile,
+  body.lf-report-print-page .lf-surface {
+    box-shadow: none !important;
+    border: 1px solid #d5dec9 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.lf-report-print-page .lf-stat-tile .fs-2 {
+    font-size: 1.35rem !important;
+    white-space: nowrap !important;
+  }
+
+  body.lf-report-print-page .lf-status-pill {
+    white-space: nowrap !important;
+  }
+
+  body.lf-report-print-page .lf-report-grid-row {
+    display: block !important;
+    margin: 0 0 12px 0 !important;
+  }
+
+  body.lf-report-print-page .lf-report-grid-row > [class*="col-"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin-block-end: 12px !important;
+  }
+
+  body.lf-report-print-page .lf-report-chart-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    padding: 12px 14px !important;
+  }
+
+  body.lf-report-print-page .lf-report-chart-print-img {
+    display: block !important;
+    width: 100% !important;
+    max-height: 240px !important;
+    object-fit: contain !important;
+    margin-inline: auto !important;
+  }
+
+  body.lf-report-print-page .lf-table-card {
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: 1px solid #d5dec9 !important;
+    border-radius: 10px !important;
+    break-inside: auto !important;
+    margin-block-end: 14px !important;
+  }
+
+  body.lf-report-print-page .lf-table-card > .border-bottom {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  body.lf-report-print-page .table-responsive {
+    overflow: visible !important;
+  }
+
+  /* Override mobile (<768px) card transform so A4 print preserves real tables with repeating thead */
+  body.lf-report-print-page .lf-admin-table {
+    display: table !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: auto !important;
+  }
+
+  body.lf-report-print-page .lf-admin-table thead {
+    display: table-header-group !important;
+  }
+
+  body.lf-report-print-page .lf-admin-table tbody {
+    display: table-row-group !important;
+  }
+
+  body.lf-report-print-page .lf-admin-table tr {
+    display: table-row !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    padding: 0 !important;
+  }
+
+  body.lf-report-print-page .lf-admin-table thead th,
+  body.lf-report-print-page .lf-admin-table tbody td {
+    display: table-cell !important;
+    width: auto !important;
+    position: static !important;
+    padding: 5px 7px !important;
+    font-size: 10px !important;
+    vertical-align: middle !important;
+    word-break: break-word !important;
+  }
+
+  body.lf-report-print-page .lf-admin-table thead th {
+    background-color: #f6f2e8 !important;
+    color: #1b2a17 !important;
+    border-bottom: 1px solid #c6d2b6 !important;
+  }
+
+  body.lf-report-print-page .lf-admin-table tbody td {
+    border-bottom: 1px solid rgba(36, 91, 27, 0.1) !important;
+  }
+
+  body.lf-report-print-page .lf-admin-table tbody td::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  body.lf-report-print-page .d-print-none,
+  body.lf-report-print-page .lf-admin-table .d-print-none {
+    display: none !important;
+  }
+}
