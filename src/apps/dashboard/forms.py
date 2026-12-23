@@ -3,12 +3,13 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
 
 from apps.accounts.models import MODULE_PERMISSION_FIELDS, AdminProfile
 from apps.catalog.models import Category, MeasurementUnit, Product
 from apps.core.labels import get_order_status_choices, get_staff_role_choices
 from apps.core.models import CmsPage, PageSection, SectionItem, SiteSettings
-from apps.core.validators import validate_uploaded_image
+from apps.core.validators import optimize_image_to_webp, validate_uploaded_image
 from apps.orders.models import Order
 
 User = get_user_model()
@@ -305,7 +306,10 @@ class CmsPageForm(forms.ModelForm):
         }
 
     def clean_hero_image(self):
-        return validate_uploaded_image(self.cleaned_data.get("hero_image"))
+        img = validate_uploaded_image(self.cleaned_data.get("hero_image"))
+        if isinstance(img, UploadedFile):
+            return optimize_image_to_webp(img, max_edge=1600, quality=82)
+        return img
 
 
 class PageSectionForm(forms.ModelForm):
@@ -372,10 +376,16 @@ class PageSectionForm(forms.ModelForm):
         return key
 
     def clean_image(self):
-        return validate_uploaded_image(self.cleaned_data.get("image"))
+        img = validate_uploaded_image(self.cleaned_data.get("image"))
+        if isinstance(img, UploadedFile):
+            return optimize_image_to_webp(img, max_edge=1200, quality=82)
+        return img
 
     def clean_secondary_image(self):
-        return validate_uploaded_image(self.cleaned_data.get("secondary_image"))
+        img = validate_uploaded_image(self.cleaned_data.get("secondary_image"))
+        if isinstance(img, UploadedFile):
+            return optimize_image_to_webp(img, max_edge=1200, quality=82)
+        return img
 
 
 class SectionItemForm(forms.ModelForm):
@@ -421,4 +431,7 @@ class SectionItemForm(forms.ModelForm):
         }
 
     def clean_image(self):
-        return validate_uploaded_image(self.cleaned_data.get("image"))
+        img = validate_uploaded_image(self.cleaned_data.get("image"))
+        if isinstance(img, UploadedFile):
+            return optimize_image_to_webp(img, max_edge=1200, quality=82)
+        return img

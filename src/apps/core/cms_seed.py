@@ -264,6 +264,7 @@ def seed_cms_defaults(apps, schema_editor=None):
         ),
     ]
     for idx, (t_en, t_ar, s_en, s_ar, b_en, b_ar, icon) in enumerate(activities_data, start=1):
+        has_real_photo_slot = t_en == "Medicinal & Aromatic Plants"
         SectionItem.objects.create(
             section=sec_activities,
             title_en=t_en,
@@ -273,9 +274,11 @@ def seed_cms_defaults(apps, schema_editor=None):
             body_en=b_en,
             body_ar=b_ar,
             icon_class=icon,
+            image_alt_en="" if has_real_photo_slot else f"[Placeholder] Upload a real photo for {t_en}",
+            image_alt_ar="" if has_real_photo_slot else f"[محتوى مؤقت] يُرجى رفع صورة حقيقية لقسم {t_ar}",
             display_order=idx,
             is_published=True,
-            has_placeholder=False,
+            has_placeholder=not has_real_photo_slot,
         )
 
     # Section 5: CTA Band linking directly to the existing organic Shop

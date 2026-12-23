@@ -519,3 +519,100 @@ class CmsBaseAndAboutPhaseW1Tests(TestCase):
         # Clean up uploaded test image file
         if sec.image:
             sec.image.delete(save=False)
+
+    def test_seed_cms_media_idempotency_optimization_and_marked_placeholders(self):
+        import io
+        import tempfile
+        from pathlib import Path
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.core.management import call_command
+        from django.test import override_settings
+        from apps.core.models import CmsPage, PageSection, SectionItem
+
+        with tempfile.TemporaryDirectory() as tmp_media, tempfile.TemporaryDirectory() as tmp_src:
+            src_dir = Path(tmp_src)
+            # Create the 4 approved photos (larger than max_edge so resizing/WebP compression runs) + excluded woman photo
+            for fname, size in (
+                ("WhatsApp Image 2026-12-16 at 8.14.37 PM (1).jpeg", (2200, 1200)),
+                ("WhatsApp Image 2026-12-16 at 8.14.37 PM (2).jpeg", (1500, 2000)),
+                ("WhatsApp Image 2026-12-16 at 8.14.40 PM.jpeg", (1300, 2000)),
+                ("WhatsApp Image 2026-12-16 at 8.14.40 PM (1).jpeg", (1300, 2000)),
+                ("WhatsApp Image 2026-12-16 at 8.14.37 PM.jpeg", (1200, 1600)),
+            ):
+                Image.new("RGB", size, (36, 91, 27)).save(src_dir / fname, format="JPEG")
+
+            with override_settings(MEDIA_ROOT=tmp_media):
+                # 1. Missing source directory skips cleanly with zero error
+                call_command("seed_cms_media", source_dir=str(src_dir / "missing"))
+
+                # 2. Initial run attaches optimized WebP photos (hero <=1600, sections/items <=1200)
+                call_command("seed_cms_media", source_dir=str(src_dir))
+
+                about = CmsPage.objects.get(slug="about")
+                self.assertTrue(about.hero_image.name.endswith(".webp"))
+                with Image.open(about.hero_image.path) as hero_im:
+                    self.assertLessEqual(max(hero_im.size), 1600)
+                    self.assertEqual(hero_im.format, "WEBP")
+
+                sec_who = PageSection.objects.get(page=about, section_key="who-we-are")
+                self.assertTrue(sec_who.image.name.endswith(".webp"))
+                self.assertTrue(sec_who.secondary_image.name.endswith(".webp"))
+                with Image.open(sec_who.image.path) as s_im:
+                    self.assertLessEqual(max(s_im.size), 1200)
+
+                sec_act = PageSection.objects.get(page=about, section_key="farming-and-rd")
+                herbs = SectionItem.objects.get(section=sec_act, title_en="Medicinal & Aromatic Plants")
+                self.assertTrue(herbs.image.name.endswith(".webp"))
+                self.assertFalse(herbs.has_placeholder)
+
+                # 5 photo-less activity items stay flagged as placeholders
+                placeholder_items = SectionItem.objects.filter(section=sec_act).exclude(pk=herbs.pk)
+                self.assertEqual(placeholder_items.count(), 5)
+                for p_item in placeholder_items:
+                    self.assertFalse(bool(p_item.image))
+                    self.assertTrue(p_item.has_placeholder)
+
+                # Public About renders real photo + marked [Placeholder] / [محتوى مؤقت] cards
+                res_en = self.client.get("/en/about/", HTTP_HOST="localhost")
+                self.assertContains(res_en, herbs.image.url)
+                self.assertContains(res_en, "[Placeholder]")
+                res_ar = self.client.get("/ar/about/", HTTP_HOST="localhost")
+                self.assertContains(res_ar, "[محتوى مؤقت]")
+
+                # 3. Dashboard replacement upload resizes & compresses to WebP, and seed NEVER overwrites it
+                self.client.force_login(self.admin_cms)
+                buf = io.BytesIO()
+                Image.new("RGB", (2400, 1800), (230, 160, 27)).save(buf, format="PNG")
+                custom_upload = SimpleUploadedFile("custom_farm.png", buf.getvalue(), content_type="image/png")
+                res_up = self.client.post(
+                    f"/en/dashboard/cms/items/{herbs.pk}/edit/",
+                    {
+                        "title_en": herbs.title_en,
+                        "title_ar": herbs.title_ar,
+                        "subtitle_en": herbs.subtitle_en,
+                        "subtitle_ar": herbs.subtitle_ar,
+                        "body_en": herbs.body_en,
+                        "body_ar": herbs.body_ar,
+                        "icon_class": herbs.icon_class,
+                        "image": custom_upload,
+                        "image_alt_en": "Custom dashboard herbs photo",
+                        "image_alt_ar": "صورة أعشاب مرفوعة من لوحة التحكم",
+                        "display_order": herbs.display_order,
+                        "is_published": "on",
+                    },
+                    HTTP_HOST="localhost",
+                )
+                self.assertEqual(res_up.status_code, 302)
+                herbs.refresh_from_db()
+                custom_name = herbs.image.name
+                self.assertIn("custom_farm", custom_name)
+                self.assertTrue(custom_name.endswith(".webp"))
+                with Image.open(herbs.image.path) as c_im:
+                    self.assertLessEqual(max(c_im.size), 1200)
+
+                # Re-running seed_cms_media MUST NOT overwrite the dashboard upload
+                call_command("seed_cms_media", source_dir=str(src_dir))
+                herbs.refresh_from_db()
+                self.assertEqual(herbs.image.name, custom_name)
+                self.assertEqual(herbs.image_alt_en, "Custom dashboard herbs photo")

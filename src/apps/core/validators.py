@@ -1,9 +1,12 @@
+import io
 import os
 import re
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import UploadedFile
 from django.utils.translation import get_language
 
@@ -79,6 +82,44 @@ def validate_uploaded_image(image):
         )
 
     return image
+
+
+def optimize_image_to_webp(source, *, max_edge=1200, quality=82, output_stem=None):
+    """
+    EXIF-orient, resize proportionally (never upscaling), and compress an uploaded file or path
+    to a web-friendly `.webp` ContentFile without modifying non-uploaded FieldFiles.
+    """
+    if isinstance(source, (str, Path)):
+        src_path = Path(source)
+        stem = output_stem or src_path.stem
+        img_ctx = Image.open(src_path)
+    elif isinstance(source, UploadedFile):
+        source.seek(0)
+        stem = output_stem or Path(source.name or "image").stem
+        img_ctx = Image.open(source)
+    else:
+        return source
+
+    with img_ctx as raw_img:
+        img = ImageOps.exif_transpose(raw_img)
+        if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+            img = img.convert("RGBA")
+        else:
+            img = img.convert("RGB")
+
+        width, height = img.size
+        longest = max(width, height)
+        if max_edge and longest > max_edge:
+            ratio = max_edge / float(longest)
+            new_size = (max(1, int(round(width * ratio))), max(1, int(round(height * ratio))))
+            img = img.resize(new_size, Image.Resampling.LANCZOS)
+
+        out = io.BytesIO()
+        img.save(out, format="WEBP", quality=quality, method=4)
+        out.seek(0)
+
+    safe_stem = re.sub(r"[^A-Za-z0-9_-]+", "-", stem).strip("-") or "cms-image"
+    return ContentFile(out.getvalue(), name=f"{safe_stem}.webp")
 
 
 def parse_video_embed_url(raw_url):
