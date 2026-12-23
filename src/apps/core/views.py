@@ -1,9 +1,11 @@
 from django.db import connection
+from django.db.models import Prefetch
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
 from apps.catalog.models import Category, Product
+from apps.core.models import CmsPage, PageSection, SectionItem
 
 
 def setup_home(request):
@@ -20,6 +22,29 @@ def setup_home(request):
         {
             "categories": categories,
             "featured_products": featured_products,
+        },
+    )
+
+
+def about_page(request):
+    """Public CMS-managed About Us page (Who We Are, Vision/Mission, Values, Farming & R&D)."""
+    page = get_object_or_404(CmsPage, slug="about", is_published=True)
+    sections = list(
+        page.sections.filter(is_published=True)
+        .prefetch_related(
+            Prefetch(
+                "items",
+                queryset=SectionItem.objects.filter(is_published=True).order_by("display_order", "id"),
+            )
+        )
+        .order_by("display_order", "id")
+    )
+    return render(
+        request,
+        "public/about.html",
+        {
+            "cms_page": page,
+            "sections": sections,
         },
     )
 

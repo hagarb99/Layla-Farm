@@ -1,0 +1,166 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}
+{% if IS_AR %}إعدادات الموقع | لوحة التحكم{% else %}Site Settings | Admin Dashboard{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold lf-text-deep mb-1">
+      {% if IS_AR %}إعدادات الموقع والهوية{% else %}Site Settings & Brand Info{% endif %}
+    </h1>
+    <p class="small lf-text-muted mb-0">
+      {% if IS_AR %}تحكم في بيانات التواصل والروابط والشعارات النصية للموقع باللغتين.{% else %}Manage bilingual global texts, contact channels, and social/map URLs.{% endif %}
+    </p>
+  </div>
+  <a href="{% url 'dashboard:cms_page_list' %}" class="btn btn-sm lf-btn-outline px-3">
+    <i class="bi bi-file-earmark-richtext"></i>
+    <span>{% if IS_AR %}الصفحات والأقسام{% else %}Pages & Sections{% endif %}</span>
+  </a>
+</div>
+
+{% if settings_obj.has_pending_placeholders %}
+<div class="alert alert-warning border-0 rounded-4 shadow-sm mb-4 small" role="alert">
+  <div class="d-flex align-items-start gap-2">
+    <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+    <div>
+      <div class="fw-bold mb-1">
+        {% if IS_AR %}[محتوى مؤقت] توجد حقول بانتظار بيانات العميل الفعلية{% else %}[Placeholder] Fields awaiting client information{% endif %}
+      </div>
+      {% if pending_placeholders %}
+        <div class="mb-0">
+          {% if IS_AR %}الحقول الناقصة أو المؤقتة:{% else %}Pending fields:{% endif %}
+          <code class="text-dark">{{ pending_placeholders|join:", " }}</code>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<form method="post" class="js-dirty-form">
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-danger rounded-4 small mb-4">{{ form.errors }}</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}الاسم والشعار النصي{% else %}Brand Identity & Taglines{% endif %}</h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.site_name_en.id_for_label }}">{% if IS_AR %}اسم الموقع (EN){% else %}Site Name (EN){% endif %}</label>
+            {{ form.site_name_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.site_name_ar.id_for_label }}">{% if IS_AR %}اسم الموقع (AR){% else %}Site Name (AR){% endif %}</label>
+            {{ form.site_name_ar }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.tagline_en.id_for_label }}">{% if IS_AR %}الشعار المختصر (EN){% else %}Tagline (EN){% endif %}</label>
+            {{ form.tagline_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.tagline_ar.id_for_label }}">{% if IS_AR %}الشعار المختصر (AR){% else %}Tagline (AR){% endif %}</label>
+            {{ form.tagline_ar }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.mission_quote_en.id_for_label }}">{% if IS_AR %}الرسالة في الفوتر (EN){% else %}Footer Mission Line (EN){% endif %}</label>
+            {{ form.mission_quote_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.mission_quote_ar.id_for_label }}">{% if IS_AR %}الرسالة في الفوتر (AR){% else %}Footer Mission Line (AR){% endif %}</label>
+            {{ form.mission_quote_ar }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.location_en.id_for_label }}">{% if IS_AR %}العنوان (EN){% else %}Location (EN){% endif %}</label>
+            {{ form.location_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.location_ar.id_for_label }}">{% if IS_AR %}العنوان (AR){% else %}Location (AR){% endif %}</label>
+            {{ form.location_ar }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.footer_about_en.id_for_label }}">
+              {% if IS_AR %}نبذة الفوتر (EN){% else %}Footer Summary (EN){% endif %}
+              {% if "[Placeholder]" in settings_obj.footer_about_en %}<span class="badge lf-badge-gold ms-1">[Placeholder]</span>{% endif %}
+            </label>
+            {{ form.footer_about_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.footer_about_ar.id_for_label }}">
+              {% if IS_AR %}نبذة الفوتر (AR){% else %}Footer Summary (AR){% endif %}
+              {% if "[محتوى مؤقت]" in settings_obj.footer_about_ar %}<span class="badge lf-badge-gold ms-1">[محتوى مؤقت]</span>{% endif %}
+            </label>
+            {{ form.footer_about_ar }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}التواصل والروابط{% else %}Contact & Social Links{% endif %}</h2>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.whatsapp_number.id_for_label }}">{% if IS_AR %}رقم واتساب (أرقام دولية فقط){% else %}WhatsApp Number (digits only){% endif %}</label>
+          {{ form.whatsapp_number }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.whatsapp_display.id_for_label }}">{% if IS_AR %}عرض رقم واتساب{% else %}WhatsApp Display{% endif %}</label>
+          {{ form.whatsapp_display }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.contact_email.id_for_label }}">
+            {% if IS_AR %}البريد الإلكتروني الرسمي{% else %}Official Contact Email{% endif %}
+            {% if "contact_email" in pending_placeholders %}<span class="badge lf-badge-gold ms-1">[{% if IS_AR %}محتوى مؤقت{% else %}Placeholder{% endif %}]</span>{% endif %}
+          </label>
+          {{ form.contact_email }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.facebook_url.id_for_label }}">
+            Facebook URL
+            {% if not settings_obj.facebook_url %}<span class="badge lf-badge-gold ms-1">[{% if IS_AR %}محتوى مؤقت{% else %}Placeholder{% endif %}]</span>{% endif %}
+          </label>
+          {{ form.facebook_url }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.instagram_url.id_for_label }}">
+            Instagram URL
+            {% if not settings_obj.instagram_url %}<span class="badge lf-badge-gold ms-1">[{% if IS_AR %}محتوى مؤقت{% else %}Placeholder{% endif %}]</span>{% endif %}
+          </label>
+          {{ form.instagram_url }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.google_maps_url.id_for_label }}">
+            Google Maps URL
+            {% if not settings_obj.google_maps_url %}<span class="badge lf-badge-gold ms-1">[{% if IS_AR %}محتوى مؤقت{% else %}Placeholder{% endif %}]</span>{% endif %}
+          </label>
+          {{ form.google_maps_url }}
+        </div>
+        <div class="form-check form-switch pt-2 border-top">
+          {{ form.is_placeholder }}
+          <label class="form-check-label small fw-semibold" for="{{ form.is_placeholder.id_for_label }}">
+            {% if IS_AR %}وضع علامة محتوى مؤقت [محتوى مؤقت]{% else %}Mark as containing [Placeholder] fields{% endif %}
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn lf-btn-primary px-4">
+      <i class="bi bi-save"></i><span>{% if IS_AR %}حفظ الإعدادات{% else %}Save Settings{% endif %}</span>
+    </button>
+  </div>
+
+  <div class="lf-sticky-save-bar js-sticky-save-bar">
+    <span class="small fw-semibold lf-text-deep">
+      <i class="bi bi-pencil-square me-1 lf-text-forest"></i>
+      {% if IS_AR %}لديك تغييرات غير محفوظة{% else %}You have unsaved changes{% endif %}
+    </span>
+    <button type="submit" class="btn btn-sm lf-btn-primary px-4">{% if IS_AR %}حفظ{% else %}Save{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

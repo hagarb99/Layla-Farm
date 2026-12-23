@@ -246,3 +246,276 @@ class SeoPhase5BTests(TestCase):
         res_dash = self.client.get("/en/dashboard/", HTTP_HOST="laylafarm.example")
         self.assertEqual(res_dash.status_code, 200)
         self.assertContains(res_dash, '<meta name="robots" content="noindex, nofollow">')
+
+
+class CmsBaseAndAboutPhaseW1Tests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        from apps.accounts.models import AdminProfile
+        from apps.accounts.services import create_team_member, get_admin_profile
+        from apps.customers.models import CustomerProfile
+
+        self.super_user = User.objects.create_superuser(
+            username="cms_super", email="cms_super@example.com", password="StrongPass!123"
+        )
+        self.super_profile = get_admin_profile(self.super_user)
+        self.admin_cms = create_team_member(
+            actor_profile=self.super_profile,
+            username="cms_admin_yes",
+            email="cms_yes@example.com",
+            first_name="CMS",
+            last_name="Admin",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_manage_cms": True},
+        ).user
+        self.admin_no_cms = create_team_member(
+            actor_profile=self.super_profile,
+            username="cms_admin_no",
+            email="cms_no@example.com",
+            first_name="NoCMS",
+            last_name="Admin",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ADMIN,
+            permissions={"can_manage_products": True, "can_manage_cms": False},
+        ).user
+        self.asst_cms = create_team_member(
+            actor_profile=self.super_profile,
+            username="cms_asst_yes",
+            email="cms_asst_yes@example.com",
+            first_name="CMS",
+            last_name="Asst",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_manage_cms": True},
+        ).user
+        self.asst_no_cms = create_team_member(
+            actor_profile=self.super_profile,
+            username="cms_asst_no",
+            email="cms_asst_no@example.com",
+            first_name="NoCMS",
+            last_name="Asst",
+            password="StrongPass!123",
+            role=AdminProfile.Role.ASSISTANT,
+            permissions={"can_manage_orders": True, "can_manage_cms": False},
+        ).user
+        self.customer = CustomerProfile.objects.create(
+            user=User.objects.create_user(
+                username="cms_cust",
+                email="cms_cust@example.com",
+                password="StrongPass!123",
+                is_staff=False,
+            ),
+            phone="+201061015541",
+        )
+
+    def test_seed_uses_exact_brief_text_and_never_overwrites_dashboard_edits(self):
+        from django.apps import apps as django_apps
+        from apps.core.cms_seed import seed_cms_defaults
+        from apps.core.models import CmsPage, PageSection, SiteSettings
+
+        settings_obj = SiteSettings.objects.first()
+        self.assertIsNotNone(settings_obj)
+        self.assertTrue(settings_obj.has_pending_placeholders)
+
+        about = CmsPage.objects.get(slug="about")
+        self.assertTrue(about.is_published)
+        who = PageSection.objects.get(page=about, section_key="who-we-are")
+        self.assertIn(
+            "مزرعة ليلي هي مساحة زراعية وبيئية وتعليمية في قلب طبيعة نويبع بجنوب سيناء",
+            who.body_ar,
+        )
+        self.assertIn("Layla Farm is an agricultural, environmental, and educational space", who.body_en)
+
+        # Simulate dashboard edit & re-run seed -> MUST preserve edits!
+        who.heading_en = "Custom Edited Story"
+        who.save()
+        settings_obj.site_name_en = "Layla Farm Nuweiba"
+        settings_obj.save()
+
+        seed_cms_defaults(django_apps)
+
+        who.refresh_from_db()
+        settings_obj.refresh_from_db()
+        self.assertEqual(who.heading_en, "Custom Edited Story")
+        self.assertEqual(settings_obj.site_name_en, "Layla Farm Nuweiba")
+
+    def test_cms_rbac_sidebar_and_subset_delegation(self):
+        from apps.accounts.models import AdminProfile
+        from apps.core.models import CmsPage
+
+        about = CmsPage.objects.get(slug="about")
+        cms_urls = [
+            "/en/dashboard/cms/settings/",
+            "/en/dashboard/cms/pages/",
+            f"/en/dashboard/cms/pages/{about.pk}/edit/",
+            f"/en/dashboard/cms/pages/{about.pk}/sections/",
+        ]
+
+        # Anonymous -> redirect
+        for u in cms_urls:
+            self.assertEqual(self.client.get(u, HTTP_HOST="localhost").status_code, 302)
+
+        # Customer & unauthorized staff -> 403 + hidden sidebar group
+        for actor in (self.customer.user, self.admin_no_cms, self.asst_no_cms):
+            self.client.force_login(actor)
+            for u in cms_urls:
+                self.assertEqual(self.client.get(u, HTTP_HOST="localhost").status_code, 403, u)
+            if actor.is_staff:
+                over = self.client.get("/en/dashboard/", HTTP_HOST="localhost")
+                self.assertNotContains(over, "/en/dashboard/cms/pages/")
+                self.assertNotContains(over, "Website Content")
+
+        # Authorized staff -> 200 + visible sidebar group & placeholder flags
+        for actor in (self.super_user, self.admin_cms, self.asst_cms):
+            self.client.force_login(actor)
+            over = self.client.get("/ar/dashboard/", HTTP_HOST="localhost")
+            self.assertContains(over, "محتوى الموقع")
+            res_list = self.client.get("/en/dashboard/cms/pages/", HTTP_HOST="localhost")
+            self.assertEqual(res_list.status_code, 200)
+            self.assertContains(res_list, "[Placeholder]")
+            res_set = self.client.get("/ar/dashboard/cms/settings/", HTTP_HOST="localhost")
+            self.assertEqual(res_set.status_code, 200)
+            self.assertContains(res_set, "[محتوى مؤقت]")
+
+        # Subset rule on team create: Admin WITHOUT can_manage_cms cannot grant it via crafted POST
+        self.client.force_login(self.admin_no_cms)
+        res_team_form = self.client.get("/en/dashboard/team/create/", HTTP_HOST="localhost")
+        self.assertNotContains(res_team_form, "Can manage Website Content")
+        self.client.post(
+            "/en/dashboard/team/create/",
+            {
+                "username": "sneaky_cms",
+                "email": "sneaky@example.com",
+                "password": "StrongPass!123",
+                "role": AdminProfile.Role.ASSISTANT,
+                "is_active": "on",
+                "can_manage_cms": "on",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertFalse(User.objects.filter(username="sneaky_cms").exists())
+
+        # Admin WITH can_manage_cms CAN grant it to an Assistant
+        self.client.force_login(self.admin_cms)
+        res_ok = self.client.post(
+            "/en/dashboard/team/create/",
+            {
+                "username": "valid_cms_asst",
+                "email": "valid_cms_asst@example.com",
+                "password": "StrongPass!123",
+                "role": AdminProfile.Role.ASSISTANT,
+                "is_active": "on",
+                "can_manage_cms": "on",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_ok.status_code, 302)
+        self.assertTrue(
+            User.objects.get(username="valid_cms_asst").admin_profile.has_module_permission("can_manage_cms")
+        )
+
+    def test_about_page_bilingual_rendering_nav_footer_and_unpublished_hiding(self):
+        from apps.core.models import CmsPage
+
+        # Published About works in EN & AR, and appears in nav, footer, and sitemap
+        res_en = self.client.get("/en/about/", HTTP_HOST="localhost")
+        self.assertEqual(res_en.status_code, 200)
+        self.assertContains(res_en, "About Layla Farm")
+        self.assertContains(res_en, "Who We Are")
+        self.assertContains(res_en, "Sustainable Agriculture")
+        self.assertContains(res_en, "Privacy Policy")
+        self.assertContains(res_en, 'href="/en/about/"')
+
+        res_ar = self.client.get("/ar/about/", HTTP_HOST="localhost")
+        self.assertEqual(res_ar.status_code, 200)
+        self.assertContains(res_ar, 'dir="rtl"')
+        self.assertContains(res_ar, "من نحن")
+        self.assertContains(res_ar, "الزراعة المستدامة")
+        self.assertContains(res_ar, "البحث والتطوير")
+
+        xml_pub = self.client.get("/sitemap.xml", HTTP_HOST="localhost").content.decode("utf-8")
+        self.assertIn("http://localhost/en/about/", xml_pub)
+        self.assertIn("http://localhost/ar/about/", xml_pub)
+
+        # Unfinished future routes must stay unavailable (404) & out of navbar
+        for hidden_url in ("/en/honey/", "/en/experiences/", "/en/community/", "/en/hotels-and-camps/"):
+            self.assertEqual(self.client.get(hidden_url, HTTP_HOST="localhost").status_code, 404)
+            self.assertNotContains(res_en, hidden_url)
+
+        # Unpublishing About hides it everywhere (404 + removed from nav, footer & sitemap)
+        about = CmsPage.objects.get(slug="about")
+        about.is_published = False
+        about.save()
+
+        self.assertEqual(self.client.get("/en/about/", HTTP_HOST="localhost").status_code, 404)
+        self.assertEqual(self.client.get("/ar/about/", HTTP_HOST="localhost").status_code, 404)
+        home_res = self.client.get("/en/", HTTP_HOST="localhost")
+        self.assertNotContains(home_res, 'href="/en/about/"')
+        xml_hidden = self.client.get("/sitemap.xml", HTTP_HOST="localhost").content.decode("utf-8")
+        self.assertNotIn("/about/", xml_hidden)
+
+    def test_video_image_validation_and_plain_text_xss_escaping(self):
+        import io
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from apps.core.models import CmsPage, PageSection
+
+        about = CmsPage.objects.get(slug="about")
+        sec = PageSection.objects.get(page=about, section_key="who-we-are")
+        self.client.force_login(self.admin_cms)
+
+        # Reject non-YouTube/Vimeo video URL & javascript XSS link & oversized/bad image
+        bad_img = SimpleUploadedFile("bad.txt", b"not-an-image", content_type="text/plain")
+        res_bad = self.client.post(
+            f"/en/dashboard/cms/sections/{sec.pk}/edit/",
+            {
+                "section_key": sec.section_key,
+                "layout_type": sec.layout_type,
+                "heading_en": "Test",
+                "heading_ar": "تجربة",
+                "video_url": "https://evil.example.com/embed/123",
+                "cta_url": "javascript:alert(1)",
+                "image": bad_img,
+                "display_order": 1,
+                "is_published": "on",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_bad.status_code, 200)
+        self.assertFormError(res_bad.context["form"], "video_url", "Only YouTube or Vimeo video URLs are supported.")
+
+        # Accept valid YouTube URL + valid PNG image + plain text containing <script> (must be auto-escaped!)
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 40), (36, 91, 27)).save(buf, format="PNG")
+        good_img = SimpleUploadedFile("farm.png", buf.getvalue(), content_type="image/png")
+
+        res_ok = self.client.post(
+            f"/en/dashboard/cms/sections/{sec.pk}/edit/",
+            {
+                "section_key": sec.section_key,
+                "layout_type": sec.layout_type,
+                "heading_en": "Story <script>alert(1)</script>",
+                "heading_ar": "من نحن",
+                "body_en": "Updated plain copy\n<img src=x onerror=alert(1)>",
+                "body_ar": sec.body_ar,
+                "video_url": "https://youtu.be/dQw4w9WgXcQ",
+                "image": good_img,
+                "display_order": 1,
+                "is_published": "on",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_ok.status_code, 302)
+        sec.refresh_from_db()
+        self.assertEqual(sec.video_embed_url, "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0")
+
+        res_about = self.client.get("/en/about/", HTTP_HOST="localhost")
+        self.assertEqual(res_about.status_code, 200)
+        self.assertContains(res_about, "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0")
+        self.assertNotContains(res_about, "<script>alert(1)</script>")
+        self.assertContains(res_about, "&lt;script&gt;alert(1)&lt;/script&gt;")
+        self.assertNotContains(res_about, "<img src=x onerror=alert(1)>")
+        # Clean up uploaded test image file
+        if sec.image:
+            sec.image.delete(save=False)

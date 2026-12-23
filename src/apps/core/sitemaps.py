@@ -2,6 +2,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from apps.catalog.models import Product
+from apps.core.models import CmsPage
 
 
 class StaticPublicSitemap(Sitemap):
@@ -11,7 +12,11 @@ class StaticPublicSitemap(Sitemap):
     changefreq = "weekly"
 
     def items(self):
-        return ["core:home", "catalog:product_list", "core:privacy"]
+        pages = ["core:home"]
+        if CmsPage.objects.filter(slug="about", is_published=True).exists():
+            pages.append("core:about")
+        pages.extend(["catalog:product_list", "core:privacy"])
+        return pages
 
     def location(self, item):
         return reverse(item)

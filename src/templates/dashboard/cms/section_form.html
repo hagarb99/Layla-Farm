@@ -1,0 +1,157 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block title %}
+{% if is_edit %}{% if IS_AR %}تعديل قسم | لوحة التحكم{% else %}Edit Section | Admin Dashboard{% endif %}{% else %}{% if IS_AR %}إضافة قسم | لوحة التحكم{% else %}Add Section | Admin Dashboard{% endif %}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 fw-bold lf-text-deep mb-0">
+    {% if is_edit %}{% if IS_AR %}تعديل قسم{% else %}Edit Section{% endif %}{% else %}{% if IS_AR %}إضافة قسم جديد{% else %}Add New Section{% endif %}{% endif %}
+    <span class="small lf-text-muted fw-normal">({% localized cms_page 'title' %})</span>
+  </h1>
+  <a href="{% url 'dashboard:cms_page_sections' cms_page.pk %}" class="btn btn-sm lf-btn-outline px-3">{% if IS_AR %}رجوع{% else %}Back{% endif %}</a>
+</div>
+
+{% if is_edit and section.has_pending_placeholders %}
+<div class="alert alert-warning border-0 rounded-4 shadow-sm mb-4 small">
+  <i class="bi bi-exclamation-triangle-fill me-1"></i>
+  {% if IS_AR %}
+    <strong>[محتوى مؤقت]</strong> هذا القسم معلّم كـ محتوى مؤقت أو بانتظار رفع صور/روابط حقيقية.
+  {% else %}
+    <strong>[Placeholder]</strong> This section is flagged as containing placeholder text or awaiting assets{% if pending_placeholders %} ({{ pending_placeholders|join:", " }}){% endif %}.
+  {% endif %}
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="js-dirty-form">
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-danger rounded-4 small mb-4">{{ form.errors }}</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}نوع القسم والنصوص (نصوص صافية فقط){% else %}Layout & Bilingual Plain-Text Content{% endif %}</h2>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.section_key.id_for_label }}">Section Key</label>
+            {{ form.section_key }}
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold" for="{{ form.layout_type.id_for_label }}">{% if IS_AR %}قالب العرض{% else %}Layout Type{% endif %}</label>
+            {{ form.layout_type }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold" for="{{ form.display_order.id_for_label }}">{% if IS_AR %}الترتيب{% else %}Order{% endif %}</label>
+            {{ form.display_order }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.eyebrow_en.id_for_label }}">{% if IS_AR %}عنوان مصغر (EN){% else %}Eyebrow (EN){% endif %}</label>
+            {{ form.eyebrow_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.eyebrow_ar.id_for_label }}">{% if IS_AR %}عنوان مصغر (AR){% else %}Eyebrow (AR){% endif %}</label>
+            {{ form.eyebrow_ar }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.heading_en.id_for_label }}">{% if IS_AR %}العنوان الرئيسي (EN){% else %}Heading (EN){% endif %}</label>
+            {{ form.heading_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.heading_ar.id_for_label }}">{% if IS_AR %}العنوان الرئيسي (AR){% else %}Heading (AR){% endif %}</label>
+            {{ form.heading_ar }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.body_en.id_for_label }}">{% if IS_AR %}المحتوى (EN){% else %}Body Copy (EN){% endif %}</label>
+            {{ form.body_en }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.body_ar.id_for_label }}">{% if IS_AR %}المحتوى (AR){% else %}Body Copy (AR){% endif %}</label>
+            {{ form.body_ar }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.cta_label_en.id_for_label }}">{% if IS_AR %}نص الزر (EN){% else %}CTA Label (EN){% endif %}</label>
+            {{ form.cta_label_en }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.cta_label_ar.id_for_label }}">{% if IS_AR %}نص الزر (AR){% else %}CTA Label (AR){% endif %}</label>
+            {{ form.cta_label_ar }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.cta_url.id_for_label }}">CTA Link</label>
+            {{ form.cta_url }}
+          </div>
+        </div>
+      </div>
+
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}فيديو YouTube / Vimeo{% else %}YouTube / Vimeo Video Link{% endif %}</h2>
+        <label class="form-label small fw-semibold" for="{{ form.video_url.id_for_label }}">{% if IS_AR %}رابط الفيديو (HTTPS فقط){% else %}Video URL (HTTPS only){% endif %}</label>
+        {{ form.video_url }}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}الظهور والحالة{% else %}Publishing & Status{% endif %}</h2>
+        <div class="form-check form-switch mb-2">
+          {{ form.is_published }}
+          <label class="form-check-label small fw-semibold" for="{{ form.is_published.id_for_label }}">{% if IS_AR %}ظاهر في الصفحة{% else %}Published / Visible{% endif %}</label>
+        </div>
+        <div class="form-check form-switch pt-2 border-top">
+          {{ form.has_placeholder }}
+          <label class="form-check-label small fw-semibold text-warning-emphasis" for="{{ form.has_placeholder.id_for_label }}">
+            {% if IS_AR %}يحتوي على [محتوى مؤقت]{% else %}Contains [Placeholder] content{% endif %}
+          </label>
+        </div>
+      </div>
+
+      <div class="lf-surface p-4 mb-4">
+        <h2 class="h6 fw-bold lf-text-forest mb-3">{% if IS_AR %}الصور (JPG/PNG/WEBP ≤ 5MB){% else %}Images (JPG/PNG/WEBP ≤ 5MB){% endif %}</h2>
+        <div class="lf-dropzone js-dropzone mb-3">
+          {% if is_edit and section.image %}
+            <img src="{{ section.image.url }}" class="lf-dropzone-preview js-dropzone-preview mb-2" alt="Primary preview">
+          {% else %}
+            <img src="" class="lf-dropzone-preview js-dropzone-preview d-none mb-2" alt="Primary preview">
+          {% endif %}
+          {{ form.image }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold" for="{{ form.image_alt_en.id_for_label }}">Image Alt (EN)</label>
+          {{ form.image_alt_en }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.image_alt_ar.id_for_label }}">Image Alt (AR)</label>
+          {{ form.image_alt_ar }}
+        </div>
+
+        <label class="form-label small fw-semibold" for="{{ form.secondary_image.id_for_label }}">{% if IS_AR %}صورة ثانية (اختياري){% else %}Secondary Image (optional){% endif %}</label>
+        {{ form.secondary_image }}
+        <div class="mt-2">
+          <label class="form-label small fw-semibold" for="{{ form.secondary_image_alt_en.id_for_label }}">Secondary Alt (EN)</label>
+          {{ form.secondary_image_alt_en }}
+        </div>
+        <div class="mt-2">
+          <label class="form-label small fw-semibold" for="{{ form.secondary_image_alt_ar.id_for_label }}">Secondary Alt (AR)</label>
+          {{ form.secondary_image_alt_ar }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn lf-btn-primary px-4">
+      <i class="bi bi-save"></i><span>{% if IS_AR %}حفظ القسم{% else %}Save Section{% endif %}</span>
+    </button>
+    <a href="{% url 'dashboard:cms_page_sections' cms_page.pk %}" class="btn lf-btn-outline px-4">{% if IS_AR %}إلغاء{% else %}Cancel{% endif %}</a>
+  </div>
+
+  <div class="lf-sticky-save-bar js-sticky-save-bar">
+    <span class="small fw-semibold lf-text-deep">{% if IS_AR %}لديك تغييرات غير محفوظة{% else %}You have unsaved changes{% endif %}</span>
+    <button type="submit" class="btn btn-sm lf-btn-primary px-4">{% if IS_AR %}حفظ{% else %}Save{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

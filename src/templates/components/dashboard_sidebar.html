@@ -109,6 +109,30 @@
 </ul>
 {% endif %}
 
+{% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.can_manage_cms %}
+<div class="lf-nav-group-title">{% if IS_AR %}محتوى الموقع{% else %}Website Content{% endif %}</div>
+<ul class="nav flex-column gap-1">
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if request.resolver_match.url_name == 'cms_site_settings' %}active{% endif %}"
+       href="{% url 'dashboard:cms_site_settings' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}إعدادات الموقع{% else %}Site Settings{% endif %}">
+      <i class="bi bi-sliders fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}إعدادات الموقع{% else %}Site Settings{% endif %}</span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="lf-admin-nav-link {% if 'cms_page' in request.resolver_match.url_name or 'cms_section' in request.resolver_match.url_name or 'cms_item' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'dashboard:cms_page_list' %}"
+       data-bs-toggle="tooltip" data-bs-placement="{% if IS_AR %}left{% else %}right{% endif %}"
+       title="{% if IS_AR %}الصفحات والأقسام{% else %}Pages & Sections{% endif %}">
+      <i class="bi bi-file-earmark-richtext fs-6"></i>
+      <span class="lf-nav-label">{% if IS_AR %}الصفحات والأقسام{% else %}Pages & Sections{% endif %}</span>
+    </a>
+  </li>
+</ul>
+{% endif %}
+
 {% if ADMIN_PROFILE.is_super_admin or ADMIN_PROFILE.is_admin %}
 <div class="lf-nav-group-title">{% if IS_AR %}الصلاحيات{% else %}Governance{% endif %}</div>
 <ul class="nav flex-column gap-1">

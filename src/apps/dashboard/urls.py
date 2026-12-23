@@ -6,7 +6,7 @@ from apps.customers.dashboard_views import (
     customer_toggle_active,
 )
 
-from . import views
+from . import cms_views, views
 
 app_name = "dashboard"
 
@@ -33,6 +33,17 @@ urlpatterns = [
     path("customers/<int:pk>/toggle-active/", customer_toggle_active, name="customer_toggle_active"),
     path("reports/", views.store_reports, name="store_reports"),
     path("reports/export/", views.store_reports_export, name="store_reports_export"),
+    path("cms/settings/", cms_views.cms_site_settings, name="cms_site_settings"),
+    path("cms/pages/", cms_views.cms_page_list, name="cms_page_list"),
+    path("cms/pages/create/", cms_views.cms_page_create, name="cms_page_create"),
+    path("cms/pages/<int:pk>/edit/", cms_views.cms_page_edit, name="cms_page_edit"),
+    path("cms/pages/<int:pk>/sections/", cms_views.cms_page_sections, name="cms_page_sections"),
+    path("cms/pages/<int:page_pk>/sections/create/", cms_views.cms_section_create, name="cms_section_create"),
+    path("cms/sections/<int:pk>/edit/", cms_views.cms_section_edit, name="cms_section_edit"),
+    path("cms/sections/<int:pk>/delete/", cms_views.cms_section_delete, name="cms_section_delete"),
+    path("cms/sections/<int:section_pk>/items/create/", cms_views.cms_item_create, name="cms_item_create"),
+    path("cms/items/<int:pk>/edit/", cms_views.cms_item_edit, name="cms_item_edit"),
+    path("cms/items/<int:pk>/delete/", cms_views.cms_item_delete, name="cms_item_delete"),
     path("team/", views.team_list, name="team_list"),
     path("team/create/", views.team_create, name="team_create"),
     path("team/<int:pk>/edit/", views.team_edit, name="team_edit"),

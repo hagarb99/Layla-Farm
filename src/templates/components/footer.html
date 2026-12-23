@@ -23,9 +23,9 @@
           </div>
           <p class="small mb-0 opacity-75">
             {% if IS_AR %}
-              نزرع الطبيعة. نُمكّن المرأة. نرعى المجتمعات.
+              {% if SITE_SETTINGS and SITE_SETTINGS.mission_quote_ar %}{{ SITE_SETTINGS.mission_quote_ar }}{% else %}نزرع الطبيعة. نُمكّن المرأة. نرعى المجتمعات.{% endif %}
             {% else %}
-              Growing Nature. Empowering Women. Nurturing Communities.
+              {% if SITE_SETTINGS and SITE_SETTINGS.mission_quote_en %}{{ SITE_SETTINGS.mission_quote_en }}{% else %}Growing Nature. Empowering Women. Nurturing Communities.{% endif %}
             {% endif %}
           </p>
         </div>
@@ -37,8 +37,12 @@
           </h4>
           <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
             <li><a href="{% url 'core:home' %}" class="lf-footer-link">{% if IS_AR %}الرئيسية{% else %}Home{% endif %}</a></li>
+            {% if ABOUT_IN_FOOTER %}
+            <li><a href="{% url 'core:about' %}" class="lf-footer-link">{% if IS_AR %}من نحن{% else %}About Us{% endif %}</a></li>
+            {% endif %}
             <li><a href="{% url 'catalog:product_list' %}" class="lf-footer-link">{% if IS_AR %}المتجر العضوي{% else %}Organic Shop{% endif %}</a></li>
             <li><a href="{% url 'orders:cart_detail' %}" class="lf-footer-link">{% if IS_AR %}سلة التسوق{% else %}Shopping Cart{% endif %}</a></li>
+            <li><a href="{% url 'core:privacy' %}" class="lf-footer-link">{% if IS_AR %}سياسة الخصوصية{% else %}Privacy Policy{% endif %}</a></li>
           </ul>
         </div>
 
@@ -49,7 +53,11 @@
           </h4>
           <div class="small opacity-75 mb-3">
             <i class="bi bi-geo-alt-fill me-1"></i>
-            {% if IS_AR %}نويبع، جنوب سيناء، مصر{% else %}Nuweiba, South Sinai, Egypt{% endif %}
+            {% if IS_AR %}
+              {% if SITE_SETTINGS and SITE_SETTINGS.location_ar %}{{ SITE_SETTINGS.location_ar }}{% else %}نويبع، جنوب سيناء، مصر{% endif %}
+            {% else %}
+              {% if SITE_SETTINGS and SITE_SETTINGS.location_en %}{{ SITE_SETTINGS.location_en }}{% else %}Nuweiba, South Sinai, Egypt{% endif %}
+            {% endif %}
           </div>
           <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-amber px-3">
             <i class="bi bi-whatsapp"></i>
@@ -65,10 +73,25 @@
           <p class="small opacity-75 mb-3">
             {% if IS_AR %}أخبار الحصاد اليومي ومبادرات المجتمع في نويبع.{% else %}Daily harvest updates and women-led community stories from Nuweiba.{% endif %}
           </p>
-          <div class="d-flex gap-2">
+          <div class="d-flex flex-wrap gap-2">
             <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-glass-light px-3" aria-label="{% if IS_AR %}واتساب مزرعة ليلى{% else %}Layla Farm WhatsApp{% endif %}">
               <i class="bi bi-whatsapp"></i>
             </a>
+            {% if SITE_SETTINGS and SITE_SETTINGS.facebook_url %}
+            <a href="{{ SITE_SETTINGS.facebook_url }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-glass-light px-3" aria-label="Facebook">
+              <i class="bi bi-facebook"></i>
+            </a>
+            {% endif %}
+            {% if SITE_SETTINGS and SITE_SETTINGS.instagram_url %}
+            <a href="{{ SITE_SETTINGS.instagram_url }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-glass-light px-3" aria-label="Instagram">
+              <i class="bi bi-instagram"></i>
+            </a>
+            {% endif %}
+            {% if SITE_SETTINGS and SITE_SETTINGS.google_maps_url %}
+            <a href="{{ SITE_SETTINGS.google_maps_url }}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-glass-light px-3" aria-label="{% if IS_AR %}الموقع على الخريطة{% else %}Location on Map{% endif %}">
+              <i class="bi bi-geo-alt"></i>
+            </a>
+            {% endif %}
             <a href="{% url 'catalog:product_list' %}" class="btn btn-sm lf-btn-glass-light px-3" aria-label="{% if IS_AR %}تسوق من مزرعة ليلى{% else %}Shop Layla Farm{% endif %}">
               <i class="bi bi-flower1"></i>
             </a>

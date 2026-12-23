@@ -1,11 +1,13 @@
 import re
 
 from django.conf import settings
+from django.db import OperationalError, ProgrammingError
 from django.templatetags.static import static
 from django.urls import translate_url
 from django.utils.translation import get_language
 
 from apps.accounts.services import get_admin_profile
+from apps.core.models import CmsPage, SiteSettings
 from apps.customers.services import get_customer_profile
 
 _LANG_PREFIX_RE = re.compile(r"^/(?:en|ar)(?=/|$)")
@@ -52,11 +54,33 @@ def site_context(request):
         else ""
     )
 
+    try:
+        cms_site_settings = SiteSettings.objects.first()
+        about_page_nav = CmsPage.objects.filter(slug="about", is_published=True).first()
+    except (OperationalError, ProgrammingError):
+        cms_site_settings = None
+        about_page_nav = None
+
+    wa_number = (
+        (cms_site_settings.whatsapp_number or "").strip()
+        if cms_site_settings
+        else ""
+    ) or getattr(settings, "LAYLA_WHATSAPP_NUMBER", "201061015541")
+    wa_display = (
+        (cms_site_settings.whatsapp_display or "").strip()
+        if cms_site_settings
+        else ""
+    ) or getattr(settings, "LAYLA_WHATSAPP_DISPLAY", "+20 106 101 5541")
+
     return {
         "IS_AR": is_ar,
         "CURRENCY_LABEL": "ج.م" if is_ar else "EGP",
-        "WHATSAPP_NUMBER": getattr(settings, "LAYLA_WHATSAPP_NUMBER", "201061015541"),
-        "WHATSAPP_DISPLAY": getattr(settings, "LAYLA_WHATSAPP_DISPLAY", "+20 106 101 5541"),
+        "WHATSAPP_NUMBER": wa_number,
+        "WHATSAPP_DISPLAY": wa_display,
+        "SITE_SETTINGS": cms_site_settings,
+        "ABOUT_PAGE_PUBLISHED": bool(about_page_nav),
+        "ABOUT_IN_NAV": bool(about_page_nav and about_page_nav.show_in_nav),
+        "ABOUT_IN_FOOTER": bool(about_page_nav and about_page_nav.show_in_footer),
         "CART_ITEM_COUNT": cart_count,
         "ADMIN_PROFILE": admin_profile,
         "CUSTOMER_PROFILE": customer_profile,

@@ -1,0 +1,135 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block title %}
+{% if IS_AR %}الصفحات والأقسام | لوحة التحكم{% else %}CMS Pages & Sections | Admin Dashboard{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold lf-text-deep mb-1">
+      {% if IS_AR %}الصفحات والأقسام{% else %}Website Pages & Sections{% endif %}
+    </h1>
+    <p class="small lf-text-muted mb-0">
+      {% if IS_AR %}إدارة النصوص باللغتين والصور وروابط الفيديو والظهور لكل صفحة.{% else %}Manage bilingual content, images, YouTube/Vimeo embeds, ordering, and visibility.{% endif %}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'dashboard:cms_site_settings' %}" class="btn btn-sm lf-btn-outline px-3">
+      <i class="bi bi-sliders"></i> <span>{% if IS_AR %}إعدادات الموقع{% else %}Site Settings{% endif %}</span>
+    </a>
+    <a href="{% url 'dashboard:cms_page_create' %}" class="btn btn-sm lf-btn-primary px-3">
+      <i class="bi bi-plus-lg"></i> <span>{% if IS_AR %}إضافة صفحة{% else %}Add Page{% endif %}</span>
+    </a>
+  </div>
+</div>
+
+{% if site_settings.has_pending_placeholders %}
+<div class="alert alert-warning border-0 rounded-4 shadow-sm mb-4 small d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+    {% if IS_AR %}
+      تحتوي <strong>إعدادات الموقع</strong> على حقول بانتظار بيانات العميل ([محتوى مؤقت]).
+    {% else %}
+      <strong>Site Settings</strong> still has fields marked [Placeholder] awaiting client info.
+    {% endif %}
+  </div>
+  <a href="{% url 'dashboard:cms_site_settings' %}" class="btn btn-sm btn-warning fw-semibold px-3">
+    {% if IS_AR %}مراجعة الإعدادات{% else %}Review Settings{% endif %}
+  </a>
+</div>
+{% endif %}
+
+<div class="lf-table-card mb-4">
+  <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <form method="get" class="d-flex gap-2 flex-grow-1" style="max-width: 360px;">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm"
+             placeholder="{% if IS_AR %}ابحث باسم الصفحة أو المسار...{% else %}Search page title or slug...{% endif %}">
+      <button type="submit" class="btn btn-sm lf-btn-outline px-3">
+        <i class="bi bi-search"></i>
+      </button>
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% if IS_AR %}الصفحة{% else %}Page{% endif %}</th>
+          <th>{% if IS_AR %}المسار{% else %}Slug{% endif %}</th>
+          <th>{% if IS_AR %}الأقسام{% else %}Sections{% endif %}</th>
+          <th>{% if IS_AR %}الحالة{% else %}Visibility{% endif %}</th>
+          <th>{% if IS_AR %}تنبيهات{% else %}Placeholders{% endif %}</th>
+          <th class="text-end">{% if IS_AR %}إجراءات{% else %}Actions{% endif %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in page_obj %}
+          {% with pg=row.page %}
+          <tr>
+            <td data-label="{% if IS_AR %}الصفحة{% else %}Page{% endif %}">
+              <div class="fw-semibold lf-text-deep">{% localized pg 'title' %}</div>
+              <div class="small lf-text-muted">
+                {% if IS_AR %}{{ pg.title_en }}{% else %}{{ pg.title_ar }}{% endif %}
+              </div>
+            </td>
+            <td data-label="{% if IS_AR %}المسار{% else %}Slug{% endif %}" dir="ltr">
+              <code>/{{ pg.slug }}/</code>
+            </td>
+            <td data-label="{% if IS_AR %}الأقسام{% else %}Sections{% endif %}" class="fw-semibold">
+              {{ row.section_count }}
+            </td>
+            <td data-label="{% if IS_AR %}الحالة{% else %}Visibility{% endif %}">
+              {% if pg.is_published %}
+                <span class="lf-status-pill lf-status-confirmed">
+                  <i class="bi bi-eye"></i> {% if IS_AR %}منشورة{% else %}Published{% endif %}
+                </span>
+              {% else %}
+                <span class="lf-status-pill lf-status-cancelled">
+                  <i class="bi bi-eye-slash"></i> {% if IS_AR %}مخفية{% else %}Hidden{% endif %}
+                </span>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}تنبيهات{% else %}Placeholders{% endif %}">
+              {% if row.placeholder_count > 0 %}
+                <span class="badge lf-badge-gold rounded-pill px-3 py-1">
+                  {% if IS_AR %}[محتوى مؤقت] ({{ row.placeholder_count }}){% else %}[Placeholder] ({{ row.placeholder_count }}){% endif %}
+                </span>
+              {% else %}
+                <span class="small lf-text-muted">{% if IS_AR %}مكتمل{% else %}Ready{% endif %}</span>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}إجراءات{% else %}Actions{% endif %}" class="text-end">
+              <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                <a href="{% url 'dashboard:cms_page_sections' pg.pk %}" class="btn btn-sm lf-btn-primary px-3">
+                  <i class="bi bi-layers"></i>
+                  <span>{% if IS_AR %}الأقسام{% else %}Sections{% endif %}</span>
+                </a>
+                <a href="{% url 'dashboard:cms_page_edit' pg.pk %}" class="btn btn-sm lf-btn-outline px-3">
+                  <i class="bi bi-pencil"></i>
+                  <span>{% if IS_AR %}تعديل{% else %}Edit{% endif %}</span>
+                </a>
+                {% if pg.slug == 'about' and pg.is_published %}
+                <a href="{% url 'core:about' %}" target="_blank" rel="noopener" class="btn btn-sm lf-btn-outline px-2" title="{% if IS_AR %}معاينة{% else %}View live{% endif %}">
+                  <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endwith %}
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 lf-text-muted">
+              {% if IS_AR %}لا توجد صفحات مطابقة لبحثك.{% else %}No CMS pages match your search.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "components/pagination.html" with page_obj=page_obj query_params=pagination_query %}
+{% endblock %}

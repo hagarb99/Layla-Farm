@@ -1,0 +1,141 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load layla_tags %}
+
+{% block title %}
+{% localized cms_page 'title' %} — {% if IS_AR %}الأقسام | لوحة التحكم{% else %}Sections | Admin Dashboard{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold lf-text-deep mb-1">
+      {% localized cms_page 'title' %} — {% if IS_AR %}الأقسام والعناصر{% else %}Sections & Items{% endif %}
+    </h1>
+    <p class="small lf-text-muted mb-0">
+      <code>/{{ cms_page.slug }}/</code> ·
+      {% if cms_page.is_published %}{% if IS_AR %}منشورة{% else %}Published{% endif %}{% else %}{% if IS_AR %}مخفية{% else %}Hidden{% endif %}{% endif %}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'dashboard:cms_page_list' %}" class="btn btn-sm lf-btn-outline px-3">
+      {% if IS_AR %}كل الصفحات{% else %}All Pages{% endif %}
+    </a>
+    <a href="{% url 'dashboard:cms_page_edit' cms_page.pk %}" class="btn btn-sm lf-btn-outline px-3">
+      <i class="bi bi-pencil"></i> <span>{% if IS_AR %}إعدادات الصفحة{% else %}Page Settings{% endif %}</span>
+    </a>
+    <a href="{% url 'dashboard:cms_section_create' cms_page.pk %}" class="btn btn-sm lf-btn-primary px-3">
+      <i class="bi bi-plus-lg"></i> <span>{% if IS_AR %}إضافة قسم{% else %}Add Section{% endif %}</span>
+    </a>
+  </div>
+</div>
+
+{% for section in sections %}
+<div class="lf-table-card mb-4">
+  <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 bg-light bg-opacity-50">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge lf-bg-sand lf-text-deep rounded-pill">#{{ section.display_order }}</span>
+        <h2 class="h6 fw-bold lf-text-deep mb-0">
+          {% if IS_AR %}{{ section.heading_ar|default:section.section_key }}{% else %}{{ section.heading_en|default:section.section_key }}{% endif %}
+        </h2>
+        <span class="small lf-text-muted">({{ section.get_layout_type_display }})</span>
+        {% if section.is_published %}
+          <span class="lf-status-pill lf-status-confirmed">{% if IS_AR %}ظاهر{% else %}Visible{% endif %}</span>
+        {% else %}
+          <span class="lf-status-pill lf-status-cancelled">{% if IS_AR %}مخفي{% else %}Hidden{% endif %}</span>
+        {% endif %}
+        {% if section.has_pending_placeholders %}
+          <span class="badge lf-badge-gold rounded-pill px-2 py-1">[{% if IS_AR %}محتوى مؤقت{% else %}Placeholder{% endif %}]</span>
+        {% endif %}
+      </div>
+      <div class="small lf-text-muted mt-1">
+        <code>{{ section.section_key }}</code>
+        {% if section.video_url %} · <i class="bi bi-play-btn"></i> {% if IS_AR %}رابط فيديو مرفق{% else %}Video attached{% endif %}{% endif %}
+        {% if section.image %} · <i class="bi bi-image"></i> {% if IS_AR %}صورة مرفقة{% else %}Image attached{% endif %}{% endif %}
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'dashboard:cms_item_create' section.pk %}" class="btn btn-sm lf-btn-outline px-3">
+        <i class="bi bi-plus-circle"></i> <span>{% if IS_AR %}إضافة عنصر{% else %}Add Item{% endif %}</span>
+      </a>
+      <a href="{% url 'dashboard:cms_section_edit' section.pk %}" class="btn btn-sm lf-btn-primary px-3">
+        <i class="bi bi-pencil"></i> <span>{% if IS_AR %}تعديل القسم{% else %}Edit Section{% endif %}</span>
+      </a>
+      <button type="button"
+              class="btn btn-sm btn-outline-danger px-2"
+              data-bs-toggle="modal"
+              data-bs-target="#lfDeleteConfirmModal"
+              data-delete-url="{% url 'dashboard:cms_section_delete' section.pk %}"
+              data-item-name="{{ section.heading_en|default:section.section_key }}">
+        <i class="bi bi-trash"></i>
+      </button>
+    </div>
+  </div>
+
+  {% if section.items.all %}
+  <div class="table-responsive">
+    <table class="table lf-admin-table align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{% if IS_AR %}العنصر{% else %}Item{% endif %}</th>
+          <th>{% if IS_AR %}الحالة{% else %}Visibility{% endif %}</th>
+          <th>{% if IS_AR %}تنبيه{% else %}Flag{% endif %}</th>
+          <th class="text-end">{% if IS_AR %}إجراءات{% else %}Actions{% endif %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in section.items.all %}
+          <tr>
+            <td data-label="#" class="small fw-bold lf-text-muted">{{ item.display_order }}</td>
+            <td data-label="{% if IS_AR %}العنصر{% else %}Item{% endif %}">
+              <div class="fw-semibold lf-text-deep">{% localized item 'title' %}</div>
+              <div class="small lf-text-muted">{% if IS_AR %}{{ item.title_en }}{% else %}{{ item.title_ar }}{% endif %}</div>
+            </td>
+            <td data-label="{% if IS_AR %}الحالة{% else %}Visibility{% endif %}">
+              {% if item.is_published %}
+                <span class="lf-status-pill lf-status-confirmed">{% if IS_AR %}ظاهر{% else %}Visible{% endif %}</span>
+              {% else %}
+                <span class="lf-status-pill lf-status-cancelled">{% if IS_AR %}مخفي{% else %}Hidden{% endif %}</span>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}تنبيه{% else %}Flag{% endif %}">
+              {% if item.has_pending_placeholders %}
+                <span class="badge lf-badge-gold rounded-pill px-2 py-1">[{% if IS_AR %}محتوى مؤقت{% else %}Placeholder{% endif %}]</span>
+              {% else %}
+                <span class="small lf-text-muted">—</span>
+              {% endif %}
+            </td>
+            <td data-label="{% if IS_AR %}إجراءات{% else %}Actions{% endif %}" class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{% url 'dashboard:cms_item_edit' item.pk %}" class="btn btn-sm lf-btn-outline px-3">
+                  {% if IS_AR %}تعديل{% else %}Edit{% endif %}
+                </a>
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger px-2"
+                        data-bs-toggle="modal"
+                        data-bs-target="#lfDeleteConfirmModal"
+                        data-delete-url="{% url 'dashboard:cms_item_delete' item.pk %}"
+                        data-item-name="{{ item.title_en }}">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="p-3 px-4 small lf-text-muted">
+      {% if IS_AR %}لا توجد بطاقات فرعية داخل هذا القسم.{% else %}No child items inside this section yet.{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% empty %}
+<div class="lf-surface p-5 text-center lf-text-muted">
+  {% if IS_AR %}لا توجد أقسام بعد في هذه الصفحة.{% else %}No sections added to this page yet.{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

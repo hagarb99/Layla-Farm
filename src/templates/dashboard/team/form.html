@@ -120,7 +120,7 @@
           </div>
           {% endif %}
           {% if "can_view_reports" not in form.disabled_perm_fields %}
-          <div class="form-check form-switch pt-2 border-top">
+          <div class="form-check form-switch pt-2 border-top {% if 'can_manage_cms' not in form.disabled_perm_fields %}mb-3{% endif %}">
             {{ form.can_view_reports }}
             <label class="form-check-label small fw-semibold" for="{{ form.can_view_reports.id_for_label }}">
               {% if IS_AR %}عرض التقارير وتصديرها (Can view reports){% else %}Can view reports{% endif %}
@@ -130,6 +130,21 @@
                 يسمح بعرض تقارير المتجر اليومية والشهرية وتنبيهات المخزون وتصدير ملف إكسل.
               {% else %}
                 Allows viewing daily and monthly store reports, stock alerts, and exporting Excel files.
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+          {% if "can_manage_cms" not in form.disabled_perm_fields %}
+          <div class="form-check form-switch pt-2 border-top">
+            {{ form.can_manage_cms }}
+            <label class="form-check-label small fw-semibold" for="{{ form.can_manage_cms.id_for_label }}">
+              {% if IS_AR %}إدارة محتوى الموقع (Can manage CMS){% else %}Can manage Website Content (CMS){% endif %}
+            </label>
+            <div class="small lf-text-muted mt-1">
+              {% if IS_AR %}
+                يسمح بتعديل إعدادات الموقع وصفحة من نحن والأقسام والنصوص والصور وروابط الفيديو.
+              {% else %}
+                Allows editing global site settings, pages, sections, bilingual texts, images, and YouTube/Vimeo video links.
               {% endif %}
             </div>
           </div>

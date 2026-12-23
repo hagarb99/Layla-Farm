@@ -9,6 +9,7 @@ MODULE_PERMISSION_FIELDS = (
     "can_manage_orders",
     "can_view_customers",
     "can_view_reports",
+    "can_manage_cms",
     "can_manage_activities",
     "can_manage_community",
     "can_manage_gallery_content",
@@ -41,6 +42,7 @@ class AdminProfile(models.Model):
     can_manage_orders = models.BooleanField(default=False)
     can_view_customers = models.BooleanField(default=False)
     can_view_reports = models.BooleanField(default=False)
+    can_manage_cms = models.BooleanField(default=False)
 
     # Future-ready module toggles (Phases 3-4)
     can_manage_activities = models.BooleanField(default=False)

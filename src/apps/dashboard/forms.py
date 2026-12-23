@@ -1,72 +1,17 @@
-import os
-
-from PIL import Image, UnidentifiedImageError
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.core.files.uploadedfile import UploadedFile
-from django.utils.translation import get_language
 
 from apps.accounts.models import MODULE_PERMISSION_FIELDS, AdminProfile
 from apps.catalog.models import Category, MeasurementUnit, Product
 from apps.core.labels import get_order_status_choices, get_staff_role_choices
+from apps.core.models import CmsPage, PageSection, SectionItem, SiteSettings
+from apps.core.validators import validate_uploaded_image
 from apps.orders.models import Order
 
 User = get_user_model()
-
-MAX_UPLOAD_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
-ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
-ALLOWED_PIL_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
-
-
-def _is_arabic():
-    return (get_language() or "en").startswith("ar")
-
-
-def _validate_uploaded_image(image):
-    """Validate uploaded catalog image size, extension, and actual decoded image format."""
-    if not image or not isinstance(image, UploadedFile):
-        return image
-
-    is_ar = _is_arabic()
-    if image.size > MAX_UPLOAD_IMAGE_BYTES:
-        raise ValidationError(
-            "حجم الصورة يتجاوز الحد الأقصى المسموح به (5 ميجابايت)."
-            if is_ar
-            else "Image file size must not exceed 5 MB."
-        )
-
-    ext = os.path.splitext(image.name or "")[1].lower()
-    if ext not in ALLOWED_IMAGE_EXTENSIONS:
-        raise ValidationError(
-            "صيغة الصورة غير مدعومة. الصيغ المسموحة: JPG، PNG، WEBP."
-            if is_ar
-            else "Unsupported image format. Allowed formats: JPG, PNG, WEBP."
-        )
-
-    try:
-        image.seek(0)
-        with Image.open(image) as img:
-            fmt = (img.format or "").upper()
-            img.verify()
-        image.seek(0)
-    except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
-        raise ValidationError(
-            "الملف المرفوع ليس صورة صالحة."
-            if is_ar
-            else "Uploaded file is not a valid image."
-        )
-
-    if fmt not in ALLOWED_PIL_IMAGE_FORMATS:
-        raise ValidationError(
-            "نوع الصورة غير مدعوم. الصيغ المسموحة: JPG، PNG، WEBP."
-            if is_ar
-            else "Unsupported image file type. Allowed types: JPG, PNG, WEBP."
-        )
-
-    return image
 
 
 class DashboardLoginForm(AuthenticationForm):
@@ -91,7 +36,7 @@ class CategoryForm(forms.ModelForm):
         }
 
     def clean_image(self):
-        return _validate_uploaded_image(self.cleaned_data.get("image"))
+        return validate_uploaded_image(self.cleaned_data.get("image"))
 
 
 class MeasurementUnitForm(forms.ModelForm):
@@ -138,7 +83,7 @@ class ProductForm(forms.ModelForm):
         }
 
     def clean_image(self):
-        return _validate_uploaded_image(self.cleaned_data.get("image"))
+        return validate_uploaded_image(self.cleaned_data.get("image"))
 
 
 class OrderStatusForm(forms.Form):
@@ -189,6 +134,7 @@ class _BaseTeamMemberForm(forms.Form):
     can_manage_orders = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_view_customers = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_view_reports = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+    can_manage_cms = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_manage_activities = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_manage_community = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     can_manage_gallery_content = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
@@ -269,3 +215,210 @@ class TeamMemberEditForm(_BaseTeamMemberForm):
         )
         validate_password(new_password, user=candidate)
         return new_password
+
+
+class SiteSettingsForm(forms.ModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = [
+            "site_name_en",
+            "site_name_ar",
+            "tagline_en",
+            "tagline_ar",
+            "mission_quote_en",
+            "mission_quote_ar",
+            "location_en",
+            "location_ar",
+            "whatsapp_number",
+            "whatsapp_display",
+            "contact_email",
+            "facebook_url",
+            "instagram_url",
+            "google_maps_url",
+            "footer_about_en",
+            "footer_about_ar",
+            "is_placeholder",
+        ]
+        widgets = {
+            "site_name_en": forms.TextInput(attrs={"class": "form-control"}),
+            "site_name_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "tagline_en": forms.TextInput(attrs={"class": "form-control"}),
+            "tagline_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "mission_quote_en": forms.TextInput(attrs={"class": "form-control"}),
+            "mission_quote_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "location_en": forms.TextInput(attrs={"class": "form-control"}),
+            "location_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "whatsapp_number": forms.TextInput(attrs={"class": "form-control", "dir": "ltr"}),
+            "whatsapp_display": forms.TextInput(attrs={"class": "form-control", "dir": "ltr"}),
+            "contact_email": forms.TextInput(attrs={"class": "form-control"}),
+            "facebook_url": forms.URLInput(attrs={"class": "form-control", "dir": "ltr"}),
+            "instagram_url": forms.URLInput(attrs={"class": "form-control", "dir": "ltr"}),
+            "google_maps_url": forms.URLInput(attrs={"class": "form-control", "dir": "ltr"}),
+            "footer_about_en": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+            "footer_about_ar": forms.Textarea(attrs={"class": "form-control", "rows": 3, "dir": "rtl"}),
+            "is_placeholder": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+
+
+class CmsPageForm(forms.ModelForm):
+    class Meta:
+        model = CmsPage
+        fields = [
+            "slug",
+            "title_en",
+            "title_ar",
+            "eyebrow_en",
+            "eyebrow_ar",
+            "subtitle_en",
+            "subtitle_ar",
+            "meta_description_en",
+            "meta_description_ar",
+            "hero_image",
+            "hero_image_alt_en",
+            "hero_image_alt_ar",
+            "hero_video_url",
+            "display_order",
+            "is_published",
+            "show_in_nav",
+            "show_in_footer",
+            "has_placeholder",
+        ]
+        widgets = {
+            "slug": forms.TextInput(attrs={"class": "form-control", "dir": "ltr"}),
+            "title_en": forms.TextInput(attrs={"class": "form-control"}),
+            "title_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "eyebrow_en": forms.TextInput(attrs={"class": "form-control"}),
+            "eyebrow_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "subtitle_en": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+            "subtitle_ar": forms.Textarea(attrs={"class": "form-control", "rows": 3, "dir": "rtl"}),
+            "meta_description_en": forms.TextInput(attrs={"class": "form-control"}),
+            "meta_description_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "hero_image": forms.ClearableFileInput(attrs={"class": "form-control"}),
+            "hero_image_alt_en": forms.TextInput(attrs={"class": "form-control"}),
+            "hero_image_alt_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "hero_video_url": forms.URLInput(attrs={"class": "form-control", "dir": "ltr", "placeholder": "https://www.youtube.com/watch?v=..."}),
+            "display_order": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+            "is_published": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "show_in_nav": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "show_in_footer": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "has_placeholder": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+
+    def clean_hero_image(self):
+        return validate_uploaded_image(self.cleaned_data.get("hero_image"))
+
+
+class PageSectionForm(forms.ModelForm):
+    class Meta:
+        model = PageSection
+        fields = [
+            "section_key",
+            "layout_type",
+            "eyebrow_en",
+            "eyebrow_ar",
+            "heading_en",
+            "heading_ar",
+            "body_en",
+            "body_ar",
+            "image",
+            "image_alt_en",
+            "image_alt_ar",
+            "secondary_image",
+            "secondary_image_alt_en",
+            "secondary_image_alt_ar",
+            "video_url",
+            "cta_label_en",
+            "cta_label_ar",
+            "cta_url",
+            "display_order",
+            "is_published",
+            "has_placeholder",
+        ]
+        widgets = {
+            "section_key": forms.TextInput(attrs={"class": "form-control", "dir": "ltr"}),
+            "layout_type": forms.Select(attrs={"class": "form-select"}),
+            "eyebrow_en": forms.TextInput(attrs={"class": "form-control"}),
+            "eyebrow_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "heading_en": forms.TextInput(attrs={"class": "form-control"}),
+            "heading_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "body_en": forms.Textarea(attrs={"class": "form-control", "rows": 5}),
+            "body_ar": forms.Textarea(attrs={"class": "form-control", "rows": 5, "dir": "rtl"}),
+            "image": forms.ClearableFileInput(attrs={"class": "form-control"}),
+            "image_alt_en": forms.TextInput(attrs={"class": "form-control"}),
+            "image_alt_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "secondary_image": forms.ClearableFileInput(attrs={"class": "form-control"}),
+            "secondary_image_alt_en": forms.TextInput(attrs={"class": "form-control"}),
+            "secondary_image_alt_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "video_url": forms.URLInput(attrs={"class": "form-control", "dir": "ltr", "placeholder": "https://www.youtube.com/watch?v=... or https://vimeo.com/..."}),
+            "cta_label_en": forms.TextInput(attrs={"class": "form-control"}),
+            "cta_label_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "cta_url": forms.TextInput(attrs={"class": "form-control", "dir": "ltr", "placeholder": "/shop/"}),
+            "display_order": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+            "is_published": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "has_placeholder": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+
+    def __init__(self, *args, page=None, **kwargs):
+        self.page = page
+        super().__init__(*args, **kwargs)
+
+    def clean_section_key(self):
+        key = (self.cleaned_data.get("section_key") or "").strip()
+        qs = PageSection.objects.filter(page=self.page or getattr(self.instance, "page", None), section_key=key)
+        if self.instance and self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise ValidationError("A section with this key already exists on this page.")
+        return key
+
+    def clean_image(self):
+        return validate_uploaded_image(self.cleaned_data.get("image"))
+
+    def clean_secondary_image(self):
+        return validate_uploaded_image(self.cleaned_data.get("secondary_image"))
+
+
+class SectionItemForm(forms.ModelForm):
+    class Meta:
+        model = SectionItem
+        fields = [
+            "title_en",
+            "title_ar",
+            "subtitle_en",
+            "subtitle_ar",
+            "body_en",
+            "body_ar",
+            "badge_en",
+            "badge_ar",
+            "icon_class",
+            "image",
+            "image_alt_en",
+            "image_alt_ar",
+            "video_url",
+            "link_url",
+            "display_order",
+            "is_published",
+            "has_placeholder",
+        ]
+        widgets = {
+            "title_en": forms.TextInput(attrs={"class": "form-control"}),
+            "title_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "subtitle_en": forms.TextInput(attrs={"class": "form-control"}),
+            "subtitle_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "body_en": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+            "body_ar": forms.Textarea(attrs={"class": "form-control", "rows": 4, "dir": "rtl"}),
+            "badge_en": forms.TextInput(attrs={"class": "form-control"}),
+            "badge_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "icon_class": forms.Select(attrs={"class": "form-select"}),
+            "image": forms.ClearableFileInput(attrs={"class": "form-control"}),
+            "image_alt_en": forms.TextInput(attrs={"class": "form-control"}),
+            "image_alt_ar": forms.TextInput(attrs={"class": "form-control", "dir": "rtl"}),
+            "video_url": forms.URLInput(attrs={"class": "form-control", "dir": "ltr", "placeholder": "https://www.youtube.com/watch?v=..."}),
+            "link_url": forms.TextInput(attrs={"class": "form-control", "dir": "ltr"}),
+            "display_order": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+            "is_published": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "has_placeholder": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+
+    def clean_image(self):
+        return validate_uploaded_image(self.cleaned_data.get("image"))
