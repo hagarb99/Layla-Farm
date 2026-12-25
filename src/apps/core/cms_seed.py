@@ -33,37 +33,41 @@ def seed_cms_defaults(apps, schema_editor=None):
             is_placeholder=True,
         )
 
-    if CmsPage.objects.filter(slug="about").exists():
-        return
+    if not CmsPage.objects.filter(slug="about").exists():
+        about_page = CmsPage.objects.create(
+            slug="about",
+            title_en="About Layla Farm",
+            title_ar="من نحن",
+            eyebrow_en="Nuweiba · South Sinai · Egypt",
+            eyebrow_ar="مزرعة ليلي – نويبع، جنوب سيناء، مصر",
+            subtitle_en=(
+                "Layla Farm is an organic learning farm in Nuweiba. We grow vegetables, medicinal and aromatic plants, welcome volunteers, and support our local community."
+            ),
+            subtitle_ar=(
+                "مزرعة ليلى مزرعة عضوية للتعلم في نويبع، بنزرع خضر ونباتات طبية وعطرية، ونستقبل المتطوعين، وندعم المجتمع المحلي."
+            ),
+            meta_description_en=(
+                "Learn about Layla Farm in Nuweiba, South Sinai: who we are, our vision, mission, "
+                "values, sustainable agriculture, and research & development."
+            ),
+            meta_description_ar=(
+                "تعرف على مزرعة ليلي في نويبع، جنوب سيناء: من نحن، رؤيتنا، رسالتنا، قيمنا، "
+                "الزراعة المستدامة، والبحث والتطوير."
+            ),
+            hero_image_alt_en="[Placeholder] Upload Layla Farm About hero image",
+            hero_image_alt_ar="[محتوى مؤقت] يُرجى رفع صورة رئيسية لصفحة من نحن",
+            is_published=True,
+            show_in_nav=True,
+            show_in_footer=True,
+            display_order=1,
+            has_placeholder=True,
+        )
+    else:
+        about_page = None
 
-    about_page = CmsPage.objects.create(
-        slug="about",
-        title_en="About Layla Farm",
-        title_ar="من نحن",
-        eyebrow_en="Nuweiba · South Sinai · Egypt",
-        eyebrow_ar="مزرعة ليلي – نويبع، جنوب سيناء، مصر",
-        subtitle_en=(
-            "Layla Farm is an organic learning farm in Nuweiba. We grow vegetables, medicinal and aromatic plants, welcome volunteers, and support our local community."
-        ),
-        subtitle_ar=(
-            "مزرعة ليلى مزرعة عضوية للتعلم في نويبع، بنزرع خضر ونباتات طبية وعطرية، ونستقبل المتطوعين، وندعم المجتمع المحلي."
-        ),
-        meta_description_en=(
-            "Learn about Layla Farm in Nuweiba, South Sinai: who we are, our vision, mission, "
-            "values, sustainable agriculture, and research & development."
-        ),
-        meta_description_ar=(
-            "تعرف على مزرعة ليلي في نويبع، جنوب سيناء: من نحن، رؤيتنا، رسالتنا، قيمنا، "
-            "الزراعة المستدامة، والبحث والتطوير."
-        ),
-        hero_image_alt_en="[Placeholder] Upload Layla Farm About hero image",
-        hero_image_alt_ar="[محتوى مؤقت] يُرجى رفع صورة رئيسية لصفحة من نحن",
-        is_published=True,
-        show_in_nav=True,
-        show_in_footer=True,
-        display_order=1,
-        has_placeholder=True,
-    )
+    if about_page is None:
+        seed_home_camp_defaults(apps, schema_editor)
+        return
 
     # Section 1: Who We Are (Exact AR copy from docs/content-brief.md)
     sec_who = PageSection.objects.create(
@@ -292,3 +296,105 @@ def seed_cms_defaults(apps, schema_editor=None):
         is_published=True,
         has_placeholder=False,
     )
+
+    seed_home_camp_defaults(apps, schema_editor)
+
+
+def seed_home_camp_defaults(apps, schema_editor=None):
+    """
+    Create the CMS-editable Homepage 'Farm Camp for Volunteers' section ONLY when absent.
+    Never overwrites content or visibility flags changed in the dashboard.
+    """
+    CmsPage = apps.get_model("core", "CmsPage")
+    PageSection = apps.get_model("core", "PageSection")
+    SectionItem = apps.get_model("core", "SectionItem")
+
+    home_page, _ = CmsPage.objects.get_or_create(
+        slug="home",
+        defaults={
+            "title_en": "Homepage Sections",
+            "title_ar": "أقسام الصفحة الرئيسية",
+            "eyebrow_en": "Layla Farm · Nuweiba",
+            "eyebrow_ar": "مزرعة ليلى · نويبع",
+            "subtitle_en": "Editable and hideable homepage showcase blocks.",
+            "subtitle_ar": "أقسام الصفحة الرئيسية القابلة للتعديل أو الإخفاء من لوحة التحكم.",
+            "is_published": True,
+            "show_in_nav": False,
+            "show_in_footer": False,
+            "display_order": 0,
+            "has_placeholder": True,
+        },
+    )
+
+    if PageSection.objects.filter(page=home_page, section_key="farm-camp-volunteers").exists():
+        return
+
+    camp_section = PageSection.objects.create(
+        page=home_page,
+        section_key="farm-camp-volunteers",
+        layout_type="split_story",
+        eyebrow_en="Farm Camp for Volunteers",
+        eyebrow_ar="Farm Camp for Volunteers",
+        heading_en="Volunteer With Us",
+        heading_ar="تطوّع معنا",
+        body_en=(
+            "Learn and grow with us on our farm\n\n"
+            "Stay on Layla Farm. Join our volunteer camp inside the farm in Nuweiba, "
+            "learn organic growing, and be part of our community."
+        ),
+        body_ar=(
+            "تعلّم وانمُ معنا في مزرعتنا\n\n"
+            "أقِم في مزرعة ليلى. انضم إلى معسكر المتطوعين داخل المزرعة في نويبع، "
+            "وتعلّم الزراعة العضوية، وكن جزءًا من مجتمعنا."
+        ),
+        cta_label_en="Book Now",
+        cta_label_ar="احجز الآن",
+        cta_url="",
+        display_order=1,
+        is_published=True,
+        has_placeholder=True,
+    )
+
+    programs = [
+        (
+            "2 Hours",
+            "ساعتان",
+            "[Placeholder] Short farm session",
+            "[محتوى مؤقت] جلسة تطوع قصيرة",
+            "[Placeholder] Exact schedule, hands-on tasks, and what to bring will be added here.",
+            "[محتوى مؤقت] سيتم إضافة تفاصيل البرنامج والمهام والمواعيد هنا.",
+            "bi-clock",
+        ),
+        (
+            "1 Day",
+            "يوم واحد",
+            "[Placeholder] Full-day farm immersion",
+            "[محتوى مؤقت] يوم تطوعي كامل في المزرعة",
+            "[Placeholder] Daily farming activities, breaks, and timing details will be added here.",
+            "[محتوى مؤقت] سيتم إضافة تفاصيل الأنشطة اليومية وأوقات الراحة والمواعيد هنا.",
+            "bi-sun",
+        ),
+        (
+            "1 Week",
+            "أسبوع واحد",
+            "[Placeholder] Volunteer camp stay",
+            "[محتوى مؤقت] إقامة في معسكر المزرعة",
+            "[Placeholder] Camp stay details, weekly schedule, and requirements will be added here.",
+            "[محتوى مؤقت] سيتم إضافة تفاصيل الإقامة والبرنامج الأسبوعي والشروط هنا.",
+            "bi-calendar-week",
+        ),
+    ]
+    for idx, (t_en, t_ar, s_en, s_ar, b_en, b_ar, icon) in enumerate(programs, start=1):
+        SectionItem.objects.create(
+            section=camp_section,
+            title_en=t_en,
+            title_ar=t_ar,
+            subtitle_en=s_en,
+            subtitle_ar=s_ar,
+            body_en=b_en,
+            body_ar=b_ar,
+            icon_class=icon,
+            display_order=idx,
+            is_published=True,
+            has_placeholder=True,
+        )

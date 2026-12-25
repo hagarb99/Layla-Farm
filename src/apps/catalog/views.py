@@ -32,7 +32,7 @@ def product_list(request):
         )
 
     if in_stock_only:
-        products = products.filter(stock_quantity__gt=0)
+        products = products.filter(stock_quantity__gt=0, is_coming_soon=False)
 
     page_obj, page_range = paginate_queryset(request, products, per_page=12)
 

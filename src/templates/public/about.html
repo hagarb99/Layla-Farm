@@ -23,7 +23,7 @@
     </nav>
 
     <div class="row align-items-center g-4 g-lg-5">
-      <div class="{% if cms_page.hero_image or cms_page.hero_video_embed_url %}col-lg-6 order-2 order-lg-1{% else %}col-lg-9{% endif %}">
+      <div class="{% if cms_page.hero_image or cms_page.hero_video_embed_url %}col-lg-6{% else %}col-lg-9{% endif %}">
         {% if cms_page.eyebrow_en or cms_page.eyebrow_ar %}
           <div class="mb-3"><span class="lf-eyebrow">{% localized cms_page 'eyebrow' %}</span></div>
         {% endif %}
@@ -51,7 +51,7 @@
       </div>
 
       {% if cms_page.hero_video_embed_url %}
-        <div class="col-lg-6 order-1 order-lg-2">
+        <div class="col-lg-6">
           <div class="lf-surface-lg p-2 overflow-hidden">
             <div class="ratio ratio-16x9 rounded-4 overflow-hidden">
               <iframe src="{{ cms_page.hero_video_embed_url }}"
@@ -62,7 +62,7 @@
           </div>
         </div>
       {% elif cms_page.hero_image %}
-        <div class="col-lg-6 order-1 order-lg-2">
+        <div class="col-lg-6">
           <div class="lf-surface-lg p-2 overflow-hidden">
             <img src="{{ cms_page.hero_image.url }}"
                  alt="{% if IS_AR %}{{ cms_page.hero_image_alt_ar|default:cms_page.title_ar }}{% else %}{{ cms_page.hero_image_alt_en|default:cms_page.title_en }}{% endif %}"

@@ -53,7 +53,12 @@
         <div class="lf-surface-lg lf-sticky-col p-4 p-lg-5" data-aos="fade-up" data-aos-delay="80">
           <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
             <span class="badge lf-badge-leaf px-3 py-2">{% localized product.category 'name' %}</span>
-            {% if product.is_available %}
+            {% if product.is_coming_soon %}
+              <span class="badge lf-badge-gold rounded-pill px-3 py-2">
+                <i class="bi bi-hourglass-split me-1"></i>
+                {% if IS_AR %}قريبًا{% else %}Coming Soon{% endif %}
+              </span>
+            {% elif product.is_available %}
               <span class="badge lf-bg-sand lf-text-deep rounded-pill px-3 py-2">
                 <i class="bi bi-check-circle-fill lf-text-leaf me-1"></i>
                 {% if IS_AR %}متوفر ({{ product.stock_quantity }}){% else %}In Stock ({{ product.stock_quantity }} available){% endif %}
@@ -96,6 +101,10 @@
                 </button>
               </div>
             </form>
+          {% elif product.is_coming_soon %}
+            <div class="alert alert-warning rounded-4 mb-4">
+              {% if IS_AR %}هذا المنتج سيتوفر قريبًا ضمن حصاد مزرعة ليلى القادم.{% else %}Coming soon — this harvest is currently being prepared and will be available for ordering soon.{% endif %}
+            </div>
           {% else %}
             <div class="alert alert-secondary rounded-4 mb-4">
               {% if IS_AR %}هذا المحصول غير متوفر حاليًا وسيعود قريبًا في الحصاد القادم.{% else %}Currently sold out — check back for our next fresh harvest.{% endif %}

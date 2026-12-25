@@ -18,6 +18,6 @@ class MeasurementUnitAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name_en", "category", "price", "unit", "stock_quantity", "is_active")
-    list_filter = ("category", "is_active")
+    list_display = ("name_en", "category", "price", "unit", "stock_quantity", "is_active", "is_coming_soon")
+    list_filter = ("category", "is_active", "is_coming_soon")
     search_fields = ("name_en", "name_ar", "sku")

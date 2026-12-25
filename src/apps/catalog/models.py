@@ -88,6 +88,7 @@ class Product(models.Model):
     stock_quantity = models.PositiveIntegerField(default=0)
     image = models.ImageField(upload_to="products/", blank=True, null=True)
     is_active = models.BooleanField(default=True)
+    is_coming_soon = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -96,8 +97,8 @@ class Product(models.Model):
 
     @property
     def is_available(self):
-        """Return True only when product is active and has positive stock."""
-        return self.is_active and self.stock_quantity > 0
+        """Return True only when product is active, not coming soon, and has positive stock."""
+        return self.is_active and not self.is_coming_soon and self.stock_quantity > 0
 
     def save(self, *args, **kwargs):
         if not self.slug:

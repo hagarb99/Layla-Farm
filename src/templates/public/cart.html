@@ -51,7 +51,11 @@
                             <div class="small lf-text-muted">
                               {% if IS_AR %}المتاح:{% else %}Available:{% endif %} {{ entry.product.stock_quantity }} {% localized entry.product.unit 'symbol' %}
                             </div>
-                            {% if entry.exceeds_stock %}
+                            {% if entry.product.is_coming_soon %}
+                              <span class="badge lf-badge-gold rounded-pill mt-1">
+                                {% if IS_AR %}قريبًا — غير متاح للطلب حاليًا{% else %}Coming Soon — unavailable to order{% endif %}
+                              </span>
+                            {% elif entry.exceeds_stock %}
                               <span class="badge bg-danger rounded-pill mt-1">
                                 {% if IS_AR %}الكمية تتجاوز المتاح{% else %}Exceeds available stock{% endif %}
                               </span>

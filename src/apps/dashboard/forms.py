@@ -68,6 +68,7 @@ class ProductForm(forms.ModelForm):
             "stock_quantity",
             "image",
             "is_active",
+            "is_coming_soon",
         ]
         widgets = {
             "category": forms.Select(attrs={"class": "form-select"}),
@@ -81,6 +82,7 @@ class ProductForm(forms.ModelForm):
             "stock_quantity": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
             "image": forms.ClearableFileInput(attrs={"class": "form-control"}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "is_coming_soon": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
 
     def clean_image(self):

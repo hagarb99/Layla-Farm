@@ -69,7 +69,14 @@ def cart_add(request, product_id):
     is_ar = _is_arabic()
 
     if not added:
-        msg = "هذا المنتج غير متاح حاليًا." if is_ar else "This product is currently out of stock."
+        if product.is_coming_soon:
+            msg = (
+                "هذا المنتج سيتوفر قريبًا ولا يمكن طلبه حاليًا."
+                if is_ar
+                else "This product is coming soon and cannot be ordered yet."
+            )
+        else:
+            msg = "هذا المنتج غير متاح حاليًا." if is_ar else "This product is currently out of stock."
         if _is_ajax(request):
             return JsonResponse({"ok": False, "message": msg, "cart_count": cart.total_quantity()}, status=400)
         messages.error(request, msg)

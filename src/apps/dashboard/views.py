@@ -132,8 +132,8 @@ def overview(request):
         "can_categories": can_categories,
         "can_orders": can_orders,
         "total_products": Product.objects.count() if can_products else 0,
-        "in_stock_products": Product.objects.filter(is_active=True, stock_quantity__gt=0).count() if can_products else 0,
-        "out_of_stock_products": Product.objects.filter(stock_quantity=0).count() if can_products else 0,
+        "in_stock_products": Product.objects.filter(is_active=True, is_coming_soon=False, stock_quantity__gt=0).count() if can_products else 0,
+        "out_of_stock_products": Product.objects.filter(is_coming_soon=False, stock_quantity=0).count() if can_products else 0,
         "total_categories": Category.objects.count() if can_categories else 0,
         "total_orders": Order.objects.count() if can_orders else 0,
         "pending_orders": Order.objects.filter(status=Order.Status.PENDING).count() if can_orders else 0,
@@ -156,9 +156,11 @@ def product_list(request):
         products = products.filter(category_id=int(category_id))
 
     if status_filter == "in_stock":
-        products = products.filter(is_active=True, stock_quantity__gt=0)
+        products = products.filter(is_active=True, is_coming_soon=False, stock_quantity__gt=0)
+    elif status_filter == "coming_soon":
+        products = products.filter(is_coming_soon=True)
     elif status_filter == "out_of_stock":
-        products = products.filter(stock_quantity=0)
+        products = products.filter(is_coming_soon=False, stock_quantity=0)
     elif status_filter == "inactive":
         products = products.filter(is_active=False)
 

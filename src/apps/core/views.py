@@ -3,25 +3,56 @@ from django.db.models import Prefetch
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils.translation import get_language
 
 from apps.catalog.models import Category, Product
 from apps.core.models import CmsPage, PageSection, SectionItem
 
 
 def setup_home(request):
-    """Storefront landing page showcasing Layla Farm story, categories, featured products, and previews."""
+    """Storefront landing page showcasing Layla Farm story, volunteer camp, categories, featured products, and previews."""
     categories = Category.objects.filter(is_active=True)[:6]
     featured_products = (
         Product.objects.select_related("category", "unit")
         .filter(is_active=True, category__is_active=True)
-        .order_by("-stock_quantity", "-created_at")[:8]
+        .order_by("is_coming_soon", "-stock_quantity", "-created_at")[:8]
     )
+    lang = (get_language() or "en").lower()
+    is_ar = lang.startswith("ar")
+    volunteer_camp_section = (
+        PageSection.objects.select_related("page")
+        .prefetch_related(
+            Prefetch(
+                "items",
+                queryset=SectionItem.objects.filter(is_published=True).order_by("display_order", "id"),
+                to_attr="published_items",
+            )
+        )
+        .filter(
+            page__slug="home",
+            page__is_published=True,
+            section_key="farm-camp-volunteers",
+            is_published=True,
+        )
+        .first()
+    )
+    if volunteer_camp_section is not None:
+        volunteer_camp_wa_text = (
+            "مرحبًا مزرعة ليلى، أود الحجز أو الاستفسار عن معسكر المتطوعين (Farm Camp for Volunteers)."
+            if is_ar
+            else "Hello Layla Farm, I would like to book or ask about the Farm Camp for Volunteers."
+        )
+    else:
+        volunteer_camp_wa_text = ""
+
     return render(
         request,
         "public/home.html",
         {
             "categories": categories,
             "featured_products": featured_products,
+            "volunteer_camp_section": volunteer_camp_section,
+            "volunteer_camp_wa_text": volunteer_camp_wa_text,
         },
     )
 

@@ -77,7 +77,7 @@ class SessionCart:
                 stale_keys.append(pid_str)
                 continue
             qty = max(1, int(entry.get("quantity", 1)))
-            exceeds_stock = qty > product.stock_quantity or product.stock_quantity == 0
+            exceeds_stock = qty > product.stock_quantity or product.stock_quantity == 0 or product.is_coming_soon
             line_total = product.price * qty
             resolved.append(
                 {

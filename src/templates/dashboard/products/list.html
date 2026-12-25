@@ -48,6 +48,10 @@
          class="btn btn-sm {% if status_filter == 'in_stock' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">
         {% if IS_AR %}متوفر{% else %}In Stock{% endif %}
       </a>
+      <a href="?status=coming_soon{% if selected_category_id %}&category={{ selected_category_id }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+         class="btn btn-sm {% if status_filter == 'coming_soon' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">
+        {% if IS_AR %}قريبًا{% else %}Coming Soon{% endif %}
+      </a>
       <a href="?status=out_of_stock{% if selected_category_id %}&category={{ selected_category_id }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
          class="btn btn-sm {% if status_filter == 'out_of_stock' %}lf-btn-primary{% else %}lf-btn-outline{% endif %} px-3">
         {% if IS_AR %}نفذت الكمية{% else %}Out of Stock{% endif %}
@@ -103,6 +107,8 @@
             <td data-label="{% if IS_AR %}الحالة{% else %}Status{% endif %}">
               {% if not product.is_active %}
                 <span class="lf-status-pill lf-status-cancelled">{% if IS_AR %}معطل{% else %}Inactive{% endif %}</span>
+              {% elif product.is_coming_soon %}
+                <span class="lf-status-pill lf-status-pending">{% if IS_AR %}قريبًا{% else %}Coming Soon{% endif %}</span>
               {% elif product.stock_quantity > 0 %}
                 <span class="lf-status-pill lf-status-confirmed">{% if IS_AR %}متوفر{% else %}In Stock{% endif %}</span>
               {% else %}

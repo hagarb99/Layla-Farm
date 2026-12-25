@@ -45,6 +45,8 @@ def create_cod_order(
         product = locked_products.get(entry["product"].pk)
         if not product or not product.is_active or not product.category.is_active:
             raise OrderDomainError(f"Product '{entry['product'].name_en}' is no longer available.")
+        if product.is_coming_soon:
+            raise OrderDomainError(f"Product '{product.name_en}' is coming soon and cannot be ordered yet.")
         if requested_qty < 1:
             raise OrderDomainError("Quantity must be at least 1.")
         if product.stock_quantity < requested_qty:

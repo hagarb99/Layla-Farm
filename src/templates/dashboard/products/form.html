@@ -74,6 +74,19 @@
             {% if IS_AR %}مفعل وظاهر بالمتجر{% else %}Active on storefront{% endif %}
           </label>
         </div>
+        <div class="form-check form-switch pt-3">
+          {{ form.is_coming_soon }}
+          <label class="form-check-label fw-semibold small" for="{{ form.is_coming_soon.id_for_label }}">
+            {% if IS_AR %}تحديد كـ «قريبًا» (Coming Soon){% else %}Mark as Coming Soon{% endif %}
+          </label>
+          <div class="form-text small">
+            {% if IS_AR %}
+              يظهر في المتجر بشارة «قريبًا» ولا يمكن للعملاء طلبه حاليًا.
+            {% else %}
+              Shown on the storefront with a "Coming Soon" badge; customers cannot order it yet.
+            {% endif %}
+          </div>
+        </div>
       </div>
 
       <div class="lf-surface p-4 mb-4">

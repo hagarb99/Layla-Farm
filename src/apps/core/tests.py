@@ -657,3 +657,82 @@ class CmsBaseAndAboutPhaseW1Tests(TestCase):
                 herbs.refresh_from_db()
                 self.assertEqual(herbs.image.name, custom_name)
                 self.assertEqual(herbs.image_alt_en, "Custom dashboard herbs photo")
+
+    def test_home_volunteer_camp_section_renders_bilingually_and_is_hideable(self):
+        # 1. Verify section order & EN content
+        res_en = self.client.get("/en/", HTTP_HOST="localhost")
+        self.assertEqual(res_en.status_code, 200)
+        html_en = res_en.content.decode("utf-8")
+        self.assertIn("Farm Camp for Volunteers", html_en)
+        self.assertIn("Volunteer With Us", html_en)
+        self.assertIn("Learn and grow with us on our farm", html_en)
+        self.assertIn(
+            "Stay on Layla Farm. Join our volunteer camp inside the farm in Nuweiba, learn organic growing, and be part of our community.",
+            html_en,
+        )
+        self.assertIn("2 Hours", html_en)
+        self.assertIn("1 Day", html_en)
+        self.assertIn("1 Week", html_en)
+        self.assertIn("[Placeholder]", html_en)
+        self.assertIn("Book Now", html_en)
+        self.assertIn("https://wa.me/201061015541?text=", html_en)
+
+        # Position check: Section 1 Hero -> Section 2 #farm-emblem -> Section 3 #volunteer-camp -> #story
+        pos_emblem = html_en.index('id="farm-emblem"')
+        pos_camp = html_en.index('id="volunteer-camp"')
+        pos_story = html_en.index('id="story"')
+        self.assertLess(pos_emblem, pos_camp)
+        self.assertLess(pos_camp, pos_story)
+
+        # 2. Verify AR content keeps "Farm Camp for Volunteers" in English and uses Arabic copy
+        res_ar = self.client.get("/ar/", HTTP_HOST="localhost")
+        self.assertEqual(res_ar.status_code, 200)
+        html_ar = res_ar.content.decode("utf-8")
+        self.assertIn("Farm Camp for Volunteers", html_ar)
+        self.assertIn("تطوّع معنا", html_ar)
+        self.assertIn("تعلّم وانمُ معنا في مزرعتنا", html_ar)
+        self.assertIn("ساعتان", html_ar)
+        self.assertIn("يوم واحد", html_ar)
+        self.assertIn("أسبوع واحد", html_ar)
+        self.assertIn("[محتوى مؤقت]", html_ar)
+        self.assertIn("احجز الآن", html_ar)
+        self.assertIn("https://wa.me/201061015541?text=", html_ar)
+
+        # 3. Verify no prices exist inside the volunteer camp section markup
+        camp_slice = html_en[pos_camp:pos_story]
+        self.assertNotIn("EGP", camp_slice)
+        self.assertNotIn("ج.م", camp_slice)
+
+        # 4. Verify home CmsPage does NOT leak into public navbar / sitemap / about nav
+        self.assertNotIn('href="/en/home/"', html_en)
+
+        # 5. Verify CMS manager can hide the section from the dashboard and restore it
+        from apps.core.models import PageSection
+
+        camp_sec = PageSection.objects.get(page__slug="home", section_key="farm-camp-volunteers")
+        self.client.force_login(self.admin_cms)
+        res_hide = self.client.post(
+            f"/en/dashboard/cms/sections/{camp_sec.pk}/edit/",
+            {
+                "section_key": camp_sec.section_key,
+                "layout_type": camp_sec.layout_type,
+                "eyebrow_en": camp_sec.eyebrow_en,
+                "eyebrow_ar": camp_sec.eyebrow_ar,
+                "heading_en": camp_sec.heading_en,
+                "heading_ar": camp_sec.heading_ar,
+                "body_en": camp_sec.body_en,
+                "body_ar": camp_sec.body_ar,
+                "cta_label_en": camp_sec.cta_label_en,
+                "cta_label_ar": camp_sec.cta_label_ar,
+                "cta_url": camp_sec.cta_url,
+                "display_order": camp_sec.display_order,
+                "is_published": "",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_hide.status_code, 302)
+        res_hidden = self.client.get("/en/", HTTP_HOST="localhost")
+        self.assertEqual(res_hidden.status_code, 200)
+        self.assertNotIn('id="volunteer-camp"', res_hidden.content.decode("utf-8"))
+        self.assertIn('id="farm-emblem"', res_hidden.content.decode("utf-8"))
+        self.assertIn('id="story"', res_hidden.content.decode("utf-8"))

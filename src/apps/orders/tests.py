@@ -317,3 +317,53 @@ class OrderAndStockFlowTests(TestCase):
         order.save(update_fields=["status"])
         order.refresh_from_db()
         self.assertIsNone(order.delivered_at)
+
+    def test_coming_soon_product_cannot_be_added_to_cart_or_checked_out(self):
+        # Add product before it is marked Coming Soon so we can verify checkout guard too
+        res_ok = self.client.post(
+            reverse("orders:cart_add", args=[self.product.pk]),
+            {"quantity": 1},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_ok.status_code, 200)
+
+        self.product.is_coming_soon = True
+        self.product.save(update_fields=["is_coming_soon"])
+
+        # AJAX cart_add rejects Coming Soon cleanly
+        res_ajax = self.client.post(
+            reverse("orders:cart_add", args=[self.product.pk]),
+            {"quantity": 1},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_ajax.status_code, 400)
+        self.assertFalse(res_ajax.json()["ok"])
+        self.assertIn("coming soon", res_ajax.json()["message"].lower())
+
+        # Checkout POST also blocks order when an item in the session cart is now Coming Soon
+        res_checkout = self.client.post(
+            reverse("orders:checkout"),
+            {
+                "customer_name": "Blocked Buyer",
+                "customer_phone": "01061015541",
+                "delivery_address": "Nuweiba",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(res_checkout.status_code, 200)
+        self.assertEqual(Order.objects.count(), 0)
+
+        # Direct service checkout rejects Coming Soon item
+        class _DummyCart:
+            def items(inner_self):
+                return [{"product": self.product, "quantity": 1}]
+
+        with self.assertRaises(OrderDomainError):
+            create_cod_order(
+                cart=_DummyCart(),
+                customer_name="Blocked Buyer",
+                customer_phone="01061015541",
+                delivery_address="Nuweiba",
+            )

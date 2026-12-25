@@ -100,6 +100,52 @@ class Command(BaseCommand):
             if sec_changed:
                 sec_who.save()
 
+        # 2b. Homepage Section 3: Farm Camp for Volunteers (2 curated dusk/campfire photos)
+        home_page = CmsPage.objects.filter(slug="home").first()
+        if home_page:
+            sec_camp = PageSection.objects.filter(page=home_page, section_key="farm-camp-volunteers").first()
+            if sec_camp:
+                camp_changed = False
+                camp_lodge_src = source_dir / "WhatsApp Image 2026-12-25 at 4.00.01 AM.jpeg"
+                camp_fire_src = source_dir / "WhatsApp Image 2026-12-25 at 4.00.00 AM.jpeg"
+
+                if not sec_camp.image and camp_lodge_src.is_file():
+                    content = optimize_image_to_webp(
+                        camp_lodge_src,
+                        max_edge=1200,
+                        quality=82,
+                        output_stem="home-camp-lodge",
+                    )
+                    sec_camp.image.save(content.name, content, save=False)
+                    sec_camp.image_alt_en = "Desert lodge, stone-ringed palms, and garden lawn at twilight at Layla Farm camp in Nuweiba"
+                    sec_camp.image_alt_ar = "مسكن المزرعة والنخيل والحديقة وقت الغروب في معسكر المتطوعين بمزرعة ليلى بنويبع"
+                    camp_changed = True
+                    updated += 1
+                elif not sec_camp.image:
+                    skipped += 1
+
+                if not sec_camp.secondary_image and camp_fire_src.is_file():
+                    content = optimize_image_to_webp(
+                        camp_fire_src,
+                        max_edge=1200,
+                        quality=82,
+                        output_stem="home-camp-fire",
+                    )
+                    sec_camp.secondary_image.save(content.name, content, save=False)
+                    sec_camp.secondary_image_alt_en = "Warm evening campfire and tea kettle inside the reed volunteer shelter at Layla Farm"
+                    sec_camp.secondary_image_alt_ar = "نار المخيم المسائية وإبريق الشاي داخل العريشة في معسكر المتطوعين بمزرعة ليلى"
+                    camp_changed = True
+                    updated += 1
+                elif not sec_camp.secondary_image:
+                    skipped += 1
+
+                if sec_camp.image and sec_camp.secondary_image and sec_camp.has_placeholder:
+                    sec_camp.has_placeholder = False
+                    camp_changed = True
+
+                if camp_changed:
+                    sec_camp.save()
+
         # 3. Section 3 (Our Mission): 3 curated story photos stored as editable SectionItems
         # Note: 3.59.39 AM (3) shows an identifiable woman & children; 3.59.46 AM (2) shows evening visitors.
         # Kept strictly in gitignored MEDIA_ROOT pending client consent before production launch.

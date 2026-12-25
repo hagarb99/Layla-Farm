@@ -233,6 +233,108 @@
   </div>
 </section>
 
+{% if volunteer_camp_section %}
+{% with camp=volunteer_camp_section camp_items=volunteer_camp_section.published_items %}
+<!-- ========================================================================
+     SECTION 3: Farm Camp for Volunteers (CMS-editable & hideable)
+     ======================================================================== -->
+<section id="volunteer-camp" class="lf-section lf-camp-section" aria-labelledby="lfCampHeading">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6" data-aos="fade-up">
+        <div class="lf-camp-media">
+          <figure class="lf-camp-photo lf-camp-photo-main mb-0">
+            {% if camp.image %}
+              <img src="{{ camp.image.url }}"
+                   alt="{% if IS_AR %}{{ camp.image_alt_ar|default:camp.heading_ar }}{% else %}{{ camp.image_alt_en|default:camp.heading_en }}{% endif %}"
+                   width="1200" height="1600"
+                   loading="lazy">
+            {% else %}
+              <div class="lf-camp-placeholder">
+                <i class="bi bi-image" aria-hidden="true"></i>
+                <span>{% if IS_AR %}[محتوى مؤقت] صورة معسكر المتطوعين{% else %}[Placeholder] Volunteer camp photo{% endif %}</span>
+              </div>
+            {% endif %}
+          </figure>
+          <figure class="lf-camp-photo lf-camp-photo-inset mb-0">
+            {% if camp.secondary_image %}
+              <img src="{{ camp.secondary_image.url }}"
+                   alt="{% if IS_AR %}{{ camp.secondary_image_alt_ar|default:camp.heading_ar }}{% else %}{{ camp.secondary_image_alt_en|default:camp.heading_en }}{% endif %}"
+                   width="1200" height="1600"
+                   loading="lazy">
+            {% else %}
+              <div class="lf-camp-placeholder">
+                <i class="bi bi-image" aria-hidden="true"></i>
+                <span>{% if IS_AR %}[محتوى مؤقت] صورة مسائية للمعسكر{% else %}[Placeholder] Evening camp photo{% endif %}</span>
+              </div>
+            {% endif %}
+          </figure>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="80">
+        <div class="mb-2">
+          <span class="lf-eyebrow lf-camp-eyebrow" dir="ltr">
+            {{ camp.eyebrow_en|default:"Farm Camp for Volunteers" }}
+          </span>
+        </div>
+        <h2 id="lfCampHeading" class="lf-section-title lf-section-title-accent">
+          {% if IS_AR %}{{ camp.heading_ar }}{% else %}{{ camp.heading_en }}{% endif %}
+        </h2>
+
+        <div class="lf-camp-copy">
+          {% if IS_AR %}
+            {{ camp.body_ar|linebreaks }}
+          {% else %}
+            {{ camp.body_en|linebreaks }}
+          {% endif %}
+        </div>
+
+        {% if camp_items %}
+        <div class="lf-camp-programs" role="list" aria-label="{% if IS_AR %}برامج التطوع{% else %}Volunteer programs{% endif %}">
+          {% for item in camp_items %}
+          <article class="lf-camp-program" role="listitem">
+            <div class="lf-camp-program-head">
+              <span class="lf-camp-program-icon" aria-hidden="true">
+                <i class="bi {{ item.icon_class|default:'bi-clock' }}"></i>
+              </span>
+              <div>
+                <h3 class="lf-camp-program-title">
+                  {% if IS_AR %}{{ item.title_ar }}{% else %}{{ item.title_en }}{% endif %}
+                </h3>
+                {% if item.subtitle_en or item.subtitle_ar %}
+                  <p class="lf-camp-program-sub mb-0">
+                    {% if IS_AR %}{{ item.subtitle_ar }}{% else %}{{ item.subtitle_en }}{% endif %}
+                  </p>
+                {% endif %}
+              </div>
+            </div>
+            {% if item.body_en or item.body_ar %}
+              <p class="lf-camp-program-body mb-0">
+                {% if IS_AR %}{{ item.body_ar }}{% else %}{{ item.body_en }}{% endif %}
+              </p>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="lf-camp-actions">
+          <a href="{% if camp.cta_url %}{{ camp.cta_url }}{% else %}https://wa.me/{{ WHATSAPP_NUMBER|default:'201061015541' }}?text={{ volunteer_camp_wa_text|urlencode }}{% endif %}"
+             class="btn lf-btn-amber btn-lg lf-btn-touch d-inline-flex align-items-center gap-2 px-4"
+             target="_blank"
+             rel="noopener">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+            {% if IS_AR %}{{ camp.cta_label_ar|default:"احجز الآن" }}{% else %}{{ camp.cta_label_en|default:"Book Now" }}{% endif %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
 <!-- ========================================================================
      SECTION 1: Farm Story (Split Overlapping Blob Collage)
      ======================================================================== -->
