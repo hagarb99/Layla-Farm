@@ -84,7 +84,25 @@ def validate_uploaded_image(image):
     return image
 
 
-def optimize_image_to_webp(source, *, max_edge=1200, quality=82, output_stem=None):
+def _trim_solid_black_bars(img):
+    """Trim pure-black horizontal screenshot letterbox bars from top/bottom while keeping real scene edges."""
+    import numpy as np
+
+    arr = np.asarray(img.convert("RGB"))
+    # Consider a row "black bar" only if >= 96% of its pixels are near-black (< 16 brightness)
+    is_bar = (arr.max(axis=2) < 16).mean(axis=1) >= 0.96
+    non_bar = np.where(~is_bar)[0]
+    if len(non_bar) == 0:
+        return img
+    top = int(non_bar[0])
+    bottom = int(non_bar[-1]) + 1
+    if top > 0 or bottom < img.height:
+        if bottom - top >= 100:
+            return img.crop((0, top, img.width, bottom))
+    return img
+
+
+def optimize_image_to_webp(source, *, max_edge=1200, quality=82, output_stem=None, trim_black_bars=False):
     """
     EXIF-orient, resize proportionally (never upscaling), and compress an uploaded file or path
     to a web-friendly `.webp` ContentFile without modifying non-uploaded FieldFiles.
@@ -102,6 +120,8 @@ def optimize_image_to_webp(source, *, max_edge=1200, quality=82, output_stem=Non
 
     with img_ctx as raw_img:
         img = ImageOps.exif_transpose(raw_img)
+        if trim_black_bars:
+            img = _trim_solid_black_bars(img)
         if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
             img = img.convert("RGBA")
         else:

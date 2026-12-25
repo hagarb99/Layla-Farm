@@ -43,10 +43,10 @@ def seed_cms_defaults(apps, schema_editor=None):
         eyebrow_en="Nuweiba · South Sinai · Egypt",
         eyebrow_ar="مزرعة ليلي – نويبع، جنوب سيناء، مصر",
         subtitle_en=(
-            "An agricultural, environmental, and educational space in the heart of Nuweiba, South Sinai."
+            "Layla Farm is an organic learning farm in Nuweiba. We grow vegetables, medicinal and aromatic plants, welcome volunteers, and support our local community."
         ),
         subtitle_ar=(
-            "مساحة زراعية وبيئية وتعليمية في قلب طبيعة نويبع بجنوب سيناء."
+            "مزرعة ليلى مزرعة عضوية للتعلم في نويبع، بنزرع خضر ونباتات طبية وعطرية، ونستقبل المتطوعين، وندعم المجتمع المحلي."
         ),
         meta_description_en=(
             "Learn about Layla Farm in Nuweiba, South Sinai: who we are, our vision, mission, "
@@ -70,8 +70,8 @@ def seed_cms_defaults(apps, schema_editor=None):
         page=about_page,
         section_key="who-we-are",
         layout_type="split_story",
-        eyebrow_en="01 · Who We Are",
-        eyebrow_ar="أولًا: من نحن؟",
+        eyebrow_en="",
+        eyebrow_ar="",
         heading_en="Who We Are",
         heading_ar="من نحن؟",
         body_en=(
@@ -86,8 +86,6 @@ def seed_cms_defaults(apps, schema_editor=None):
         ),
         image_alt_en="[Placeholder] Upload farm story photo",
         image_alt_ar="[محتوى مؤقت] يُرجى رفع صورة لقصة المزرعة",
-        secondary_image_alt_en="[Placeholder] Upload secondary farm photo",
-        secondary_image_alt_ar="[محتوى مؤقت] يُرجى رفع صورة ثانية للمزرعة",
         display_order=1,
         is_published=True,
         has_placeholder=True,
@@ -104,43 +102,35 @@ def seed_cms_defaults(apps, schema_editor=None):
         has_placeholder=True,
     )
 
-    # Section 2: Vision & Mission
-    sec_vm = PageSection.objects.create(
+    # Section 2: Our Vision (Full-width deep green bold band)
+    PageSection.objects.create(
         page=about_page,
-        section_key="vision-and-mission",
-        layout_type="pillar_cards",
-        eyebrow_en="02 · Purpose & Direction",
-        eyebrow_ar="ثانيًا وثالثًا: رؤيتنا ورسالتنا",
-        heading_en="Our Vision & Our Mission",
-        heading_ar="رؤيتنا ورسالتنا",
-        display_order=2,
-        is_published=True,
-        has_placeholder=False,
-    )
-    SectionItem.objects.create(
-        section=sec_vm,
-        title_en="Our Vision",
-        title_ar="رؤيتنا",
-        badge_en="Vision",
-        badge_ar="ثانيًا",
-        icon_class="bi-stars",
+        section_key="our-vision",
+        layout_type="vision_band",
+        eyebrow_en="",
+        eyebrow_ar="",
+        heading_en="Our Vision",
+        heading_ar="رؤيتنا",
         body_en=(
             "For Layla Farm to become a distinguished model for eco-, educational, and tourist farms in Egypt—bringing together sustainable agriculture, agricultural innovation, scientific research, and local community empowerment while offering an authentic experience connecting visitors with nature and farming."
         ),
         body_ar=(
             "أن تصبح Layla Farm نموذجًا متميزًا للمزارع البيئية والتعليمية والسياحية في مصر، يجمع بين الزراعة المستدامة والابتكار الزراعي والبحث العلمي وتمكين المجتمع المحلي، ويقدم تجربة أصيلة تربط الزوار بالطبيعة والإنتاج الزراعي."
         ),
-        display_order=1,
+        display_order=2,
         is_published=True,
         has_placeholder=False,
     )
-    SectionItem.objects.create(
-        section=sec_vm,
-        title_en="Our Mission",
-        title_ar="رسالتنا",
-        badge_en="Mission",
-        badge_ar="ثالثًا",
-        icon_class="bi-flower3",
+
+    # Section 3: Our Mission (Light split with real farm photo)
+    PageSection.objects.create(
+        page=about_page,
+        section_key="our-mission",
+        layout_type="mission_split",
+        eyebrow_en="",
+        eyebrow_ar="",
+        heading_en="Our Mission",
+        heading_ar="رسالتنا",
         body_en=(
             "We work to develop an integrated agricultural system built on exploring diverse plant varieties, applying sustainable farming practices, advancing local production, and spreading environmental and agricultural knowledge.\n\n"
             "We strive to create opportunities for learning, work, and community participation—especially for children, women, and the local community—while offering educational tourism experiences that make the visitor part of daily agricultural life at the farm."
@@ -149,41 +139,44 @@ def seed_cms_defaults(apps, schema_editor=None):
             "نعمل على تطوير منظومة زراعية متكاملة تعتمد على استكشاف أصناف نباتية متنوعة، وتطبيق الممارسات الزراعية المستدامة، وتطوير الإنتاج المحلي، ونشر المعرفة البيئية والزراعية.\n\n"
             "ونسعى إلى خلق فرص للتعلم والعمل والمشاركة المجتمعية، خاصة للأطفال والنساء والمجتمع المحلي، مع تقديم تجارب سياحية تعليمية تجعل الزائر جزءًا من الحياة الزراعية داخل المزرعة."
         ),
-        display_order=2,
+        image_alt_en="[Placeholder] Upload mission farm photo",
+        image_alt_ar="[محتوى مؤقت] يُرجى رفع صورة لقسم رسالتنا",
+        display_order=3,
         is_published=True,
-        has_placeholder=False,
+        has_placeholder=True,
     )
 
-    # Section 3: Our Values (8 values from docs/content-brief.md)
+    # Section 4: Our Values (8 values from docs/content-brief.md, no numbering)
     sec_values = PageSection.objects.create(
         page=about_page,
         section_key="our-values",
-        layout_type="pillar_cards",
-        eyebrow_en="03 · Core Principles",
-        eyebrow_ar="رابعًا: قيمنا",
+        layout_type="values_rows",
+        eyebrow_en="",
+        eyebrow_ar="",
         heading_en="Our Values",
         heading_ar="قيمنا",
-        display_order=3,
+        display_order=4,
         is_published=True,
         has_placeholder=False,
     )
     values_data = [
-        ("1", "Sustainability", "Sustainability – الاستدامة والمحافظة على الموارد الطبيعية.", "Preserving natural resources through sustainable agricultural stewardship.", "bi-droplet-half"),
-        ("2", "Innovation", "Innovation – الابتكار والتطوير الزراعي.", "Advancing agriculture through continuous development and adaptation.", "bi-lightbulb"),
-        ("3", "Research & Learning", "Research & Learning – البحث العلمي والتعلم المستمر.", "Testing, documenting, and sharing practical ecological knowledge.", "bi-journal-richtext"),
-        ("4", "Community Empowerment", "Community Empowerment – تمكين المجتمع المحلي.", "Creating inclusive opportunities for local women, youth, and families.", "bi-people-fill"),
-        ("5", "Biodiversity", "Biodiversity – الحفاظ على التنوع البيولوجي.", "Protecting diverse desert flora, crops, and essential pollinators.", "bi-globe-europe-africa"),
-        ("6", "Education", "Education – التعليم بالممارسة والتجربة.", "Hands-on learning in the soil for visitors, researchers, and children.", "bi-book"),
-        ("7", "Authenticity", "Authenticity – الأصالة والارتباط بالطبيعة.", "Genuine connection to Nuweiba's land, heritage, and desert ecology.", "bi-tree"),
-        ("8", "Quality", "Quality – جودة الإنتاج والخدمات.", "Care and excellence across our harvests, tours, and community programs.", "bi-patch-check"),
+        ("Sustainability", "الاستدامة والمحافظة على الموارد الطبيعية.", "Preserving natural resources through sustainable agricultural stewardship.", "bi-droplet-half"),
+        ("Innovation", "الابتكار والتطوير الزراعي.", "Advancing agriculture through continuous development and adaptation.", "bi-lightbulb"),
+        ("Research & Learning", "البحث العلمي والتعلم المستمر.", "Testing, documenting, and sharing practical ecological knowledge.", "bi-journal-richtext"),
+        ("Community Empowerment", "تمكين المجتمع المحلي.", "Creating inclusive opportunities for local women, youth, and families.", "bi-people-fill"),
+        ("Biodiversity", "الحفاظ على التنوع البيولوجي.", "Protecting diverse desert flora, crops, and essential pollinators.", "bi-globe-europe-africa"),
+        ("Education", "التعليم بالممارسة والتجربة.", "Hands-on learning in the soil for visitors, researchers, and children.", "bi-book"),
+        ("Authenticity", "الأصالة والارتباط بالطبيعة.", "Genuine connection to Nuweiba's land, heritage, and desert ecology.", "bi-tree"),
+        ("Quality", "جودة الإنتاج والخدمات.", "Care and excellence across our harvests, tours, and community programs.", "bi-patch-check"),
     ]
-    for idx, (num, t_en, t_ar, b_en, icon) in enumerate(values_data, start=1):
+    for idx, (t_en, t_ar, b_en, icon) in enumerate(values_data, start=1):
         SectionItem.objects.create(
             section=sec_values,
             title_en=t_en,
             title_ar=t_ar,
-            badge_en=f"0{num}",
-            badge_ar=f"{num}",
+            subtitle_ar=t_en,
+            badge_en="",
+            badge_ar="",
             body_en=b_en,
             body_ar="",
             icon_class=icon,
@@ -192,18 +185,18 @@ def seed_cms_defaults(apps, schema_editor=None):
             has_placeholder=False,
         )
 
-    # Section 4: Farming & R&D Pillars (Section 5 of docs/content-brief.md)
+    # Section 5: Farming & R&D Pillars (Section 5 of docs/content-brief.md)
     sec_activities = PageSection.objects.create(
         page=about_page,
         section_key="farming-and-rd",
         layout_type="activity_cards",
-        eyebrow_en="04 · Farming & Research",
-        eyebrow_ar="خامسًا: مجالات عمل المزرعة",
+        eyebrow_en="",
+        eyebrow_ar="",
         heading_en="Sustainable Farming, Specialty Crops & R&D",
         heading_ar="مجالات عمل المزرعة: الزراعة والبحث والتطوير",
         body_en="Explore the six integrated pillars uniting desert farming, biodiversity, scientific research, and local community impact in Nuweiba.",
         body_ar="المحاور الزراعية والبحثية والمجتمعية الستة التي تشكل منظومة العمل داخل مزرعة ليلي في نويبع.",
-        display_order=4,
+        display_order=5,
         is_published=True,
         has_placeholder=False,
     )
@@ -295,7 +288,7 @@ def seed_cms_defaults(apps, schema_editor=None):
         cta_label_en="Explore the Shop",
         cta_label_ar="تصفح المتجر",
         cta_url="/shop/",
-        display_order=5,
+        display_order=6,
         is_published=True,
         has_placeholder=False,
     )

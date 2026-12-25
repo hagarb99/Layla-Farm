@@ -145,10 +145,13 @@ class PageSection(models.Model):
 
     class LayoutType(models.TextChoices):
         SPLIT_STORY = "split_story", "Split Story & Media"
+        VISION_BAND = "vision_band", "Full-Width Deep Green Vision Band"
+        MISSION_SPLIT = "mission_split", "Light Mission Split with Photo"
+        VALUES_ROWS = "values_rows", "Two-Column Values Planting Rows"
         PILLAR_CARDS = "pillar_cards", "Pillar / Value Cards"
         ACTIVITY_CARDS = "activity_cards", "Activity Cards with Bullet List"
         RICH_TEXT = "rich_text", "Single-Column Text & Media"
-        CTA_BAND = "cta_band", "Deep Green Call-to-Action Band"
+        CTA_BAND = "cta_band", "Call-to-Action Band"
 
     page = models.ForeignKey(
         CmsPage,

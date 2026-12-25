@@ -2,12 +2,11 @@
 {% load static layla_tags %}
 
 {% block title %}
-{% if IS_AR %}مزرعة ليلى | عضوية • مستدامة • محلية — طازجة من سيناء{% else %}Layla Farm | Organic • Sustainable • Local
-— Fresh from Sinai{% endif %}
+{% if IS_AR %}مزرعة ليلى | عضوية • تطوع • مجتمع — طازجة من نويبع{% else %}Layla Farm | Organic • Volunteering • Community — Fresh from Nuweiba{% endif %}
 {% endblock %}
 
 {% block meta_description %}{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء: زراعة عضوية مستدامة، منتجات طازجة من سيناء، ودعم تمكين المرأة والمجتمع المحلي.{% else %}Layla Farm in Nuweiba, South Sinai: organic sustainable farming, fresh Sinai harvests, and women's empowerment.{% endif %}{% endblock %}
-{% block og_title %}{% if IS_AR %}مزرعة ليلى | عضوية • مستدامة • محلية{% else %}Layla Farm | Organic • Sustainable • Local{% endif %}{% endblock %}
+{% block og_title %}{% if IS_AR %}مزرعة ليلى | عضوية • تطوع • مجتمع{% else %}Layla Farm | Organic • Volunteering • Community{% endif %}{% endblock %}
 {% block og_description %}{% if IS_AR %}مزرعة ليلى في نويبع، جنوب سيناء: زراعة عضوية مستدامة، منتجات طازجة من سيناء، ودعم تمكين المرأة والمجتمع المحلي.{% else %}Layla Farm in Nuweiba, South Sinai: organic sustainable farming, fresh Sinai harvests, and women's empowerment.{% endif %}{% endblock %}
 
 {% block content %}
@@ -46,14 +45,33 @@
           </picture>
         </div>
 
-        <div class="lf-anim-rise-2 mb-3 d-flex flex-wrap justify-content-center align-items-center gap-2">
-          <span class="badge lf-badge-gold px-3 py-2">
-            <i class="bi bi-sun-fill me-1"></i>
-            {% if IS_AR %}عضوية • مستدامة • محلية{% else %}Organic • Sustainable • Local{% endif %}
-          </span>
-          <span class="small fw-semibold lf-text-forest">
-            {% if IS_AR %}طازجة من سيناء — نويبع، جنوب سيناء{% else %}Fresh from Sinai — Nuweiba, South Sinai{% endif %}
-          </span>
+        <div class="lf-anim-rise-2">
+          <div class="lf-hero-pillars-line">
+            <span class="lf-hero-pillars-rule" aria-hidden="true"></span>
+            <span class="lf-hero-pillars-text">
+              {% if IS_AR %}عضوية • تطوع • مجتمع{% else %}Organic • Volunteering • Community{% endif %}
+            </span>
+            <span class="lf-hero-pillars-rule is-end" aria-hidden="true"></span>
+          </div>
+
+          <div class="lf-hero-nuweiba-wrap">
+            {% if IS_AR %}
+              <span class="lf-hero-nuweiba-ar">طازجة من نويبع</span>
+              <svg class="lf-nuweiba-arc" viewBox="0 0 240 16" fill="none" aria-hidden="true">
+                <path d="M8 14 C75 1, 165 1, 232 14 C165 6, 75 6, 8 14 Z" fill="#E6A01B"/>
+              </svg>
+            {% else %}
+              <picture>
+                <source type="image/webp" srcset="{% static 'images/brand/fresh-from-nuweiba.webp' %}">
+                <img src="{% static 'images/brand/fresh-from-nuweiba.png' %}"
+                     alt="Fresh from Nuweiba"
+                     width="785" height="153"
+                     fetchpriority="high"
+                     class="lf-hero-nuweiba-img">
+              </picture>
+              <span class="visually-hidden">Fresh from Nuweiba</span>
+            {% endif %}
+          </div>
         </div>
 
         <p class="lf-hero-lead mx-auto mb-4 lf-anim-rise-3">

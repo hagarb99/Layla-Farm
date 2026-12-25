@@ -422,17 +422,36 @@ class CmsBaseAndAboutPhaseW1Tests(TestCase):
         res_en = self.client.get("/en/about/", HTTP_HOST="localhost")
         self.assertEqual(res_en.status_code, 200)
         self.assertContains(res_en, "About Layla Farm")
+        self.assertContains(
+            res_en,
+            "Layla Farm is an organic learning farm in Nuweiba. We grow vegetables, medicinal and aromatic plants, welcome volunteers, and support our local community.",
+        )
         self.assertContains(res_en, "Who We Are")
+        self.assertContains(res_en, "lf-about-vision-band")
+        self.assertContains(res_en, "lf-about-mission-prose")
+        self.assertContains(res_en, "lf-about-values-grid")
         self.assertContains(res_en, "Sustainable Agriculture")
         self.assertContains(res_en, "Privacy Policy")
         self.assertContains(res_en, 'href="/en/about/"')
+        for unwanted in ("01 ·", "02 ·", "03 ·", "04 ·"):
+            self.assertNotContains(res_en, unwanted)
 
         res_ar = self.client.get("/ar/about/", HTTP_HOST="localhost")
         self.assertEqual(res_ar.status_code, 200)
         self.assertContains(res_ar, 'dir="rtl"')
         self.assertContains(res_ar, "من نحن")
+        self.assertContains(
+            res_ar,
+            "مزرعة ليلى مزرعة عضوية للتعلم في نويبع، بنزرع خضر ونباتات طبية وعطرية، ونستقبل المتطوعين، وندعم المجتمع المحلي.",
+        )
+        self.assertContains(res_ar, "رؤيتنا")
+        self.assertContains(res_ar, "رسالتنا")
+        self.assertContains(res_ar, "الاستدامة والمحافظة على الموارد الطبيعية.")
+        self.assertContains(res_ar, "Sustainability")
         self.assertContains(res_ar, "الزراعة المستدامة")
         self.assertContains(res_ar, "البحث والتطوير")
+        for unwanted_ar in ("أولًا:", "ثانيًا", "ثالثًا", "رابعًا:", "خامسًا:"):
+            self.assertNotContains(res_ar, unwanted_ar)
 
         xml_pub = self.client.get("/sitemap.xml", HTTP_HOST="localhost").content.decode("utf-8")
         self.assertIn("http://localhost/en/about/", xml_pub)
@@ -532,12 +551,18 @@ class CmsBaseAndAboutPhaseW1Tests(TestCase):
 
         with tempfile.TemporaryDirectory() as tmp_media, tempfile.TemporaryDirectory() as tmp_src:
             src_dir = Path(tmp_src)
-            # Create the 4 approved photos (larger than max_edge so resizing/WebP compression runs) + excluded woman photo
+            # Create approved + Mission + Activity test photos (keep 1 activity photo absent to verify placeholder flagging)
             for fname, size in (
                 ("WhatsApp Image 2026-12-16 at 8.14.37 PM (1).jpeg", (2200, 1200)),
-                ("WhatsApp Image 2026-12-16 at 8.14.37 PM (2).jpeg", (1500, 2000)),
-                ("WhatsApp Image 2026-12-16 at 8.14.40 PM.jpeg", (1300, 2000)),
+                ("WhatsApp Image 2026-12-25 at 4.00.00 AM (1).jpeg", (1500, 2000)),
+                ("WhatsApp Image 2026-12-25 at 3.59.39 AM (3).jpeg", (1500, 2000)),
+                ("WhatsApp Image 2026-12-25 at 3.59.46 AM (2).jpeg", (1500, 2000)),
+                ("WhatsApp Image 2026-12-25 at 3.59.50 AM (2).jpeg", (1500, 2000)),
+                ("WhatsApp Image 2026-12-16 at 8.14.37 PM (2).jpeg", (1300, 1800)),
                 ("WhatsApp Image 2026-12-16 at 8.14.40 PM (1).jpeg", (1300, 2000)),
+                ("WhatsApp Image 2026-12-25 at 3.59.39 AM.jpeg", (1320, 1003)),
+                ("WhatsApp Image 2026-12-25 at 4.00.02 AM (1).jpeg", (1200, 1600)),
+                ("WhatsApp Image 2026-12-25 at 3.59.58 AM (1).jpeg", (900, 1600)),
                 ("WhatsApp Image 2026-12-16 at 8.14.37 PM.jpeg", (1200, 1600)),
             ):
                 Image.new("RGB", size, (36, 91, 27)).save(src_dir / fname, format="JPEG")
@@ -557,25 +582,41 @@ class CmsBaseAndAboutPhaseW1Tests(TestCase):
 
                 sec_who = PageSection.objects.get(page=about, section_key="who-we-are")
                 self.assertTrue(sec_who.image.name.endswith(".webp"))
-                self.assertTrue(sec_who.secondary_image.name.endswith(".webp"))
                 with Image.open(sec_who.image.path) as s_im:
                     self.assertLessEqual(max(s_im.size), 1200)
+
+                sec_mission = PageSection.objects.get(page=about, section_key="our-mission")
+                mission_items = list(sec_mission.items.filter(is_published=True).order_by("display_order"))
+                self.assertEqual(len(mission_items), 3)
+                for m_item in mission_items:
+                    self.assertTrue(m_item.image.name.endswith(".webp"))
+                    with Image.open(m_item.image.path) as m_im:
+                        self.assertLessEqual(max(m_im.size), 1200)
 
                 sec_act = PageSection.objects.get(page=about, section_key="farming-and-rd")
                 herbs = SectionItem.objects.get(section=sec_act, title_en="Medicinal & Aromatic Plants")
                 self.assertTrue(herbs.image.name.endswith(".webp"))
                 self.assertFalse(herbs.has_placeholder)
+                for attached_title in (
+                    "Sustainable Agriculture",
+                    "Superfoods & Specialty Crops",
+                    "Beekeeping & Biodiversity",
+                    "Research & Development",
+                ):
+                    act = SectionItem.objects.get(section=sec_act, title_en=attached_title)
+                    self.assertTrue(act.image.name.endswith(".webp"), attached_title)
+                    self.assertFalse(act.has_placeholder, attached_title)
 
-                # 5 photo-less activity items stay flagged as placeholders
-                placeholder_items = SectionItem.objects.filter(section=sec_act).exclude(pk=herbs.pk)
-                self.assertEqual(placeholder_items.count(), 5)
-                for p_item in placeholder_items:
-                    self.assertFalse(bool(p_item.image))
-                    self.assertTrue(p_item.has_placeholder)
+                # Activity item missing its source file stays safely flagged as placeholder
+                missing_act = SectionItem.objects.get(section=sec_act, title_en="Community Development")
+                self.assertFalse(bool(missing_act.image))
+                self.assertTrue(missing_act.has_placeholder)
 
-                # Public About renders real photo + marked [Placeholder] / [محتوى مؤقت] cards
+                # Public About renders real photos, mobile image/text reverse classes, + marked [Placeholder] on missing item
                 res_en = self.client.get("/en/about/", HTTP_HOST="localhost")
                 self.assertContains(res_en, herbs.image.url)
+                self.assertContains(res_en, "order-1 order-lg-2")
+                self.assertContains(res_en, "order-2 order-lg-1")
                 self.assertContains(res_en, "[Placeholder]")
                 res_ar = self.client.get("/ar/about/", HTTP_HOST="localhost")
                 self.assertContains(res_ar, "[محتوى مؤقت]")

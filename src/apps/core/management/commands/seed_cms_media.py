@@ -63,86 +63,202 @@ class Command(BaseCommand):
         else:
             skipped += 1
 
-        # 2. Section 1 (Who We Are): primary harvest photo + secondary stone courtyard photo (no people)
+        # 2. Section 1 (Who We Are): painted entrance gate, reed pavilion & trees photo (no people)
         sec_who = PageSection.objects.filter(page=about, section_key="who-we-are").first()
         if sec_who:
             sec_changed = False
-            harvest_src = source_dir / "WhatsApp Image 2026-12-16 at 8.14.37 PM (2).jpeg"
-            if not sec_who.image and harvest_src.is_file():
+            who_src = source_dir / "WhatsApp Image 2026-12-25 at 4.00.00 AM (1).jpeg"
+            if not sec_who.image and who_src.is_file():
                 content = optimize_image_to_webp(
-                    harvest_src, max_edge=1200, quality=82, output_stem="about-who-harvest"
+                    who_src, max_edge=1200, quality=82, output_stem="about-who-entrance"
                 )
                 sec_who.image.save(content.name, content, save=False)
                 sec_who.image_alt_en = (
-                    "Freshly harvested organic parsley and cherry tomatoes in a basin at Layla Farm"
+                    "Painted Layla Farm entrance gate, shaded reed pavilion, and green trees in Nuweiba"
                 )
                 sec_who.image_alt_ar = (
-                    "حصاد طازج من البقدونس والطماطم العضوية في مزرعة ليلى بنويبع"
+                    "بوابة مزرعة ليلى المرسومة والمظلة الخشبية والأشجار الخضراء في نويبع"
                 )
+                sec_who.has_placeholder = False
                 sec_changed = True
                 updated += 1
             else:
+                if sec_who.image and sec_who.has_placeholder:
+                    sec_who.has_placeholder = False
+                    sec_changed = True
                 skipped += 1
 
-            courtyard_src = source_dir / "WhatsApp Image 2026-12-16 at 8.14.40 PM.jpeg"
-            if not sec_who.secondary_image and courtyard_src.is_file():
-                content = optimize_image_to_webp(
-                    courtyard_src, max_edge=1200, quality=82, output_stem="about-who-courtyard"
-                )
-                sec_who.secondary_image.save(content.name, content, save=False)
-                sec_who.secondary_image_alt_en = (
-                    "Stone lodge, young palms, and desert farm courtyard at Layla Farm in Nuweiba"
-                )
-                sec_who.secondary_image_alt_ar = (
-                    "المبنى الحجري وساحة النخيل والشجيرات في مزرعة ليلى بنويبع"
-                )
+            # If courtyard photo was previously attached here as secondary_image before Mission existed,
+            # avoid duplicating the exact same courtyard image twice on the About page.
+            if sec_who.secondary_image and "about-who-courtyard" in sec_who.secondary_image.name:
+                sec_who.secondary_image.delete(save=False)
+                sec_who.secondary_image = None
+                sec_who.secondary_image_alt_en = ""
+                sec_who.secondary_image_alt_ar = ""
                 sec_changed = True
-                updated += 1
-            else:
-                skipped += 1
 
             if sec_changed:
-                if sec_who.image and sec_who.secondary_image:
-                    sec_who.has_placeholder = False
                 sec_who.save()
 
-        # 3. Section 4 (Activities): Lemongrass & aromatic herbs photo (no people)
-        # Note: WhatsApp Image 2026-12-16 at 8.14.37 PM.jpeg (woman + visitors) stays EXCLUDED pending consent.
-        sec_act = PageSection.objects.filter(page=about, section_key="farming-and-rd").first()
-        if sec_act:
-            herbs_item = SectionItem.objects.filter(
-                section=sec_act, title_en="Medicinal & Aromatic Plants"
-            ).first()
-            herbs_src = source_dir / "WhatsApp Image 2026-12-16 at 8.14.40 PM (1).jpeg"
-            if herbs_item:
-                if not herbs_item.image and herbs_src.is_file():
+        # 3. Section 3 (Our Mission): 3 curated story photos stored as editable SectionItems
+        # Note: 3.59.39 AM (3) shows an identifiable woman & children; 3.59.46 AM (2) shows evening visitors.
+        # Kept strictly in gitignored MEDIA_ROOT pending client consent before production launch.
+        sec_mission = PageSection.objects.filter(page=about, section_key="our-mission").first()
+        if sec_mission:
+            if sec_mission.image and "about-mission-courtyard" in sec_mission.image.name:
+                sec_mission.image.delete(save=False)
+                sec_mission.image = None
+                sec_mission.image_alt_en = ""
+                sec_mission.image_alt_ar = ""
+                sec_mission.has_placeholder = False
+                sec_mission.save()
+
+            mission_specs = [
+                (
+                    "WhatsApp Image 2026-12-25 at 3.59.39 AM (3).jpeg",
+                    "about-mission-harvest-community",
+                    "Community Harvest in Greenhouse",
+                    "حصاد المزرعة ومشاركة المجتمع",
+                    "Organic cucumber harvest inside the greenhouse with local community members at Layla Farm",
+                    "حصاد الخيار العضوي داخل الصوبة الزراعية بمشاركة المجتمع المحلي في مزرعة ليلى",
+                    1,
+                ),
+                (
+                    "WhatsApp Image 2026-12-25 at 3.59.46 AM (2).jpeg",
+                    "about-mission-gathering",
+                    "Evening Community Gathering",
+                    "لقاءات التعلم والمشاركة",
+                    "Evening community circle inside the shaded reed pergola at Layla Farm in Nuweiba",
+                    "جلسة مسائية للتعلم والتفاعل المجتمعي داخل العريشة في مزرعة ليلى بنويبع",
+                    2,
+                ),
+                (
+                    "WhatsApp Image 2026-12-25 at 3.59.50 AM (2).jpeg",
+                    "about-mission-night-garden",
+                    "Cultivated Palms & Garden Beds",
+                    "حديقة المزرعة والنخيل",
+                    "Cultivated garden beds, young date palms, and nursery greenery at Layla Farm",
+                    "أحواض الزراعة الخضراء والنخيل والشجيرات في مزرعة ليلى بنويبع",
+                    3,
+                ),
+            ]
+            for src_name, stem, t_en, t_ar, alt_en, alt_ar, order in mission_specs:
+                m_src = source_dir / src_name
+                item = (
+                    SectionItem.objects.filter(section=sec_mission, title_en=t_en).first()
+                    or SectionItem.objects.filter(section=sec_mission, display_order=order).first()
+                )
+                if not item and m_src.is_file():
+                    item = SectionItem.objects.create(
+                        section=sec_mission,
+                        title_en=t_en,
+                        title_ar=t_ar,
+                        image_alt_en=alt_en,
+                        image_alt_ar=alt_ar,
+                        icon_class="bi-flower3",
+                        display_order=order,
+                        is_published=True,
+                        has_placeholder=False,
+                    )
+                if item and not item.image and m_src.is_file():
                     content = optimize_image_to_webp(
-                        herbs_src, max_edge=1200, quality=82, output_stem="about-herbs-lemongrass"
+                        m_src, max_edge=1200, quality=82, output_stem=stem
                     )
-                    herbs_item.image.save(content.name, content, save=False)
-                    herbs_item.image_alt_en = (
-                        "Lemongrass and desert medicinal herbs along shaded garden beds at Layla Farm"
-                    )
-                    herbs_item.image_alt_ar = (
-                        "نباتات حشيشة الليمون والأعشاب الطبية والعطرية في مزرعة ليلى بنويبع"
-                    )
-                    herbs_item.has_placeholder = False
-                    herbs_item.save()
+                    item.image.save(content.name, content, save=False)
+                    item.image_alt_en = item.image_alt_en or alt_en
+                    item.image_alt_ar = item.image_alt_ar or alt_ar
+                    item.has_placeholder = False
+                    item.save()
                     updated += 1
                 else:
                     skipped += 1
 
-            # Ensure the 5 activity cards without suitable photos are clearly flagged as placeholders
-            for item in SectionItem.objects.filter(
-                section=sec_act, title_en__in=PLACEHOLDER_ACTIVITY_TITLES
-            ):
-                if not item.image and not item.has_placeholder:
-                    item.has_placeholder = True
-                    if not item.image_alt_en:
-                        item.image_alt_en = f"[Placeholder] Upload a real photo for {item.title_en}"
-                    if not item.image_alt_ar:
-                        item.image_alt_ar = f"[محتوى مؤقت] يُرجى رفع صورة حقيقية لقسم {item.title_ar}"
-                    item.save(update_fields=["has_placeholder", "image_alt_en", "image_alt_ar", "updated_at"])
+            if sec_mission.has_placeholder and sec_mission.items.filter(is_published=True).exclude(image="").exists():
+                sec_mission.has_placeholder = False
+                sec_mission.save(update_fields=["has_placeholder", "updated_at"])
+
+        # 4. Section 4 (Activities / Farming & R&D): attach the 6 pillar photos cleanly
+        # Note: 3.59.43 AM.jpeg shows identifiable children & visitors; 3.59.58 AM (1).jpeg is a TikTok rainbow capture.
+        # Kept strictly in gitignored MEDIA_ROOT pending client consent before production launch.
+        sec_act = PageSection.objects.filter(page=about, section_key="farming-and-rd").first()
+        if sec_act:
+            activity_specs = [
+                (
+                    "Sustainable Agriculture",
+                    "WhatsApp Image 2026-12-16 at 8.14.37 PM (2).jpeg",
+                    "about-act-sustainable",
+                    False,
+                    "Freshly harvested organic parsley and heirloom tomatoes at Layla Farm in Nuweiba",
+                    "حصاد طازج من الخضروات والورقيات والطماطم العضوية في مزرعة ليلى بنويبع",
+                ),
+                (
+                    "Medicinal & Aromatic Plants",
+                    "WhatsApp Image 2026-12-16 at 8.14.40 PM (1).jpeg",
+                    "about-herbs-lemongrass",
+                    False,
+                    "Lemongrass and desert medicinal herbs along shaded garden beds at Layla Farm",
+                    "نباتات حشيشة الليمون والأعشاب الطبية والعطرية في مزرعة ليلى بنويبع",
+                ),
+                (
+                    "Superfoods & Specialty Crops",
+                    "WhatsApp Image 2026-12-25 at 3.59.39 AM.jpeg",
+                    "about-act-superfoods",
+                    False,
+                    "Heirloom red, yellow, orange, and green cherry tomatoes harvested at Layla Farm",
+                    "تشكيلة من الطماطم الملونة والمحاصيل المميزة من إنتاج مزرعة ليلى بنويبع",
+                ),
+                (
+                    "Beekeeping & Biodiversity",
+                    "WhatsApp Image 2026-12-25 at 4.00.02 AM (1).jpeg",
+                    "about-act-beekeeping",
+                    False,
+                    "Timber bee and farm cabins beside green trees and greenhouse at Layla Farm",
+                    "أكواخ خشبية وسط الأشجار الخضراء والصوبة الزراعية في مزرعة ليلى بنويبع",
+                ),
+                (
+                    "Research & Development",
+                    "WhatsApp Image 2026-12-25 at 3.59.58 AM (1).jpeg",
+                    "about-act-research",
+                    True,
+                    "Double rainbow above flowering desert flora, palms, and trial beds at Layla Farm",
+                    "قوس قزح مزدوج فوق النباتات المزهرة والنخيل وأحواض التجارب في مزرعة ليلى",
+                ),
+                (
+                    "Community Development",
+                    "WhatsApp Image 2026-12-25 at 3.59.43 AM.jpeg",
+                    "about-act-community",
+                    True,
+                    "Visitors, families, and local community gathered for an evening farm activity in Nuweiba",
+                    "تجمع الزوار والعائلات والمجتمع المحلي في نشاط مسائي بمزرعة ليلى بنويبع",
+                ),
+            ]
+            for title_en, src_name, stem, trim_bars, alt_en, alt_ar in activity_specs:
+                act_item = SectionItem.objects.filter(section=sec_act, title_en=title_en).first()
+                act_src = source_dir / src_name
+                if act_item:
+                    if not act_item.image and act_src.is_file():
+                        content = optimize_image_to_webp(
+                            act_src,
+                            max_edge=1200,
+                            quality=82,
+                            output_stem=stem,
+                            trim_black_bars=trim_bars,
+                        )
+                        act_item.image.save(content.name, content, save=False)
+                        act_item.image_alt_en = alt_en
+                        act_item.image_alt_ar = alt_ar
+                        act_item.has_placeholder = False
+                        act_item.save()
+                        updated += 1
+                    else:
+                        if not act_item.image and not act_item.has_placeholder:
+                            act_item.has_placeholder = True
+                            if not act_item.image_alt_en:
+                                act_item.image_alt_en = f"[Placeholder] Upload a real photo for {act_item.title_en}"
+                            if not act_item.image_alt_ar:
+                                act_item.image_alt_ar = f"[محتوى مؤقت] يُرجى رفع صورة حقيقية لقسم {act_item.title_ar}"
+                            act_item.save(update_fields=["has_placeholder", "image_alt_en", "image_alt_ar", "updated_at"])
+                        skipped += 1
 
         self.stdout.write(
             self.style.SUCCESS(

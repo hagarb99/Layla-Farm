@@ -1034,6 +1034,81 @@ h2, .lf-display-2 {
   color: var(--lf-muted);
 }
 
+/* Artwork-Matched Tagline Under Hero Logo (Flanking Rules + Drawn Script) */
+.lf-hero-pillars-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.65rem, 1.8vw, 1.25rem);
+  max-width: 640px;
+  margin-inline: auto;
+  margin-block-end: 0.65rem;
+}
+
+.lf-hero-pillars-rule {
+  flex: 1 1 28px;
+  max-width: 88px;
+  height: 1.5px;
+  border-radius: var(--lf-radius-pill);
+  background: linear-gradient(90deg, transparent, rgba(36, 91, 27, 0.7), rgba(36, 91, 27, 0.7));
+}
+
+.lf-hero-pillars-rule.is-end {
+  background: linear-gradient(90deg, rgba(36, 91, 27, 0.7), rgba(36, 91, 27, 0.7), transparent);
+}
+
+[dir="rtl"] .lf-hero-pillars-rule {
+  background: linear-gradient(270deg, transparent, rgba(36, 91, 27, 0.7), rgba(36, 91, 27, 0.7));
+}
+
+[dir="rtl"] .lf-hero-pillars-rule.is-end {
+  background: linear-gradient(270deg, rgba(36, 91, 27, 0.7), rgba(36, 91, 27, 0.7), transparent);
+}
+
+.lf-hero-pillars-text {
+  color: var(--lf-forest);
+  font-size: clamp(0.82rem, 1.45vw, 1.22rem);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+[dir="rtl"] .lf-hero-pillars-text {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.lf-hero-nuweiba-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block-end: 1.15rem;
+}
+
+.lf-hero-nuweiba-img {
+  height: clamp(50px, 6.8vw, 76px);
+  width: auto;
+  max-width: min(88vw, 420px);
+  object-fit: contain;
+  display: block;
+}
+
+.lf-hero-nuweiba-ar {
+  font-family: var(--lf-font-body);
+  font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+  font-weight: 700;
+  color: var(--lf-deep);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.lf-nuweiba-arc {
+  width: clamp(160px, 24vw, 230px);
+  height: 14px;
+  display: block;
+  margin-block-start: 0.15rem;
+}
+
 /* Crisp GPU Staggered Entrance (no blur, never invisible) */
 @keyframes lfHeroRise {
   from {
@@ -2072,23 +2147,31 @@ h2, .lf-display-2 {
 }
 
 /* ==========================================================================
-   Editorial About Page UI/UX (Logical CSS only)
+   Editorial About Page UI/UX (Logical CSS properties only)
    ========================================================================== */
 .lf-about-hero {
-  padding-block: 36px 40px;
+  padding-block: 36px 44px;
 }
 
 .lf-about-section {
-  padding-block: 48px;
+  padding-block: 56px;
 }
 
 @media (min-width: 992px) {
   .lf-about-hero {
-    padding-block: 56px 56px;
+    padding-block: 60px 64px;
   }
   .lf-about-section {
-    padding-block: 80px;
+    padding-block: 88px;
   }
+}
+
+.lf-bg-warm-tint {
+  background-color: #F6EFE2;
+}
+
+.lf-bg-sand-soft {
+  background-color: var(--lf-sand);
 }
 
 .lf-about-jump-pills {
@@ -2100,7 +2183,7 @@ h2, .lf-display-2 {
 .lf-about-jump-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   min-height: 40px;
   padding: 0.45rem 0.95rem;
   border-radius: var(--lf-radius-pill);
@@ -2110,6 +2193,8 @@ h2, .lf-display-2 {
   font-size: 0.84rem;
   font-weight: 600;
   text-decoration: none;
+  text-align: start;
+  white-space: normal;
   box-shadow: var(--lf-shadow-1);
   transition: transform var(--lf-dur-fast) var(--lf-ease),
               border-color var(--lf-dur-fast) var(--lf-ease),
@@ -2117,7 +2202,7 @@ h2, .lf-display-2 {
 }
 
 .lf-about-jump-pill:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   border-color: var(--lf-forest);
   background-color: var(--lf-sand);
   color: var(--lf-deep);
@@ -2129,6 +2214,42 @@ h2, .lf-display-2 {
   object-fit: cover;
   border-radius: var(--lf-radius);
   display: block;
+}
+
+.lf-about-story-frame {
+  border-radius: var(--lf-radius-lg);
+  overflow: hidden;
+  background-color: var(--lf-sand);
+  box-shadow: var(--lf-shadow-2);
+}
+
+.lf-about-story-img {
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 991.98px) {
+  .lf-about-story-img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.lf-about-prose {
+  max-width: 64ch;
+  color: var(--lf-muted);
+  font-size: 1.035rem;
+  line-height: 1.82;
+}
+
+[dir="rtl"] .lf-about-prose {
+  line-height: 1.92;
+  letter-spacing: 0;
+}
+
+.lf-about-prose p:last-child {
+  margin-block-end: 0;
 }
 
 .lf-about-collage {
@@ -2159,27 +2280,555 @@ h2, .lf-display-2 {
   margin-block-start: 1.25rem;
 }
 
-.lf-about-vm-card {
-  border-block-start: 4px solid var(--lf-forest);
+/* Vision: The sole bold deep-green full-width band */
+.lf-about-vision-band {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--lf-deep);
+  background-image:
+    radial-gradient(ellipse 70% 80% at 15% 20%, rgba(107, 157, 25, 0.16), transparent 60%),
+    radial-gradient(ellipse 60% 70% at 85% 85%, rgba(230, 160, 27, 0.08), transparent 55%);
+  color: var(--lf-white);
+  padding-block: 68px;
 }
 
-.lf-about-vm-card.is-amber {
-  border-block-start-color: var(--lf-amber);
+@media (min-width: 992px) {
+  .lf-about-vision-band {
+    padding-block: 108px;
+  }
 }
 
-.lf-about-value-card {
-  border-radius: var(--lf-radius);
-  background-color: var(--lf-white);
-  border: 1px solid var(--lf-line);
-  box-shadow: var(--lf-shadow-1);
-  transition: transform var(--lf-dur) var(--lf-ease), box-shadow var(--lf-dur) var(--lf-ease);
+.lf-about-vision-inner {
+  max-width: 54rem;
+  margin-inline: auto;
+  text-align: center;
 }
 
-.lf-about-value-card:hover {
-  transform: translateY(-4px);
+.lf-about-vision-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--lf-amber);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-block-end: 1.5rem;
+}
+
+[dir="rtl"] .lf-about-vision-heading {
+  font-size: 1.05rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.lf-about-vision-rule {
+  display: inline-block;
+  width: 28px;
+  height: 1.5px;
+  background-color: rgba(230, 160, 27, 0.7);
+}
+
+.lf-about-vision-quote {
+  margin: 0;
+  font-family: var(--lf-font-display);
+  font-size: clamp(1.32rem, 2.35vw, 1.92rem);
+  font-weight: 600;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+[dir="rtl"] .lf-about-vision-quote {
+  font-family: var(--lf-font-body);
+  font-size: clamp(1.3rem, 2.25vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+
+/* Mission: Light editorial split + 3-photo asymmetric architectural mosaic */
+.lf-about-mission-photo {
+  border-radius: var(--lf-radius-lg);
+  overflow: hidden;
+  background-color: var(--lf-sand);
   box-shadow: var(--lf-shadow-2);
 }
 
+.lf-about-mission-photo img {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lf-mission-mosaic-stage {
+  position: relative;
+  padding-block: 0.75rem;
+  padding-inline-end: 0.75rem;
+}
+
+.lf-mission-backdrop {
+  position: absolute;
+  inset-block-start: 0;
+  inset-block-end: 2rem;
+  inset-inline-start: 2.25rem;
+  inset-inline-end: 0;
+  border-radius: var(--lf-radius-lg);
+  background: linear-gradient(145deg, rgba(243, 230, 199, 0.78), rgba(107, 157, 25, 0.08));
+  border: 1px solid rgba(36, 91, 27, 0.10);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lf-mission-mosaic {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .lf-mission-mosaic {
+    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  .lf-mission-mosaic.is-single {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+}
+
+.lf-mission-tile {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--lf-radius);
+  background-color: var(--lf-white);
+  border: 4px solid var(--lf-white);
+  box-shadow: var(--lf-shadow-2);
+}
+
+.lf-mission-tile.is-lead {
+  grid-column: 1 / -1;
+  border-radius: var(--lf-radius-lg);
+  aspect-ratio: 4 / 3;
+}
+
+.lf-mission-tile.is-top,
+.lf-mission-tile.is-bottom {
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 768px) {
+  .lf-mission-tile.is-lead {
+    grid-column: auto;
+    grid-row: span 2;
+    aspect-ratio: auto;
+    min-height: 440px;
+  }
+  .lf-mission-mosaic.is-pair .lf-mission-tile.is-top {
+    grid-row: span 2;
+    aspect-ratio: auto;
+    min-height: 440px;
+  }
+  .lf-mission-mosaic.is-single .lf-mission-tile.is-lead {
+    grid-row: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .lf-mission-tile.is-top,
+  .lf-mission-tile.is-bottom {
+    aspect-ratio: 4 / 3;
+    min-height: 212px;
+  }
+}
+
+.lf-mission-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 600ms var(--lf-ease);
+}
+
+.lf-mission-tile.is-lead img {
+  object-position: 50% 40%;
+}
+
+.lf-mission-tile.is-top img {
+  object-position: 50% 72%;
+}
+
+.lf-mission-tile.is-bottom img {
+  object-position: 50% 78%;
+}
+
+.lf-mission-tile:hover img {
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-mission-tile:hover img {
+    transform: none;
+  }
+}
+
+.lf-about-mission-prose {
+  color: var(--lf-ink);
+  font-size: 1.08rem;
+  line-height: 1.82;
+  padding-inline-start: 1.35rem;
+  border-inline-start: 2px solid rgba(230, 160, 27, 0.55);
+}
+
+[dir="rtl"] .lf-about-mission-prose {
+  line-height: 1.95;
+  letter-spacing: 0;
+}
+
+.lf-about-mission-prose p {
+  margin-block-end: 1.25rem;
+  color: var(--lf-muted);
+}
+
+.lf-about-mission-prose p:last-child {
+  margin-block-end: 0;
+}
+
+/* Values: Botanical Seed Packets on Soil Baselines (4 cols desktop / 2 cols mobile) */
+.lf-seed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 2.1rem 0.75rem;
+  align-items: stretch;
+  padding-block-end: 0.25rem;
+}
+
+@media (min-width: 992px) {
+  .lf-seed-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.75rem 1.35rem;
+  }
+}
+
+.lf-seed-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-block-end: 11px;
+  --packet-bg: #EEF3EB;
+  --packet-flap: #DDE6D7;
+  --packet-line: rgba(23, 68, 22, 0.24);
+  --packet-ink: #174416;
+  --packet-sub: #3D5139;
+  --packet-svg: #245B1B;
+  --packet-tilt: 0deg;
+}
+
+/* Soft continuous soil-line baseline sitting directly under each packet row */
+.lf-seed-slot::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: -0.35rem;
+  height: 6px;
+  border-radius: var(--lf-radius-pill);
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(92, 74, 48, 0.22) 0%,
+      rgba(130, 108, 72, 0.10) 65%,
+      transparent 100%
+    );
+  pointer-events: none;
+}
+
+@media (min-width: 992px) {
+  .lf-seed-slot::after {
+    inset-inline: -0.65rem;
+  }
+}
+
+/* 4 Muted Brand Paper Palettes (AA accessible contrast) */
+.lf-seed-tone-forest {
+  --packet-bg: #EDF2EA;
+  --packet-flap: #DCE6D7;
+  --packet-line: rgba(23, 68, 22, 0.24);
+  --packet-ink: #174416;
+  --packet-sub: #40543B;
+  --packet-svg: #245B1B;
+}
+
+.lf-seed-tone-sand {
+  --packet-bg: #F6EEDB;
+  --packet-flap: #EBDCBB;
+  --packet-line: rgba(114, 84, 34, 0.25);
+  --packet-ink: #1B2A17;
+  --packet-sub: #544B3A;
+  --packet-svg: #245B1B;
+}
+
+.lf-seed-tone-olive {
+  --packet-bg: #EFF2E3;
+  --packet-flap: #E0E6C8;
+  --packet-line: rgba(74, 104, 22, 0.26);
+  --packet-ink: #1B2A17;
+  --packet-sub: #465439;
+  --packet-svg: #4A6D14;
+}
+
+.lf-seed-tone-amber {
+  --packet-bg: #FAF0DC;
+  --packet-flap: #F1DFB7;
+  --packet-line: rgba(164, 104, 12, 0.26);
+  --packet-ink: #1B2A17;
+  --packet-sub: #594B35;
+  --packet-svg: #8E5B08;
+}
+
+/* Very slight organic packet resting tilt (direction-aware) */
+.lf-seed-tilt-a { --packet-tilt: calc(-1.35deg * var(--dir)); }
+.lf-seed-tilt-b { --packet-tilt: calc(1.15deg * var(--dir)); }
+.lf-seed-tilt-c { --packet-tilt: calc(-0.95deg * var(--dir)); }
+.lf-seed-tilt-d { --packet-tilt: calc(1.3deg * var(--dir)); }
+
+.lf-seed-packet {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px 6px 12px 12px;
+  background-color: var(--packet-bg);
+  border: 1px solid var(--packet-line);
+  box-shadow: 0 3px 10px rgba(23, 68, 22, 0.08), 0 1px 2px rgba(23, 68, 22, 0.05);
+  transform: rotate(var(--packet-tilt));
+  transform-origin: 50% 92%;
+  transition: transform 280ms var(--lf-ease), box-shadow 280ms var(--lf-ease);
+  cursor: default;
+}
+
+.lf-seed-packet:hover,
+.lf-seed-packet:focus-visible,
+.lf-seed-packet:focus-within {
+  transform: rotate(0deg) translateY(-8px);
+  box-shadow: 0 14px 28px rgba(23, 68, 22, 0.14), 0 4px 10px rgba(23, 68, 22, 0.08);
+  z-index: 2;
+}
+
+.lf-seed-packet:focus-visible {
+  outline: 2px solid var(--lf-forest);
+  outline-offset: 3px;
+}
+
+/* Folded top paper flap + crisp folded seam */
+.lf-seed-flap {
+  position: relative;
+  height: 20px;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), transparent);
+  background-color: var(--packet-flap);
+  border-start-start-radius: 5px;
+  border-start-end-radius: 5px;
+  border-block-end: 1px dashed var(--packet-line);
+  box-shadow: inset 0 -2px 4px rgba(23, 68, 22, 0.05);
+}
+
+.lf-seed-flap::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 10%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(23, 68, 22, 0.04));
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+}
+
+@media (min-width: 992px) {
+  .lf-seed-flap {
+    height: 24px;
+  }
+}
+
+/* Thin inner botanical border inside each packet */
+.lf-seed-inner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 6px;
+  padding: 0.75rem 0.6rem 0.9rem;
+  border: 1px solid var(--packet-line);
+  border-radius: 5px 5px 8px 8px;
+}
+
+@media (min-width: 992px) {
+  .lf-seed-inner {
+    margin: 9px;
+    padding: 1.05rem 0.9rem 1.2rem;
+  }
+}
+
+.lf-seed-emblem {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--packet-svg);
+  margin-block-end: 0.6rem;
+  flex-shrink: 0;
+}
+
+.lf-seed-emblem svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+@media (min-width: 992px) {
+  .lf-seed-emblem {
+    width: 48px;
+    height: 48px;
+    margin-block-end: 0.75rem;
+  }
+  .lf-seed-emblem svg {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+.lf-seed-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  overflow-wrap: break-word;
+}
+
+.lf-seed-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--packet-ink);
+  line-height: 1.38;
+  margin-block-end: 0.35rem;
+}
+
+@media (min-width: 992px) {
+  .lf-seed-title {
+    font-size: 1.04rem;
+    line-height: 1.4;
+  }
+}
+
+[dir="rtl"] .lf-seed-title {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+@media (min-width: 992px) {
+  [dir="rtl"] .lf-seed-title {
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+}
+
+.lf-seed-sub {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--packet-sub);
+  line-height: 1.35;
+}
+
+@media (min-width: 992px) {
+  .lf-seed-sub {
+    font-size: 0.8rem;
+  }
+}
+
+.lf-seed-desc {
+  font-size: 0.79rem;
+  line-height: 1.52;
+  color: var(--packet-sub);
+  margin-block-end: 0;
+}
+
+@media (min-width: 992px) {
+  .lf-seed-desc {
+    font-size: 0.84rem;
+    line-height: 1.58;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-seed-packet,
+  .lf-seed-packet:hover,
+  .lf-seed-packet:focus-visible,
+  .lf-seed-packet:focus-within {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Fallback Pillar List (if used by future custom CMS sections) */
+.lf-about-pillar-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  row-gap: 0;
+}
+
+@media (min-width: 768px) {
+  .lf-about-pillar-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3.5rem;
+  }
+}
+
+.lf-about-value-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 1.35rem;
+  border-block-end: 1px solid rgba(36, 91, 27, 0.14);
+}
+
+.lf-about-value-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--lf-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(107, 157, 25, 0.11);
+  color: var(--lf-forest);
+  font-size: 1.05rem;
+  margin-block-start: 0.1rem;
+}
+
+.lf-about-value-title {
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--lf-deep);
+  line-height: 1.45;
+  margin-block-end: 0.25rem;
+}
+
+.lf-about-value-desc {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--lf-muted);
+  margin-block-end: 0;
+}
+
+/* Activities / Farming & R&D Grid */
 .lf-about-activity-card {
   overflow: hidden;
   border-radius: var(--lf-radius-lg);
@@ -2190,7 +2839,7 @@ h2, .lf-display-2 {
 }
 
 .lf-about-activity-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   box-shadow: var(--lf-shadow-2);
 }
 
@@ -2219,4 +2868,19 @@ h2, .lf-display-2 {
   gap: 0.45rem;
   background: linear-gradient(135deg, rgba(243, 230, 199, 0.55), rgba(250, 247, 242, 0.92));
   border-block-end: 1px dashed rgba(36, 91, 27, 0.22);
+}
+
+/* Soft Sand CTA panel (keeps Vision as sole deep-green bold moment) */
+.lf-about-cta-panel {
+  border-radius: var(--lf-radius-lg);
+  background-color: var(--lf-sand);
+  background-image: radial-gradient(circle at 85% 20%, rgba(107, 157, 25, 0.10), transparent 55%);
+  border: 1px solid rgba(36, 91, 27, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-about-jump-pill:hover,
+  .lf-about-activity-card:hover {
+    transform: none;
+  }
 }

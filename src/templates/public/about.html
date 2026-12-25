@@ -23,13 +23,13 @@
     </nav>
 
     <div class="row align-items-center g-4 g-lg-5">
-      <div class="{% if cms_page.hero_image or cms_page.hero_video_embed_url %}col-lg-6{% else %}col-lg-9{% endif %}" data-aos="fade-up">
+      <div class="{% if cms_page.hero_image or cms_page.hero_video_embed_url %}col-lg-6 order-2 order-lg-1{% else %}col-lg-9{% endif %}">
         {% if cms_page.eyebrow_en or cms_page.eyebrow_ar %}
           <div class="mb-3"><span class="lf-eyebrow">{% localized cms_page 'eyebrow' %}</span></div>
         {% endif %}
         <h1 class="lf-display-1 mb-3">{% localized cms_page 'title' %}</h1>
         {% if cms_page.subtitle_en or cms_page.subtitle_ar %}
-          <p class="lead lf-text-muted mb-4" style="max-width: 600px;">
+          <p class="lead lf-text-muted mb-4" style="max-width: 58ch;">
             {% localized cms_page 'subtitle' %}
           </p>
         {% endif %}
@@ -37,11 +37,13 @@
         {% if sections %}
           <div class="lf-about-jump-pills" aria-label="{% if IS_AR %}أقسام الصفحة{% else %}Page sections{% endif %}">
             {% for section in sections %}
-              {% if section.layout_type != 'cta_band' and section.heading_en or section.heading_ar %}
-                <a href="#sec-{{ section.section_key }}" class="lf-about-jump-pill">
-                  <i class="bi bi-arrow-down-short"></i>
-                  <span>{% localized section 'heading' %}</span>
-                </a>
+              {% if section.layout_type != 'cta_band' %}
+                {% if section.heading_en or section.heading_ar %}
+                  <a href="#sec-{{ section.section_key }}" class="lf-about-jump-pill">
+                    <i class="bi bi-arrow-down-short"></i>
+                    <span>{% localized section 'heading' %}</span>
+                  </a>
+                {% endif %}
               {% endif %}
             {% endfor %}
           </div>
@@ -49,7 +51,7 @@
       </div>
 
       {% if cms_page.hero_video_embed_url %}
-        <div class="col-lg-6" data-aos="zoom-in">
+        <div class="col-lg-6 order-1 order-lg-2">
           <div class="lf-surface-lg p-2 overflow-hidden">
             <div class="ratio ratio-16x9 rounded-4 overflow-hidden">
               <iframe src="{{ cms_page.hero_video_embed_url }}"
@@ -60,7 +62,7 @@
           </div>
         </div>
       {% elif cms_page.hero_image %}
-        <div class="col-lg-6" data-aos="zoom-in">
+        <div class="col-lg-6 order-1 order-lg-2">
           <div class="lf-surface-lg p-2 overflow-hidden">
             <img src="{{ cms_page.hero_image.url }}"
                  alt="{% if IS_AR %}{{ cms_page.hero_image_alt_ar|default:cms_page.title_ar }}{% else %}{{ cms_page.hero_image_alt_en|default:cms_page.title_en }}{% endif %}"
@@ -75,39 +77,13 @@
 
 <!-- Dynamic CMS Sections -->
 {% for section in sections %}
-  {% if section.layout_type == 'cta_band' %}
+  {% if section.layout_type == 'split_story' %}
+    <!-- Who We Are: Crisp White Background, Editorial Split -->
     <section id="sec-{{ section.section_key }}" class="lf-about-section bg-white">
-      <div class="container">
-        <div class="lf-cta-band p-4 p-md-5 text-center" data-aos="fade-up">
-          <div class="position-relative py-2" style="z-index: 2;">
-            {% if section.eyebrow_en or section.eyebrow_ar %}
-              <span class="badge lf-badge-gold px-3 py-2 mb-3">{% localized section 'eyebrow' %}</span>
-            {% endif %}
-            {% if section.heading_en or section.heading_ar %}
-              <h2 class="lf-display-2 text-white mb-3">{% localized section 'heading' %}</h2>
-            {% endif %}
-            {% if section.body_en or section.body_ar %}
-              <p class="opacity-75 mx-auto mb-4" style="max-width: 600px;">
-                {% if IS_AR %}{{ section.body_ar|linebreaksbr }}{% else %}{{ section.body_en|linebreaksbr }}{% endif %}
-              </p>
-            {% endif %}
-            {% if section.cta_url %}
-              <a href="{% if section.cta_url == '/shop/' %}{% url 'catalog:product_list' %}{% else %}{{ section.cta_url }}{% endif %}" class="btn lf-btn-amber btn-lg px-5 py-3">
-                <span>{% if IS_AR %}{{ section.cta_label_ar|default:"تصفح المتجر" }}{% else %}{{ section.cta_label_en|default:"Explore" }}{% endif %}</span>
-                <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
-              </a>
-            {% endif %}
-          </div>
-        </div>
-      </div>
-    </section>
-
-  {% elif section.layout_type == 'split_story' %}
-    <section id="sec-{{ section.section_key }}" class="lf-about-section {% cycle 'bg-white' 'lf-bg-ivory' %}">
       <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
           {% if section.video_embed_url or section.image or section.secondary_image %}
-          <div class="col-lg-5" data-aos="zoom-in">
+          <div class="col-lg-5 order-2 order-lg-1">
             {% if section.video_embed_url %}
               <div class="lf-surface-lg p-2 overflow-hidden {% if section.image %}mb-3{% endif %}">
                 <div class="ratio ratio-16x9 rounded-4 overflow-hidden">
@@ -131,30 +107,29 @@
                      class="lf-about-collage-secondary">
               </div>
             {% elif section.image %}
-              <div class="lf-surface-lg p-2 overflow-hidden">
+              <div class="lf-about-story-frame">
                 <img src="{{ section.image.url }}"
                      alt="{% if IS_AR %}{{ section.image_alt_ar|default:section.heading_ar }}{% else %}{{ section.image_alt_en|default:section.heading_en }}{% endif %}"
-                     class="img-fluid rounded-4 w-100"
-                     loading="lazy"
-                     style="object-fit: cover; max-height: 420px;">
+                     class="lf-about-story-img"
+                     loading="lazy">
               </div>
             {% endif %}
           </div>
           {% endif %}
 
-          <div class="{% if section.image or section.secondary_image or section.video_embed_url %}col-lg-7{% else %}col-lg-10 mx-auto{% endif %}" data-aos="fade-up">
+          <div class="{% if section.image or section.secondary_image or section.video_embed_url %}col-lg-7 order-1 order-lg-2{% else %}col-lg-10 mx-auto{% endif %}">
             {% if section.eyebrow_en or section.eyebrow_ar %}
-              <div class="mb-3"><span class="lf-eyebrow">{% localized section 'eyebrow' %}</span></div>
+              <div class="mb-2"><span class="lf-eyebrow">{% localized section 'eyebrow' %}</span></div>
             {% endif %}
             {% if section.heading_en or section.heading_ar %}
               <h2 class="lf-section-title-accent mb-4">{% localized section 'heading' %}</h2>
             {% endif %}
-            <div class="lf-text-muted fs-6 lh-lg">
+            <div class="lf-about-prose">
               {% if IS_AR %}{{ section.body_ar|linebreaks }}{% else %}{{ section.body_en|linebreaks }}{% endif %}
             </div>
 
             {% if section.items.all %}
-              <div class="d-flex flex-column gap-2 mt-3">
+              <div class="d-flex flex-column gap-2 mt-4">
                 {% for item in section.items.all %}
                   {% if item.video_embed_url %}
                     <div class="lf-surface p-3">
@@ -178,87 +153,271 @@
       </div>
     </section>
 
-  {% elif section.layout_type == 'pillar_cards' %}
-    <section id="sec-{{ section.section_key }}" class="lf-about-section {% cycle 'lf-bg-ivory' 'bg-white' %}">
+  {% elif section.layout_type == 'vision_band' %}
+    <!-- Our Vision: The One Bold Full-Width Deep Green Moment -->
+    <section id="sec-{{ section.section_key }}" class="lf-about-vision-band">
       <div class="container">
-        <div class="row justify-content-between align-items-end mb-4">
-          <div class="col-lg-8" data-aos="fade-up">
+        <div class="lf-about-vision-inner">
+          {% if section.heading_en or section.heading_ar %}
+            <h2 class="lf-about-vision-heading">
+              <span class="lf-about-vision-rule" aria-hidden="true"></span>
+              <span>{% localized section 'heading' %}</span>
+              <span class="lf-about-vision-rule" aria-hidden="true"></span>
+            </h2>
+          {% endif %}
+          {% if section.body_en or section.body_ar %}
+            <blockquote class="lf-about-vision-quote">
+              {% if IS_AR %}{{ section.body_ar|linebreaksbr }}{% else %}{{ section.body_en|linebreaksbr }}{% endif %}
+            </blockquote>
+          {% endif %}
+          {% if section.video_embed_url %}
+            <div class="ratio ratio-16x9 rounded-4 overflow-hidden mt-5 mx-auto" style="max-width: 680px;">
+              <iframe src="{{ section.video_embed_url }}" title="{% localized section 'heading' %}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+  {% elif section.layout_type == 'mission_split' %}
+    <!-- Our Mission: Editorial Split — Copy on One Side, Curated 3-Photo Bento Mosaic on the Other -->
+    <section id="sec-{{ section.section_key }}" class="lf-about-section lf-bg-ivory">
+      <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-5">
             {% if section.eyebrow_en or section.eyebrow_ar %}
               <div class="mb-2"><span class="lf-eyebrow">{% localized section 'eyebrow' %}</span></div>
             {% endif %}
             {% if section.heading_en or section.heading_ar %}
-              <h2 class="lf-section-title-accent mb-2">{% localized section 'heading' %}</h2>
+              <h2 class="lf-section-title-accent mb-4">{% localized section 'heading' %}</h2>
             {% endif %}
-            {% if section.body_en or section.body_ar %}
-              <p class="lf-text-muted mb-0">
-                {% if IS_AR %}{{ section.body_ar|linebreaksbr }}{% else %}{{ section.body_en|linebreaksbr }}{% endif %}
-              </p>
-            {% endif %}
+            <div class="lf-about-mission-prose">
+              {% if IS_AR %}{{ section.body_ar|linebreaks }}{% else %}{{ section.body_en|linebreaks }}{% endif %}
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            {% with mission_items=section.items.all %}
+              {% if mission_items %}
+                <div class="lf-mission-mosaic-stage">
+                  <div class="lf-mission-backdrop" aria-hidden="true"></div>
+                  <div class="lf-mission-mosaic {% if mission_items|length == 2 %}is-pair{% elif mission_items|length == 1 %}is-single{% endif %}">
+                    {% for item in mission_items|slice:":3" %}
+                      <figure class="lf-mission-tile {% if forloop.first %}is-lead{% elif forloop.counter == 2 %}is-top{% else %}is-bottom{% endif %}">
+                        {% if item.image %}
+                          <img src="{{ item.image.url }}"
+                               alt="{% if IS_AR %}{{ item.image_alt_ar|default:item.title_ar }}{% else %}{{ item.image_alt_en|default:item.title_en }}{% endif %}"
+                               loading="lazy">
+                        {% else %}
+                          <div class="lf-about-photo-placeholder h-100 border-0">
+                            <span class="lf-icon-chip mb-1"><i class="bi {{ item.icon_class|default:'bi-image' }}"></i></span>
+                            <span class="badge lf-badge-gold rounded-pill px-3 py-1">
+                              {% if IS_AR %}[محتوى مؤقت]{% else %}[Placeholder]{% endif %}
+                            </span>
+                          </div>
+                        {% endif %}
+                      </figure>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% elif section.video_embed_url %}
+                <div class="lf-surface-lg p-2 overflow-hidden">
+                  <div class="ratio ratio-16x9 rounded-4 overflow-hidden">
+                    <iframe src="{{ section.video_embed_url }}" title="{% localized section 'heading' %}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                  </div>
+                </div>
+              {% elif section.image %}
+                <div class="lf-about-mission-photo">
+                  <img src="{{ section.image.url }}"
+                       alt="{% if IS_AR %}{{ section.image_alt_ar|default:section.heading_ar }}{% else %}{{ section.image_alt_en|default:section.heading_en }}{% endif %}"
+                       loading="lazy">
+                </div>
+              {% else %}
+                <div class="lf-about-photo-placeholder rounded-4">
+                  <span class="lf-icon-chip mb-1"><i class="bi bi-image"></i></span>
+                  <span class="badge lf-badge-gold rounded-pill px-3 py-1">
+                    {% if IS_AR %}[محتوى مؤقت]{% else %}[Placeholder]{% endif %}
+                  </span>
+                  <span class="small lf-text-muted">
+                    {% if IS_AR %}بانتظار صورة حقيقية من المزرعة{% else %}Awaiting real farm photo{% endif %}
+                  </span>
+                </div>
+              {% endif %}
+            {% endwith %}
           </div>
         </div>
+      </div>
+    </section>
 
-        {% if section.items.all|length == 2 %}
-          <!-- Vision & Mission 2-Column Highlight Cards -->
-          <div class="row g-3 g-md-4">
-            {% for item in section.items.all %}
-              <div class="col-md-6">
-                <div class="lf-surface p-4 p-md-5 h-100 d-flex flex-column lf-about-vm-card {% if forloop.first %}is-amber{% endif %}">
-                  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                    <span class="lf-icon-chip {% if forloop.first %}is-amber{% endif %}">
-                      <i class="bi {{ item.icon_class|default:'bi-flower1' }}"></i>
-                    </span>
-                    {% if item.badge_en or item.badge_ar %}
-                      <span class="badge lf-badge-gold rounded-pill px-3 py-1">{% localized item 'badge' %}</span>
+  {% elif section.layout_type == 'values_rows' %}
+    <!-- Our Values: Botanical Seed Packets on Soil Baselines (4 cols desktop / 2 cols mobile) -->
+    <section id="sec-{{ section.section_key }}" class="lf-about-section bg-white">
+      <div class="container">
+        <div class="mb-4 mb-md-5">
+          {% if section.eyebrow_en or section.eyebrow_ar %}
+            <div class="mb-2"><span class="lf-eyebrow">{% localized section 'eyebrow' %}</span></div>
+          {% endif %}
+          {% if section.heading_en or section.heading_ar %}
+            <h2 class="lf-section-title-accent mb-2">{% localized section 'heading' %}</h2>
+          {% endif %}
+          {% if section.body_en or section.body_ar %}
+            <p class="lf-text-muted mb-0" style="max-width: 60ch;">
+              {% if IS_AR %}{{ section.body_ar|linebreaksbr }}{% else %}{{ section.body_en|linebreaksbr }}{% endif %}
+            </p>
+          {% endif %}
+        </div>
+
+        <div class="lf-about-values-grid lf-seed-grid">
+          {% for item in section.items.all %}
+            <div class="lf-seed-slot lf-seed-tone-{% cycle 'forest' 'sand' 'olive' 'amber' 'olive' 'amber' 'forest' 'sand' %} lf-seed-tilt-{% cycle 'a' 'b' 'c' 'd' %}">
+              <article class="lf-seed-packet" tabindex="0">
+                <div class="lf-seed-flap" aria-hidden="true"></div>
+                <div class="lf-seed-inner">
+                  <div class="lf-seed-emblem" aria-hidden="true">
+                    {% if item.icon_class == 'bi-droplet-half' %}
+                      <!-- Water drop and leaf -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M24 6C24 6 12 20 12 29a12 12 0 0 0 24 0C36 20 24 6 24 6Z"/>
+                        <path d="M19 32c2-5 7-8 12-9-1 5-4 10-9 11-1.2.2-2.3-.3-3-2Z"/>
+                        <path d="M19 34l6-6"/>
+                      </svg>
+                    {% elif item.icon_class == 'bi-lightbulb' %}
+                      <!-- Sprout -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 40h28"/>
+                        <path d="M24 40V22"/>
+                        <path d="M24 26c-7 0-12-4-12-11 6 0 11 3 12 11Z"/>
+                        <path d="M24 22c1-7 6-11 12-11 0 7-5 11-12 11Z"/>
+                      </svg>
+                    {% elif item.icon_class == 'bi-journal-richtext' %}
+                      <!-- Magnifier and leaf -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="21" cy="21" r="12"/>
+                        <path d="M30 30l11 11"/>
+                        <path d="M16 25c1.5-5 5.5-8 10-9-1 5-4 8.5-8.5 9.5-.8.2-1.2 0-1.5-.5Z"/>
+                        <path d="M16 26l5-5"/>
+                      </svg>
+                    {% elif item.icon_class == 'bi-people-fill' %}
+                      <!-- Joined hands -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 25l8-8 6 4 6-4 8 8"/>
+                        <path d="M14 17l-4 4c-2 2-2 5 0 7l9 8c2 2 5 2 7 0l8-8c2-2 2-5 0-7l-4-4"/>
+                        <path d="M19 25l5 4 5-4"/>
+                        <path d="M21 30l3 3 3-3"/>
+                      </svg>
+                    {% elif item.icon_class == 'bi-globe-europe-africa' %}
+                      <!-- Bee and flower -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 41V27"/>
+                        <circle cx="18" cy="23" r="3"/>
+                        <path d="M18 16a3 3 0 0 1 0 4M18 26a3 3 0 0 1 0 4M11 23a3 3 0 0 1 4 0M21 23a3 3 0 0 1 4 0"/>
+                        <path d="M13 18a3 3 0 0 1 3 2M23 18a3 3 0 0 0-3 2"/>
+                        <ellipse cx="35" cy="18" rx="5" ry="3.5"/>
+                        <path d="M33 15v6M37 15v6"/>
+                        <path d="M32 14c-1-3 2-5 4-3M35 14c2-2 4 0 3 2"/>
+                      </svg>
+                    {% elif item.icon_class == 'bi-book' %}
+                      <!-- Open book -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M24 14c-5-3-12-3-16-1v23c4-2 11-2 16 1 5-3 12-3 16-1V13c-4-2-11-2-16 1Z"/>
+                        <path d="M24 14v23"/>
+                        <path d="M12 19c3-.8 6-.6 8 .4M12 25c3-.8 6-.6 8 .4M36 19c-3-.8-6-.6-8 .4M36 25c-3-.8-6-.6-8 .4"/>
+                      </svg>
+                    {% elif item.icon_class == 'bi-tree' %}
+                      <!-- Palm -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 41h24"/>
+                        <path d="M24 41c0-9 1-16 2-22"/>
+                        <path d="M26 19c-6-5-13-4-17 0"/>
+                        <path d="M26 19c-4-8-10-10-14-8"/>
+                        <path d="M26 19c0-8 4-12 9-12"/>
+                        <path d="M26 19c6-4 12-2 15 3"/>
+                        <path d="M26 19c4 1 8 4 10 9"/>
+                      </svg>
+                    {% elif item.icon_class == 'bi-patch-check' %}
+                      <!-- Harvest basket -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 23h32l-4 16H12L8 23Z"/>
+                        <path d="M16 23c0-7 4-12 8-12s8 5 8 12"/>
+                        <path d="M18 28l-1 7M24 28v7M30 28l1 7"/>
+                        <path d="M17 23c0-3 2-5 5-5M31 23c0-3-2-5-5-5"/>
+                      </svg>
+                    {% else %}
+                      <!-- Botanical seed & leaf fallback -->
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M24 8c-7 7-10 14-10 20a10 10 0 0 0 20 0c0-6-3-13-10-20Z"/>
+                        <path d="M24 38V18"/>
+                      </svg>
                     {% endif %}
                   </div>
-                  <h3 class="h4 fw-bold lf-text-deep mb-3">{% localized item 'title' %}</h3>
-                  {% if item.body_en or item.body_ar %}
-                    <div class="lf-text-muted lh-lg mb-0">
-                      {% if IS_AR %}{{ item.body_ar|linebreaks }}{% else %}{{ item.body_en|linebreaks }}{% endif %}
-                    </div>
-                  {% endif %}
-                </div>
-              </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <!-- Compact Responsive Grid (e.g. 8 Core Values: 2 cols on mobile, 4 cols on desktop) -->
-          <div class="row g-3 g-md-4">
-            {% for item in section.items.all %}
-              <div class="col-6 col-md-4 col-lg-3">
-                <div class="lf-about-value-card p-3 p-md-4 h-100 d-flex flex-column">
-                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2 mb-md-3">
-                    <span class="lf-icon-chip" style="width: 38px; height: 38px; font-size: 1rem;">
-                      <i class="bi {{ item.icon_class|default:'bi-flower1' }}"></i>
-                    </span>
-                    {% if item.badge_en or item.badge_ar %}
-                      <span class="badge lf-badge-gold rounded-pill px-2 py-1" style="font-size: 0.72rem;">{% localized item 'badge' %}</span>
+
+                  <div class="lf-seed-copy">
+                    {% if IS_AR %}
+                      <h3 class="lf-seed-title">{% localized item 'title' %}</h3>
+                      {% if item.subtitle_ar or item.title_en %}
+                        <span class="lf-seed-sub" dir="ltr">{{ item.subtitle_ar|default:item.title_en }}</span>
+                      {% endif %}
+                      {% if item.body_ar %}
+                        <p class="lf-seed-desc mt-2">{{ item.body_ar|linebreaksbr }}</p>
+                      {% endif %}
+                    {% else %}
+                      <h3 class="lf-seed-title">{% localized item 'title' %}</h3>
+                      {% if item.body_en %}
+                        <p class="lf-seed-desc">{{ item.body_en|linebreaksbr }}</p>
+                      {% endif %}
                     {% endif %}
                   </div>
-                  <h3 class="h6 fw-bold lf-text-deep mb-1 mb-md-2">{% localized item 'title' %}</h3>
-                  {% if item.body_en or item.body_ar %}
-                    <div class="small lf-text-muted lh-base mb-0 d-none d-sm-block">
-                      {% if IS_AR %}{{ item.body_ar|linebreaks }}{% else %}{{ item.body_en|linebreaks }}{% endif %}
-                    </div>
-                  {% endif %}
-                  {% if item.image %}
-                    <img src="{{ item.image.url }}"
-                         alt="{% if IS_AR %}{{ item.image_alt_ar|default:item.title_ar }}{% else %}{{ item.image_alt_en|default:item.title_en }}{% endif %}"
-                         class="img-fluid rounded-3 mt-3" loading="lazy">
-                  {% endif %}
                 </div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+  {% elif section.layout_type == 'pillar_cards' %}
+    <!-- Generic Pillar Grid Fallback (if added from Dashboard) -->
+    <section id="sec-{{ section.section_key }}" class="lf-about-section bg-white">
+      <div class="container">
+        <div class="mb-4 mb-md-5">
+          {% if section.eyebrow_en or section.eyebrow_ar %}
+            <div class="mb-2"><span class="lf-eyebrow">{% localized section 'eyebrow' %}</span></div>
+          {% endif %}
+          {% if section.heading_en or section.heading_ar %}
+            <h2 class="lf-section-title-accent mb-2">{% localized section 'heading' %}</h2>
+          {% endif %}
+          {% if section.body_en or section.body_ar %}
+            <p class="lf-text-muted mb-0">
+              {% if IS_AR %}{{ section.body_ar|linebreaksbr }}{% else %}{{ section.body_en|linebreaksbr }}{% endif %}
+            </p>
+          {% endif %}
+        </div>
+        <div class="lf-about-pillar-list">
+          {% for item in section.items.all %}
+            <article class="lf-about-value-row">
+              <span class="lf-about-value-icon" aria-hidden="true">
+                <i class="bi {{ item.icon_class|default:'bi-flower1' }}"></i>
+              </span>
+              <div class="flex-grow-1">
+                <h3 class="lf-about-value-title">{% localized item 'title' %}</h3>
+                {% if item.body_en or item.body_ar %}
+                  <p class="lf-about-value-desc">
+                    {% if IS_AR %}{{ item.body_ar|linebreaksbr }}{% else %}{{ item.body_en|linebreaksbr }}{% endif %}
+                  </p>
+                {% endif %}
               </div>
-            {% endfor %}
-          </div>
-        {% endif %}
+            </article>
+          {% endfor %}
+        </div>
       </div>
     </section>
 
   {% elif section.layout_type == 'activity_cards' %}
-    <section id="sec-{{ section.section_key }}" class="lf-about-section {% cycle 'bg-white' 'lf-bg-ivory' %}">
+    <!-- Farming, Specialty Crops & R&D: Warm Sand-Tinted Backdrop -->
+    <section id="sec-{{ section.section_key }}" class="lf-about-section lf-bg-warm-tint">
       <div class="container">
         <div class="row justify-content-between align-items-end mb-4 mb-md-5">
-          <div class="col-lg-8" data-aos="fade-up">
+          <div class="col-lg-8">
             {% if section.eyebrow_en or section.eyebrow_ar %}
               <div class="mb-2"><span class="lf-eyebrow">{% localized section 'eyebrow' %}</span></div>
             {% endif %}
@@ -337,11 +496,39 @@
       </div>
     </section>
 
+  {% elif section.layout_type == 'cta_band' %}
+    <!-- Soft Sand Editorial CTA Band (keeps Vision unique as the sole deep green band) -->
+    <section id="sec-{{ section.section_key }}" class="lf-about-section bg-white">
+      <div class="container">
+        <div class="lf-about-cta-panel p-4 p-md-5 text-center">
+          <div class="py-2">
+            {% if section.eyebrow_en or section.eyebrow_ar %}
+              <div class="mb-2"><span class="lf-eyebrow">{% localized section 'eyebrow' %}</span></div>
+            {% endif %}
+            {% if section.heading_en or section.heading_ar %}
+              <h2 class="lf-display-2 lf-text-deep mb-3">{% localized section 'heading' %}</h2>
+            {% endif %}
+            {% if section.body_en or section.body_ar %}
+              <p class="lf-text-muted mx-auto mb-4" style="max-width: 58ch;">
+                {% if IS_AR %}{{ section.body_ar|linebreaksbr }}{% else %}{{ section.body_en|linebreaksbr }}{% endif %}
+              </p>
+            {% endif %}
+            {% if section.cta_url %}
+              <a href="{% if section.cta_url == '/shop/' %}{% url 'catalog:product_list' %}{% else %}{{ section.cta_url }}{% endif %}" class="btn lf-btn-amber btn-lg px-5 py-3">
+                <span>{% if IS_AR %}{{ section.cta_label_ar|default:"تصفح المتجر" }}{% else %}{{ section.cta_label_en|default:"Explore" }}{% endif %}</span>
+                <i class="bi bi-arrow-right lf-nudge icon-dir"></i>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
   {% else %}
-    <section id="sec-{{ section.section_key }}" class="lf-about-section {% cycle 'bg-white' 'lf-bg-ivory' %}">
+    <section id="sec-{{ section.section_key }}" class="lf-about-section lf-bg-ivory">
       <div class="container">
         <div class="row justify-content-center">
-          <div class="col-lg-9" data-aos="fade-up">
+          <div class="col-lg-9">
             <div class="lf-surface-lg p-4 p-md-5">
               {% if section.eyebrow_en or section.eyebrow_ar %}
                 <div class="mb-2"><span class="lf-eyebrow">{% localized section 'eyebrow' %}</span></div>
@@ -349,7 +536,7 @@
               {% if section.heading_en or section.heading_ar %}
                 <h2 class="lf-section-title-accent mb-3">{% localized section 'heading' %}</h2>
               {% endif %}
-              <div class="lf-text-muted lh-lg">
+              <div class="lf-about-prose">
                 {% if IS_AR %}{{ section.body_ar|linebreaks }}{% else %}{{ section.body_en|linebreaks }}{% endif %}
               </div>
               {% if section.image %}

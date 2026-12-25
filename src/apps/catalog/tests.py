@@ -49,13 +49,15 @@ class CatalogModelAndStorefrontTests(TestCase):
     def test_home_screen_renders_story_pillars_and_previews_bilingually(self):
         res_en = self.client.get("/en/", HTTP_HOST="localhost")
         self.assertEqual(res_en.status_code, 200)
-        self.assertContains(res_en, "Fresh from Sinai")
+        self.assertContains(res_en, "Organic • Volunteering • Community")
+        self.assertContains(res_en, "Fresh from Nuweiba")
         self.assertContains(res_en, "Women Empowerment")
         self.assertContains(res_en, "Coming Soon")
 
         res_ar = self.client.get("/ar/", HTTP_HOST="localhost")
         self.assertEqual(res_ar.status_code, 200)
-        self.assertContains(res_ar, "طازجة من سيناء")
+        self.assertContains(res_ar, "عضوية • تطوع • مجتمع")
+        self.assertContains(res_ar, "طازجة من نويبع")
         self.assertContains(res_ar, "تمكين المرأة")
         self.assertContains(res_ar, "قريبًا")
 
